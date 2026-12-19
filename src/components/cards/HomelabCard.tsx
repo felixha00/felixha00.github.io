@@ -2,16 +2,21 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CardWatermark } from "@/components/cards/CardWatermark";
+import {
+  DataCard,
+  DataCardColumns,
+  DataCardError,
+  DataCardSection,
+} from "@/components/cards/DataCard";
 import { LiveDot } from "@/components/cards/LiveDot";
 import { cn } from "@/lib/utils";
 import { HardDrivesIcon } from "@phosphor-icons/react";
 
 const POLL_INTERVAL_MS = 15000;
 const HIGH_LOAD_THRESHOLD = 88;
+// Rows of each list to show by default; the rest only fill spare room.
+const DEFAULT_ROWS = 2;
 
 type HomelabStatus = {
   source?: "live" | "placeholder";
@@ -76,8 +81,8 @@ const CAPACITY_UNITS: Record<string, number> = {
 };
 
 // Pools are shown biggest-first so a card's largest, most-significant volume
-// (e.g. a NAS mount) never gets buried behind a "+N more" truncation just
-// because a small default local pool happened to sort earlier upstream.
+// (e.g. a NAS mount) is never the one dropped for space just because a small
+// default local pool happened to sort earlier upstream.
 function capacityToBytes(text: string | null | undefined): number {
   const match = text?.trim().match(/^([\d.]+)\s*([KMGTP]?)i?B?$/i);
   if (!match) return 0;
@@ -229,57 +234,40 @@ function VmRail({ running, total }: HomelabStatus["vms"]) {
   );
 }
 
-function VmStatusList({ items }: { items?: NonNullable<HomelabStatus["vms"]["items"]> }) {
-  const visibleItems = items ?? [];
-  if (visibleItems.length === 0) return null;
-
+function VmRow({ vm }: { vm: NonNullable<HomelabStatus["vms"]["items"]>[number] }) {
   return (
-    <div className="grid auto-rows-min gap-compact">
-      {visibleItems.map((vm) => (
-        <div
-          key={`${vm.name}-${vm.node ?? "node"}`}
-          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-inline font-mono text-xs"
-        >
-          <span className={cn("size-1.5 rounded-full", statusTone(vm.status))} />
-          <span className="truncate">{vm.name}</span>
-          <span className="uppercase text-muted-foreground">
-            {vm.type ?? vm.status}
-          </span>
-        </div>
-      ))}
+    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-inline font-mono text-xs">
+      <span className={cn("size-1.5 rounded-full", statusTone(vm.status))} />
+      <span className="truncate">{vm.name}</span>
+      <span className="uppercase text-muted-foreground">{vm.type ?? vm.status}</span>
     </div>
   );
 }
 
 function HomelabSkeleton() {
   return (
-    <Card className="h-full flex flex-col">
-      <CardHeader className="pb-cluster">
-        <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-          Homelab
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-stack flex-1">
-        <div className="flex flex-col gap-inline">
-          <div className="flex items-center gap-control">
-            <Skeleton className="size-3 rounded-full" />
-            <Skeleton className="h-6 w-28" />
-          </div>
-          <Skeleton className="h-3 w-3/4" />
+    <DataCard title="Homelab">
+      <DataCardSection className="flex flex-col gap-inline">
+        <div className="flex items-center gap-control">
+          <Skeleton className="size-3 rounded-full" />
+          <Skeleton className="h-6 w-28" />
         </div>
-        <Separator />
-        <div className="grid grid-cols-2 gap-x-section gap-y-cluster">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-6 w-full" />
-          ))}
-        </div>
-        <Separator />
-        <div className="grid grid-cols-1 gap-x-columns gap-y-inline @md/card-content:grid-cols-2">
+        <Skeleton className="h-3 w-3/4" />
+      </DataCardSection>
+      <DataCardSection priority={1} divided className="grid grid-cols-2 gap-x-section gap-y-cluster">
+        {metricRows.map(({ key }) => (
+          <Skeleton key={key} className="h-6 w-full" />
+        ))}
+      </DataCardSection>
+      <DataCardColumns>
+        <DataCardSection priority={2} divided>
           <Skeleton className="h-14 w-full" />
+        </DataCardSection>
+        <DataCardSection priority={3} divided>
           <Skeleton className="h-14 w-full" />
-        </div>
-      </CardContent>
-    </Card>
+        </DataCardSection>
+      </DataCardColumns>
+    </DataCard>
   );
 }
 
@@ -371,18 +359,9 @@ export function HomelabCard() {
 
   if (error) {
     return (
-      <Card className="h-full">
-        <CardHeader className="pb-cluster">
-          <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            Homelab
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="font-mono text-xs text-muted-foreground">
-            FETCH_ERROR: homelab unavailable
-          </p>
-        </CardContent>
-      </Card>
+      <DataCard title="Homelab">
+        <DataCardError>FETCH_ERROR: homelab unavailable</DataCardError>
+      </DataCard>
     );
   }
 
@@ -400,121 +379,107 @@ export function HomelabCard() {
   const sortedPools = [...pools].sort(
     (a, b) => capacityToBytes(b.total) - capacityToBytes(a.total)
   );
-  const visiblePools = sortedPools.slice(0, 2);
-  const poolsMoreCount = Math.max(0, pools.length - visiblePools.length);
   const vmItems = data.vms.items ?? [];
-  const visibleVmItems = vmItems.slice(0, 2);
-  const vmItemsMoreCount = Math.max(0, vmItems.length - visibleVmItems.length);
 
   return (
-    <Card className="relative isolate h-full flex flex-col">
-      <CardWatermark icon={HardDrivesIcon} />
-      <CardHeader className="pb-cluster">
-        <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-          Homelab
-        </CardTitle>
-        <CardAction>
-          {isPlaceholder ? (
-            <Badge variant="outline" className="font-mono text-3xs uppercase">
-              schema
+    <DataCard
+      title="Homelab"
+      icon={HardDrivesIcon}
+      action={
+        isPlaceholder ? (
+          <Badge variant="outline" className="font-mono text-3xs uppercase">
+            schema
+          </Badge>
+        ) : pollFailing ? (
+          <span className="flex items-center gap-inline font-mono text-3xs uppercase text-muted-foreground">
+            <span aria-hidden className="size-1.5 rounded-full bg-[oklch(0.78_0.15_80)]" />
+            retrying
+          </span>
+        ) : (
+          <LiveDot />
+        )
+      }
+    >
+      <DataCardSection className="flex flex-col gap-inline">
+        <div className="flex flex-wrap items-end gap-stack">
+          <div className="flex min-w-0 items-center gap-control">
+            <StatusDot status={status} />
+            <span className="truncate font-display text-2xl leading-none">{data.system.name}</span>
+          </div>
+          <div className="flex gap-inline pb-compact">
+            <Badge variant="secondary" className="font-mono text-xs uppercase">
+              {status}
             </Badge>
-          ) : pollFailing ? (
-            <span className="flex items-center gap-inline font-mono text-3xs uppercase text-muted-foreground">
-              <span aria-hidden className="size-1.5 rounded-full bg-[oklch(0.78_0.15_80)]" />
-              retrying
-            </span>
-          ) : (
-            <LiveDot />
-          )}
-        </CardAction>
-      </CardHeader>
-
-      <CardContent className="no-scrollbar flex flex-1 min-h-0 flex-col gap-stack overflow-x-hidden overflow-y-auto">
-        <div className="flex flex-col gap-inline">
-          <div className="flex flex-wrap items-end gap-stack">
-            <div className="flex min-w-0 items-center gap-control">
-              <StatusDot status={status} />
-              <span className="truncate font-display text-2xl leading-none">
-                {data.system.name}
-              </span>
-            </div>
-            <div className="flex gap-inline pb-compact">
-              <Badge variant="secondary" className="font-mono text-xs uppercase">
-                {status}
+            {data.system.nodes ? (
+              <Badge variant="outline" className="font-mono text-xs">
+                {data.system.nodes} node{data.system.nodes === 1 ? "" : "s"}
               </Badge>
-              {data.system.nodes ? (
-                <Badge variant="outline" className="font-mono text-xs">
-                  {data.system.nodes} node{data.system.nodes === 1 ? "" : "s"}
-                </Badge>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-baseline gap-x-stack gap-y-compact font-mono text-2xs text-muted-foreground">
-            <span>
-              UPTIME <span className="text-foreground/80 tabular-nums">{data.system.uptime ?? "n/a"}</span>
-            </span>
-            <span aria-hidden>·</span>
-            <span>
-              SYNCED{" "}
-              <span className="text-foreground/80 tabular-nums">
-                {isPlaceholder ? "standby" : timeAgo(data.updatedAt)}
-              </span>
-            </span>
-            <span aria-hidden>·</span>
-            <span>
-              NEXT SYNC{" "}
-              <span className="text-foreground/80 tabular-nums">
-                {nextSyncInSec == null ? "…" : `${nextSyncInSec}s`}
-              </span>
-            </span>
+            ) : null}
           </div>
         </div>
 
-        <Separator />
+        <div className="flex flex-wrap items-baseline gap-x-stack gap-y-compact font-mono text-2xs text-muted-foreground">
+          <span>
+            UPTIME <span className="text-foreground/80 tabular-nums">{data.system.uptime ?? "n/a"}</span>
+          </span>
+          <span aria-hidden>·</span>
+          <span>
+            SYNCED{" "}
+            <span className="text-foreground/80 tabular-nums">
+              {isPlaceholder ? "standby" : timeAgo(data.updatedAt)}
+            </span>
+          </span>
+          <span aria-hidden>·</span>
+          <span>
+            NEXT SYNC{" "}
+            <span className="text-foreground/80 tabular-nums">
+              {nextSyncInSec == null ? "…" : `${nextSyncInSec}s`}
+            </span>
+          </span>
+        </div>
+      </DataCardSection>
 
-        <div className="grid grid-cols-2 gap-x-section gap-y-cluster">
-          {metricRows.map(({ key, label }) => (
-            <GaugeRow key={key} label={label} value={data.metrics[key]} />
+      <DataCardSection priority={1} divided className="grid grid-cols-2 gap-x-section gap-y-cluster">
+        {metricRows.map(({ key, label }) => (
+          <GaugeRow key={key} label={label} value={data.metrics[key]} />
+        ))}
+      </DataCardSection>
+
+      <DataCardColumns>
+        <DataCardSection priority={2} divided className="flex min-w-0 flex-col gap-compact">
+          <div className="flex items-baseline justify-between gap-cluster font-mono text-2xs text-muted-foreground">
+            <span className="uppercase tracking-widest">Storage</span>
+            {sortedPools.length > 0 && (
+              <span className="tabular-nums">
+                {sortedPools.length} pool{sortedPools.length === 1 ? "" : "s"}
+              </span>
+            )}
+          </div>
+          {sortedPools.length === 0 && (
+            <p className="font-mono text-xs text-muted-foreground">pool data n/a</p>
+          )}
+          {sortedPools.map((pool, i) => (
+            <DataCardSection key={pool.name} priority={i === 0 ? 2 : 4} extra={i >= DEFAULT_ROWS}>
+              <StoragePoolRow pool={pool} />
+            </DataCardSection>
           ))}
-        </div>
+        </DataCardSection>
 
-        <Separator />
-
-        <div className="grid grid-cols-1 gap-x-columns gap-y-inline @md/card-content:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-compact">
-            <p className="font-mono text-2xs uppercase tracking-widest text-muted-foreground">
-              Storage
-            </p>
-            {visiblePools.length > 0 ? (
-              <div className="flex flex-col gap-compact">
-                {visiblePools.map((pool) => (
-                  <StoragePoolRow key={pool.name} pool={pool} />
-                ))}
-                {poolsMoreCount > 0 && (
-                  <p className="font-mono text-3xs text-muted-foreground">+{poolsMoreCount} more</p>
-                )}
-              </div>
-            ) : (
-              <p className="font-mono text-xs text-muted-foreground">pool data n/a</p>
-            )}
+        <DataCardSection priority={3} divided className="flex min-w-0 flex-col gap-compact">
+          <div className="flex items-baseline justify-between gap-cluster font-mono text-2xs">
+            <span className="uppercase tracking-widest text-muted-foreground">VMs</span>
+            <span className="tabular-nums text-muted-foreground">
+              {vmRunning}/{vmTotal} up · {vmStopped} down
+            </span>
           </div>
-
-          <div className="flex min-w-0 flex-col gap-compact">
-            <div className="flex items-baseline justify-between gap-cluster font-mono text-2xs">
-              <span className="uppercase tracking-widest text-muted-foreground">VMs</span>
-              <span className="tabular-nums text-muted-foreground">
-                {vmRunning}/{vmTotal} up · {vmStopped} down
-              </span>
-            </div>
-            <VmRail running={vmRunning} total={vmTotal} />
-            <VmStatusList items={visibleVmItems} />
-            {vmItemsMoreCount > 0 && (
-              <p className="font-mono text-3xs text-muted-foreground">+{vmItemsMoreCount} more</p>
-            )}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+          <VmRail running={vmRunning} total={vmTotal} />
+          {vmItems.map((vm, i) => (
+            <DataCardSection key={`${vm.name}-${vm.node ?? "node"}`} priority={5} extra={i >= DEFAULT_ROWS}>
+              <VmRow vm={vm} />
+            </DataCardSection>
+          ))}
+        </DataCardSection>
+      </DataCardColumns>
+    </DataCard>
   );
 }

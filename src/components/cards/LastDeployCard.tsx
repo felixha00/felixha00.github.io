@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RocketIcon } from "@phosphor-icons/react";
-import { CardWatermark } from "@/components/cards/CardWatermark";
+import { DataCard, DataCardError, DataCardSection } from "@/components/cards/DataCard";
 
 type DeployEntry = {
   sha: string | null;
@@ -73,45 +71,29 @@ export function LastDeployCard() {
 
   if (error) {
     return (
-      <Card>
-        <CardHeader className="pb-cluster">
-          <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            Last Deploy
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="font-mono text-xs text-muted-foreground">
-            FETCH_ERROR: deploy data unavailable
-          </p>
-        </CardContent>
-      </Card>
+      <DataCard title="Last Deploy">
+        <DataCardError>FETCH_ERROR: deploy data unavailable</DataCardError>
+      </DataCard>
     );
   }
 
   if (!data) {
     return (
-      <Card>
-        <CardHeader className="pb-cluster">
-          <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            Last Deploy
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-stack">
-          <div className="flex items-center gap-cluster">
-            <Skeleton className="size-2 rounded-full shrink-0" />
-            <Skeleton className="h-3 w-16" />
-            <Skeleton className="h-3 w-12 ml-auto" />
-          </div>
-          <div className="flex items-start gap-cluster">
-            <Skeleton className="h-5 w-14 shrink-0" />
-            <Skeleton className="h-3 w-full" />
-          </div>
-          <Separator />
-          {[...Array(2)].map((_, i) => (
-            <Skeleton key={i} className="h-3 w-full" />
-          ))}
-        </CardContent>
-      </Card>
+      <DataCard title="Last Deploy">
+        <DataCardSection className="flex items-center gap-cluster">
+          <Skeleton className="size-2 rounded-full shrink-0" />
+          <Skeleton className="h-3 w-16" />
+          <Skeleton className="h-3 w-12 ml-auto" />
+        </DataCardSection>
+        <DataCardSection priority={1} className="flex items-start gap-cluster">
+          <Skeleton className="h-5 w-14 shrink-0" />
+          <Skeleton className="h-3 w-full" />
+        </DataCardSection>
+        <DataCardSection priority={2} divided className="flex flex-col gap-stack">
+          <Skeleton className="h-3 w-full" />
+          <Skeleton className="h-3 w-full" />
+        </DataCardSection>
+      </DataCard>
     );
   }
 
@@ -128,63 +110,49 @@ export function LastDeployCard() {
     isLatestDeployed ?? (current.sha != null && visibleCommit.sha === current.sha);
 
   return (
-    <Card className="h-full relative isolate">
-      <CardWatermark icon={RocketIcon} />
-      <CardHeader className="pb-cluster">
-        <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-          Last Deploy
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="no-scrollbar flex h-full min-h-0 flex-col gap-stack overflow-x-hidden overflow-y-auto">
+    <DataCard title="Last Deploy" icon={RocketIcon}>
+      <DataCardSection className="flex items-center gap-cluster">
+        <span className="relative flex size-2 shrink-0">
+          {isReady && (
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-40" />
+          )}
+          <span
+            className={`relative inline-flex rounded-full size-2 ${isReady ? "bg-green-500" : "bg-yellow-500"}`}
+          />
+        </span>
+        <span className="font-mono text-xs">{current.state}</span>
+        <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
+          deployed {timeAgo(current.readyAt)}
+        </span>
+      </DataCardSection>
 
-        {/* Status row */}
+      <DataCardSection priority={1} className="flex flex-col gap-inline">
         <div className="flex items-center gap-cluster">
-          <span className="relative flex size-2 shrink-0">
-            {isReady && (
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-40" />
-            )}
-            <span
-              className={`relative inline-flex rounded-full size-2 ${isReady ? "bg-green-500" : "bg-yellow-500"}`}
-            />
+          <span className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
+            Latest commit
           </span>
-          <span className="font-mono text-xs">{current.state}</span>
-          <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
-            deployed {timeAgo(current.readyAt)}
-          </span>
-        </div>
-
-        {/* Latest commit */}
-        <div className="flex flex-col gap-inline">
-          <div className="flex items-center gap-cluster">
-            <span className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
-              Latest commit
-            </span>
-            {!deployedIsLatest && (
-              <Badge variant="outline" className="ml-auto font-mono text-3xs">
-                not deployed
-              </Badge>
-            )}
-          </div>
-          <div className="flex items-start gap-cluster">
-            <Badge variant="secondary" className="font-mono text-xs shrink-0">
-              {visibleCommit.sha}
+          {!deployedIsLatest && (
+            <Badge variant="outline" className="ml-auto font-mono text-3xs">
+              not deployed
             </Badge>
-            <span className="font-mono text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-              {visibleCommit.message}
-            </span>
-          </div>
-          {!deployedIsLatest && current.sha && (
-            <p className="font-mono text-xs text-muted-foreground/75">
-              deployed {current.sha} · {timeAgo(current.readyAt)}
-            </p>
           )}
         </div>
+        <div className="flex items-start gap-cluster">
+          <Badge variant="secondary" className="font-mono text-xs shrink-0">
+            {visibleCommit.sha}
+          </Badge>
+          <span className="font-mono text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+            {visibleCommit.message}
+          </span>
+        </div>
+        {!deployedIsLatest && current.sha && (
+          <p className="font-mono text-xs text-muted-foreground/75">
+            deployed {current.sha} · {timeAgo(current.readyAt)}
+          </p>
+        )}
+      </DataCardSection>
 
-        <div className="grow" />
-
-        <Separator />
-
-        {/* Deploy metadata */}
+      <DataCardSection priority={2} divided className="mt-auto">
         <dl className="grid grid-cols-1 gap-inline font-mono text-xs">
           <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">BRANCH</dt>
@@ -198,55 +166,45 @@ export function LastDeployCard() {
           )}
           <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">DURATION</dt>
-            <dd className="tabular-nums">
-              {current.duration != null ? `${current.duration}s` : "n/a"}
-            </dd>
+            <dd className="tabular-nums">{current.duration != null ? `${current.duration}s` : "n/a"}</dd>
           </div>
           <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">DEPLOYED</dt>
             <dd className="tabular-nums">{fmtDate(current.createdAt)}</dd>
           </div>
         </dl>
+      </DataCardSection>
 
-
-        {/* Previous commits */}
-        {recentCommits.length > 0 && (
-          <>
-            <Separator />
-            <div className="flex flex-col gap-cluster">
-              <p className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
-                Previous commits
-              </p>
-              {recentCommits.map((entry, i) => (
-                <div
-                  key={entry.sha}
-                  className="flex flex-col gap-nudge"
-                  style={{ opacity: opacities[i] ?? 0.2 }}
-                >
-                  <div className="flex items-center gap-cluster">
-                    <span className="font-mono text-xs text-muted-foreground bg-muted px-compact shrink-0 leading-5">
-                      {entry.sha}
-                    </span>
-                    <span className="font-mono text-xs line-clamp-1 flex-1 min-w-0">
-                      {entry.message}
-                    </span>
-                    <span className="font-mono text-xs text-muted-foreground tabular-nums shrink-0 ml-auto">
-                      {timeAgo(entry.committedAt)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-cluster pl-0">
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {fmtDate(entry.committedAt)}
-                      {entry.author ? ` · ${entry.author}` : ""}
-                      {entry.branch ? ` · ${entry.branch}` : ""}
-                    </span>
-                  </div>
-                </div>
-              ))}
+      {recentCommits.map((entry, i) => (
+        <DataCardSection
+          key={entry.sha}
+          priority={3 + i}
+          divided={i === 0}
+          className="flex flex-col gap-cluster"
+        >
+          {i === 0 && (
+            <p className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
+              Previous commits
+            </p>
+          )}
+          <div className="flex flex-col gap-nudge" style={{ opacity: opacities[i] ?? 0.2 }}>
+            <div className="flex items-center gap-cluster">
+              <span className="font-mono text-xs text-muted-foreground bg-muted px-compact shrink-0 leading-5">
+                {entry.sha}
+              </span>
+              <span className="font-mono text-xs line-clamp-1 flex-1 min-w-0">{entry.message}</span>
+              <span className="font-mono text-xs text-muted-foreground tabular-nums shrink-0 ml-auto">
+                {timeAgo(entry.committedAt)}
+              </span>
             </div>
-          </>
-        )}
-      </CardContent>
-    </Card>
+            <span className="font-mono text-xs text-muted-foreground">
+              {fmtDate(entry.committedAt)}
+              {entry.author ? ` · ${entry.author}` : ""}
+              {entry.branch ? ` · ${entry.branch}` : ""}
+            </span>
+          </div>
+        </DataCardSection>
+      ))}
+    </DataCard>
   );
 }

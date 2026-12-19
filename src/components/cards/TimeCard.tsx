@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
@@ -13,7 +11,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Clock } from "@/components/Clock";
 import { LiveDot } from "@/components/cards/LiveDot";
-import { CardWatermark } from "@/components/cards/CardWatermark";
+import { DataCard, DataCardColumns, DataCardSection } from "@/components/cards/DataCard";
 import { ClockIcon } from "@phosphor-icons/react";
 
 const SYNODIC_DAYS = 29.53058867;
@@ -497,36 +495,23 @@ export function TimeCard() {
   }).format(solstice.date);
 
   return (
-    <Card className=" h-full flex flex-col relative isolate">
-      <CardWatermark icon={ClockIcon} />
-      <CardHeader className="pb-cluster">
-        <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-          Local Time
-        </CardTitle>
-        <CardAction>
-          <LiveDot />
-        </CardAction>
-      </CardHeader>
-      <CardContent className="no-scrollbar flex min-h-0 flex-1 flex-col justify-between gap-stack overflow-x-hidden overflow-y-auto">
-        {/* Clock row */}
-        <div className="flex flex-wrap items-end gap-stack">
-          <div className="text-5xl">
-            <Clock />
-          </div>
-          <div className="flex gap-inline pb-compact">
-            <Badge variant="secondary" className="font-mono text-xs">
-              {extra.tzAbbr}
-            </Badge>
-            <Badge variant="outline" className="font-mono text-xs">
-              {extra.utcOffset}
-            </Badge>
-          </div>
+    <DataCard title="Local Time" icon={ClockIcon} action={<LiveDot />}>
+      <DataCardSection className="flex flex-wrap items-end gap-stack">
+        <div className="text-5xl">
+          <Clock />
         </div>
+        <div className="flex gap-inline pb-compact">
+          <Badge variant="secondary" className="font-mono text-xs">
+            {extra.tzAbbr}
+          </Badge>
+          <Badge variant="outline" className="font-mono text-xs">
+            {extra.utcOffset}
+          </Badge>
+        </div>
+      </DataCardSection>
 
-        <Separator />
-
-        {/* Time metadata */}
-        <dl className="grid grid-cols-1 gap-x-columns-wide gap-y-inline font-mono text-xs @sm/card-content:grid-cols-2">
+      <DataCardSection priority={1} divided>
+        <dl className="grid grid-cols-1 gap-x-columns gap-y-inline font-mono text-xs @min-[18.75rem]/card-content:grid-cols-2 @sm/card-content:gap-x-columns-wide">
           <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">DAY</dt>
             <dd>{extra.dayOfWeek}</dd>
@@ -553,7 +538,7 @@ export function TimeCard() {
             <dd className="truncate text-right">{TZ}</dd>
           </div>
           {showVisitorTime ? (
-            <div className="flex justify-between gap-cluster @sm/card-content:col-span-2">
+            <div className="flex justify-between gap-cluster @min-[18.75rem]/card-content:col-span-2">
               <dt className="shrink-0 text-muted-foreground">YOUR TIME</dt>
               <TooltipProvider>
                 <Tooltip>
@@ -571,15 +556,22 @@ export function TimeCard() {
             </div>
           ) : null}
         </dl>
+      </DataCardSection>
 
-        <Separator />
-
-        {/* Solar & lunar section */}
-        {showSolar ? (
-          <div className="flex flex-col gap-cluster">
-            <div className="grid grid-cols-1 gap-x-columns-wide gap-y-stack font-mono text-xs @md/card-content:grid-cols-2 @md/card-content:gap-y-0">
-              {/* Sun */}
-              <dl className="flex flex-col gap-inline">
+      {showSolar ? (
+        <>
+          <DataCardSection priority={2} divided className="mt-auto">
+            <DaylightBar
+              sunrisePct={sunTimes.sunrisePct}
+              sunsetPct={sunTimes.sunsetPct}
+              nowPct={solarLive.nowPct}
+              sunriseTime={sunTimes.sunrise}
+              sunsetTime={sunTimes.sunset}
+            />
+          </DataCardSection>
+          <DataCardColumns>
+            <DataCardSection priority={3}>
+              <dl className="flex flex-col gap-inline font-mono text-xs">
                 <div className="flex justify-between gap-cluster">
                   <dt className="text-muted-foreground">SUNRISE</dt>
                   <dd className="tabular-nums">{sunTimes.sunrise}</dd>
@@ -615,8 +607,9 @@ export function TimeCard() {
                   </TooltipProvider>
                 </div>
               </dl>
-              {/* Moon */}
-              <dl className="flex flex-col gap-inline">
+            </DataCardSection>
+            <DataCardSection priority={4}>
+              <dl className="flex flex-col gap-inline font-mono text-xs">
                 <div className="flex justify-between items-center gap-cluster min-w-0">
                   <dt className="shrink-0 text-muted-foreground">PHASE</dt>
                   <TooltipProvider>
@@ -644,27 +637,21 @@ export function TimeCard() {
                   <dd className="tabular-nums">{moon.illumination}%</dd>
                 </div>
               </dl>
-            </div>
-
-            <DaylightBar
-              sunrisePct={sunTimes.sunrisePct}
-              sunsetPct={sunTimes.sunsetPct}
-              nowPct={solarLive.nowPct}
-              sunriseTime={sunTimes.sunrise}
-              sunsetTime={sunTimes.sunset}
-            />
-          </div>
-        ) : sunError ? (
-          <p className="font-mono text-xs text-muted-foreground">
-            SOLAR_ERR — data unavailable
-          </p>
-        ) : (
-          <div className="flex flex-col gap-cluster">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-3/4" />
-          </div>
-        )}
-      </CardContent>
-    </Card>
+            </DataCardSection>
+          </DataCardColumns>
+        </>
+      ) : (
+        <DataCardSection priority={2} divided className="flex flex-col gap-cluster">
+          {sunError ? (
+            <p className="font-mono text-xs text-muted-foreground">SOLAR_ERR — data unavailable</p>
+          ) : (
+            <>
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </>
+          )}
+        </DataCardSection>
+      )}
+    </DataCard>
   );
 }

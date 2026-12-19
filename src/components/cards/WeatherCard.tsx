@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
@@ -11,7 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { LiveDot } from "@/components/cards/LiveDot";
-import { CardWatermark } from "@/components/cards/CardWatermark";
+import { DataCard, DataCardError, DataCardSection } from "@/components/cards/DataCard";
 import {
   Area,
   AreaChart,
@@ -99,7 +97,7 @@ function TempGraph({
   const chartData = temps.slice(0, 24).map((temp, i) => ({ hour: i, temp }));
 
   return (
-    <ChartContainer config={tempChartConfig} className="min-h-25 w-full flex-1">
+    <ChartContainer config={tempChartConfig} className="aspect-auto min-h-0 w-full flex-1">
       <AreaChart data={chartData} margin={{ top: 6, right: 2, bottom: 0, left: 2 }}>
         <defs>
           <linearGradient id="tempAreaFill" x1="0" y1="0" x2="0" y2="1">
@@ -209,41 +207,26 @@ export function WeatherCard() {
 
   if (error) {
     return (
-      <Card className="h-full flex flex-col">
-        <CardHeader className="pb-cluster">
-          <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            Weather
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex-1">
-          <p className="font-mono text-xs text-muted-foreground">
-            FETCH_ERROR — weather data unavailable
-          </p>
-        </CardContent>
-      </Card>
+      <DataCard title="Weather">
+        <DataCardError>FETCH_ERROR — weather data unavailable</DataCardError>
+      </DataCard>
     );
   }
 
   if (!weather) {
     return (
-      <Card className="h-full flex flex-col">
-        <CardHeader className="pb-cluster">
-          <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            Weather
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-section flex-1">
-          <div className="flex items-center gap-stack">
-            <Skeleton className="size-9 rounded-full" />
-            <div className="flex flex-col gap-inline">
-              <Skeleton className="h-7 w-20" />
-              <Skeleton className="h-3 w-28" />
-            </div>
+      <DataCard title="Weather">
+        <DataCardSection className="flex items-center gap-stack">
+          <Skeleton className="size-9 rounded-full" />
+          <div className="flex flex-col gap-inline">
+            <Skeleton className="h-7 w-20" />
+            <Skeleton className="h-3 w-28" />
           </div>
-          <Separator />
-          <Skeleton className="h-14 w-full" />
-        </CardContent>
-      </Card>
+        </DataCardSection>
+        <DataCardSection priority={1} divided className="flex min-h-28 flex-1 flex-col">
+          <Skeleton className="w-full flex-1" />
+        </DataCardSection>
+      </DataCard>
     );
   }
 
@@ -260,17 +243,8 @@ export function WeatherCard() {
   }).format(new Date()).toUpperCase();
 
   return (
-    <Card className="h-full flex flex-col relative isolate">
-      <CardWatermark icon={Icon} />
-      <CardHeader className="pb-cluster">
-        <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-          Weather · {weather.city}
-        </CardTitle>
-        <CardAction>
-          <LiveDot />
-        </CardAction>
-      </CardHeader>
-      <CardContent className="no-scrollbar flex min-h-0 flex-1 flex-col gap-stack overflow-x-hidden overflow-y-auto">
+    <DataCard title={`Weather · ${weather.city}`} icon={Icon} action={<LiveDot />}>
+      <DataCardSection>
         <TooltipProvider>
           <div className="flex items-center gap-stack">
             <Icon className="size-8 shrink-0 text-muted-foreground" />
@@ -302,16 +276,22 @@ export function WeatherCard() {
             </div>
           </div>
         </TooltipProvider>
+      </DataCardSection>
 
-        <Separator />
+      <DataCardSection
+        priority={1}
+        divided
+        className="flex items-baseline justify-between font-mono text-xs text-muted-foreground"
+      >
+        <span>{todayLabel}</span>
+        <span className="tabular-nums">
+          {lo}° — {hi}°
+        </span>
+      </DataCardSection>
 
-        <div className="flex items-baseline justify-between font-mono text-xs text-muted-foreground">
-          <span>{todayLabel}</span>
-          <span className="tabular-nums">{lo}° — {hi}°</span>
-        </div>
-
+      <DataCardSection priority={2} className="flex min-h-25 flex-1 flex-col">
         <TempGraph temps={temps} currentHour={currentHour} />
-      </CardContent>
-    </Card>
+      </DataCardSection>
+    </DataCard>
   );
 }
