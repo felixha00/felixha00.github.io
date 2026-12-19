@@ -11,6 +11,7 @@ import { LastDeployCard } from "@/components/cards/LastDeployCard";
 import { HomelabCard, HomelabStatusProvider } from "@/components/cards/HomelabCard";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
+import { AFTER_CATEGORIES_DELAY } from "@/components/home/entrance";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -32,6 +33,8 @@ const CARDS: LiveCard[] = [
 type Arrangement = "single" | "columns" | "rows" | "grid";
 type PagedArrangement = Exclude<Arrangement, "grid">;
 type Layout = { arrangement: Arrangement; bounded: boolean };
+/** `initial` is true until the layout first changes. */
+type PanelLayout = Layout & { initial: boolean };
 
 const CARDS_PER_PAGE: Record<PagedArrangement, number> = { single: 1, columns: 2, rows: 2 };
 
@@ -53,8 +56,8 @@ function computeLayout(width: number, height: number, bounded: boolean): Layout 
     return { arrangement, bounded };
 }
 
-function usePanelLayout(ref: React.RefObject<HTMLElement | null>): Layout | null {
-    const [layout, setLayout] = useState<Layout | null>(null);
+function usePanelLayout(ref: React.RefObject<HTMLElement | null>): PanelLayout | null {
+    const [layout, setLayout] = useState<PanelLayout | null>(null);
 
     useEffect(() => {
         const el = ref.current;
@@ -67,7 +70,9 @@ function usePanelLayout(ref: React.RefObject<HTMLElement | null>): Layout | null
             const { width, height } = entry.contentRect;
             const next = computeLayout(width, height, fixedHeight.matches);
             setLayout((prev) =>
-                prev?.arrangement === next.arrangement && prev.bounded === next.bounded ? prev : next
+                prev?.arrangement === next.arrangement && prev.bounded === next.bounded
+                    ? prev
+                    : { ...next, initial: prev === null }
             );
         });
         observer.observe(el);
@@ -157,7 +162,14 @@ function CardPager({
     );
 }
 
-function PagedCards({ arrangement }: { arrangement: PagedArrangement }) {
+function PagedCards({
+    arrangement,
+    delay,
+}: {
+    arrangement: PagedArrangement;
+    /** Seconds until the cards fade in. */
+    delay: number;
+}) {
     const [api, setApi] = useState<CarouselApi>();
     const [activeIndex, setActiveIndex] = useState(0);
     const reduceMotion = useReducedMotion();
@@ -180,7 +192,7 @@ function PagedCards({ arrangement }: { arrangement: PagedArrangement }) {
             className={cn(PANEL_CLASS, "flex flex-col gap-section")}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1], delay }}
         >
             <Carousel
                 orientation="horizontal"
@@ -250,6 +262,9 @@ function CardGrid() {
 export default function LiveCardPanel() {
     const panelRef = useRef<HTMLDivElement>(null);
     const layout = usePanelLayout(panelRef);
+    // Below md the panel comes after the category cards, so it waits for them. A later layout
+    // change fades the new cards in without the wait.
+    const waitsForCategories = layout?.initial && !layout.bounded;
 
     // HomelabStatusProvider sits above the layout switch so its poll loop and
     // countdown survive it. The grid and the paged cards stay separate trees
@@ -264,7 +279,11 @@ export default function LiveCardPanel() {
                         {layout.arrangement === "grid" ? (
                             <CardGrid />
                         ) : (
-                            <PagedCards key={layout.arrangement} arrangement={layout.arrangement} />
+                            <PagedCards
+                                key={layout.arrangement}
+                                arrangement={layout.arrangement}
+                                delay={waitsForCategories ? AFTER_CATEGORIES_DELAY : 0.2}
+                            />
                         )}
                     </DataCardBounds>
                 )}

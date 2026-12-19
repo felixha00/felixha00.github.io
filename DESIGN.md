@@ -132,7 +132,7 @@ Neutrals with a trace of violet, and three saturated role colours.
 
 ## Layout
 
-- The home page fills one screen from `md` up: introduction and categories on the left, live cards on the right. Below `md` it stacks and the live cards become a swipeable row.
+- The home page fills one screen from `md` up: introduction and categories on the left, live cards on the right. Below `md` it stacks and the live cards become a swipeable row. A narrow "All projects" card runs down the left side of the four category cards, its label in uppercase Allo reading upwards, so it takes no height. The hero comes in as introduction, "All projects", category cards; below `md` the live cards follow, from `md` up they come in beside the introduction.
 - A project page is a split view from `lg` up: the nameplate stays in place on the left 40% and the work scrolls on the right. The page itself scrolls, so the ruler rail keeps working. Below `lg` the nameplate becomes a block above the work, and the next project comes after it.
 - An article with three or more sections starts with a section index, a bar that stays at the top of the column while reading.
 - Article text keeps a readable measure. Media can run to both edges of its column.

@@ -12,8 +12,8 @@ import {
   squeezeBrackets,
   tap,
 } from "@/lib/ditherMotions";
-import { ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react";
-import { Button } from "@/components/ui/button";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { CARD_STAGGER, FIRST_CARD_DELAY } from "@/components/home/entrance";
 
 const DESCRIPTIONS: Record<string, string> = {
   sfw: "Web apps, digital tools, and interactive experiences",
@@ -29,10 +29,6 @@ const ICON_MOTIONS: Record<string, DitherMotion> = {
   biz: spinGlobe,
 };
 
-// Seconds
-const FIRST_CARD_DELAY = 0.72;
-const CARD_STAGGER = 0.07;
-
 const containerVariants = {
   hidden: {},
   visible: { transition: { staggerChildren: CARD_STAGGER, delayChildren: FIRST_CARD_DELAY } },
@@ -46,11 +42,23 @@ const itemVariants = {
 export default function CategoryShortcuts() {
   return (
     <motion.div
-      className="grid grid-cols-2 gap-section"
+      className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-cluster sm:gap-section"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
     >
+      {/* Runs down the side of the cards, because the hero clips on short windows and has no height
+          to spare for another row. */}
+      <motion.div variants={itemVariants} className="row-span-2">
+        <Link href="/projects" className="group block h-full">
+          <Card className="h-full w-11 cursor-pointer items-center justify-between transition-colors duration-200 group-hover:bg-foreground group-hover:text-background">
+            <ArrowUpRightIcon className="size-4 text-muted-foreground transition-colors duration-200 group-hover:text-background/70" />
+            <span className="rotate-180 font-display text-lg leading-none font-medium tracking-wide uppercase [writing-mode:vertical-rl]">
+              All projects
+            </span>
+          </Card>
+        </Link>
+      </motion.div>
       {PROJECT_CATEGORIES.map((category, index) => {
         const Icon = category.icon;
 
@@ -71,7 +79,8 @@ export default function CategoryShortcuts() {
                   icon={Icon}
                   size={160}
                   density={0.4}
-                  revealDelay={FIRST_CARD_DELAY + index * CARD_STAGGER}
+                  // The "All projects" card takes the first step of the stagger.
+                  revealDelay={FIRST_CARD_DELAY + (index + 1) * CARD_STAGGER}
                   motion={ICON_MOTIONS[category.slug]}
                   className="z-0 transition-colors duration-200 group-hover:text-background/15"
                 />
@@ -86,7 +95,7 @@ export default function CategoryShortcuts() {
                     <CardTitle className="font-display text-lg transition-colors duration-200 group-hover:text-background">
                       {category.title}
                     </CardTitle>
-                    <CardDescription className="transition-colors duration-200 group-hover:text-background/60 hidden lg:block">
+                    <CardDescription className="transition-colors duration-200 group-hover:text-background/60 hidden xl:block">
                       {DESCRIPTIONS[category.slug]}
                     </CardDescription>
                   </div>
@@ -96,9 +105,6 @@ export default function CategoryShortcuts() {
           </motion.div>
         );
       })}
-      {/* <motion.div variants={itemVariants} className="col-span-full lg:col-span-1">
-        <Button size={"lg"} className="w-full h-12" variant={"outline"}>View All Projects<ArrowRightIcon data-icon="inline-end" /></Button>
-      </motion.div> */}
     </motion.div>
   );
 }
