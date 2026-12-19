@@ -4,6 +4,7 @@ import { Metadata } from "next";
 import { Suspense } from "react";
 import { PROJECTS_QUERY } from "@/sanity/lib/queries";
 import { client } from "@/sanity/lib/client";
+import { PageTransition } from "@/components/common/PageTransition";
 import ProjectGallery from "@/components/ProjectGallery";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -48,11 +49,16 @@ export default async function ProjectsPage() {
     const projects = await client.fetch(PROJECTS_QUERY);
 
     return (
-        <main className="flex flex-1 flex-col p-gutter pt-navbar">
-            {/* Suspense required: ProjectGallery uses useSearchParams(), which causes a CSR bailout */}
-            <Suspense fallback={<ProjectGalleryFallback />}>
-                <ProjectGallery projects={projects} />
-            </Suspense>
-        </main>
+        <PageTransition>
+            <main className="flex flex-1 flex-col p-gutter pt-navbar">
+                {/* Suspense required: ProjectGallery uses useSearchParams(), which causes a CSR bailout */}
+                <Suspense fallback={<ProjectGalleryFallback />}>
+                    {/* Fades the cards in over the skeletons. */}
+                    <PageTransition>
+                        <ProjectGallery projects={projects} />
+                    </PageTransition>
+                </Suspense>
+            </main>
+        </PageTransition>
     );
 }

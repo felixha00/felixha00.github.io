@@ -9,9 +9,9 @@ import {
     ItemMedia,
     ItemTitle,
 } from "@/components/ui/item";
+import { NEXT_PROJECT } from "@/components/common/PageTransition";
 import { urlFor } from "@/sanity/lib/image";
 import type { PROJECT_SEQUENCE_QUERY_RESULT } from "../../../sanity.types";
-import { NEXT_PROJECT } from "./ProjectPageTransition";
 
 const THUMBNAIL_SIZE = 40;
 

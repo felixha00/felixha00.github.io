@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTransition } from "@/components/common/PageTransition";
 import HomePage from "@/components/HomePage";
 import { client } from "@/sanity/lib/client";
 import { PROFILE_QUERY } from "@/sanity/lib/queries";
@@ -15,5 +16,9 @@ export const revalidate = 60;
 
 export default async function Page() {
   const profile = await client.fetch(PROFILE_QUERY);
-  return <HomePage profile={profile} />;
+  return (
+    <PageTransition>
+      <HomePage profile={profile} />
+    </PageTransition>
+  );
 }

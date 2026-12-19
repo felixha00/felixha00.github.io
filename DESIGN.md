@@ -140,6 +140,9 @@ Neutrals with a trace of violet, and three saturated role colours.
 - Spacing uses the role-named tokens in `tokens.css`, enforced by the `local/design-tokens` lint rule. Pick by role, not by value.
 - Live cards are `DataCard`s: they show sections by priority until the space runs out. Set priorities rather than adding height breakpoints.
 
+### Page transitions
+Pages fade in over the one they replace. A project page wipes in from the rail, except from another project. The navbar and ruler rail stay in place. With reduced motion pages switch at once. Every page goes through `PageTransition`.
+
 ## Elevation & Depth
 
 Objects sit on the page; they don't float above it. Everything raised is lit from above.

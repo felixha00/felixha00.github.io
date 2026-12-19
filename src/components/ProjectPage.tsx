@@ -1,9 +1,9 @@
 import type { PROJECT_QUERY_RESULT, PROJECT_SEQUENCE_QUERY_RESULT } from "../../sanity.types";
+import { PageTransition } from "./common/PageTransition";
 import { Card } from "./ui/card";
 import { Nameplate } from "./project/Nameplate";
 import { NextProject } from "./project/NextProject";
 import { ProjectArticle, type RenderedArticle } from "./project/ProjectArticle";
-import { ProjectPageTransition } from "./project/ProjectPageTransition";
 import { SanityImage, WORK_SIZES } from "./project/SanityImage";
 import { SpecSheet } from "./project/SpecSheet";
 
@@ -17,7 +17,7 @@ interface ProjectPageProps {
 /** A project as a split view: a fixed nameplate, and the work scrolling beside it. */
 export default function ProjectPage({ project, writeup, readme, next }: ProjectPageProps) {
     return (
-        <ProjectPageTransition>
+        <PageTransition enter="wipe">
             <main
                 data-project-page
                 className="flex-1 bg-background lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
@@ -60,6 +60,6 @@ export default function ProjectPage({ project, writeup, readme, next }: ProjectP
                     )}
                 </div>
             </main>
-        </ProjectPageTransition>
+        </PageTransition>
     );
 }

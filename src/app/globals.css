@@ -406,7 +406,7 @@
   50% { opacity: 0; }
 }
 
-/* A project page wipes in from the rail, nameplate first. Between two projects it fades, because their nameplates share a place. */
+/* How pages arrive, see PageTransition.tsx */
 
 /* The page frame stays above the page that moves in, as it does outside a transition. */
 ::view-transition-group(site-rail) {
@@ -429,11 +429,13 @@
   animation: transition-fade-out 200ms 200ms ease-out both;
 }
 
-::view-transition-new(.project-wipe) {
-  animation: project-wipe 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+::view-transition-new(.page-wipe) {
+  animation: page-wipe 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-::view-transition-new(.project-fade) {
+::view-transition-new(.page-fade) {
+  /* Covers the outgoing page, which is still there behind it. */
+  background: var(--background);
   animation: transition-fade-in 200ms ease-out both;
 }
 
@@ -449,7 +451,7 @@
   }
 }
 
-@keyframes project-wipe {
+@keyframes page-wipe {
   from {
     clip-path: inset(0 100% 0 0);
   }
