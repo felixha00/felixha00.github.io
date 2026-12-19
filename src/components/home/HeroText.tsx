@@ -44,6 +44,10 @@ function useKeycapPress(role: Role) {
     };
 }
 
+// Share of the hero art's dots that stay behind the text. On each phrase rather than on the whole
+// paragraph, so the cleared area follows the lines.
+const ART_BEHIND_TEXT = 0.08;
+
 export default function HeroText() {
     const designerRef = useRef<FrameIconHandle>(null);
     const engineerRef = useRef<CogIconHandle>(null);
@@ -82,6 +86,7 @@ export default function HeroText() {
         <div className="flex flex-col gap-section">
             <h1 className="text-5xl md:text-6xl font-normal font-display">
                 <motion.span
+                    data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
                     initial={{ y: 10, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
@@ -91,6 +96,7 @@ export default function HeroText() {
                 </motion.span>
                 {" "}
                 <motion.span
+                    data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
                     initial={{ y: 10, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
@@ -102,6 +108,7 @@ export default function HeroText() {
 
             <div className="text-xl md:text-2xl max-w-xl leading-relaxed tracking-tight">
                 <motion.span
+                    data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
                     initial={{ y: 10, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
@@ -111,6 +118,7 @@ export default function HeroText() {
                 </motion.span>
                 {" "}
                 <motion.span
+                    data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
                     initial={{ y: 10, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
@@ -136,6 +144,7 @@ export default function HeroText() {
                 </motion.span>
                 {" "}
                 <motion.span
+                    data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
                     initial={{ y: 10, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
@@ -161,6 +170,7 @@ export default function HeroText() {
                 </motion.span>
                 {" "}
                 <motion.span
+                    data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
                     initial={{ y: 10, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
@@ -187,6 +197,7 @@ export default function HeroText() {
                 </motion.span>
                 {" "}
                 <motion.span
+                    data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
                     initial={{ y: 10, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}

@@ -4,9 +4,8 @@ import { useEffect, useRef } from "react";
 import { ditherStep } from "@/lib/dither";
 import { cn } from "@/lib/utils";
 
-// The same reveal as `DitheredIcon`: dots land in visible batches.
-const REVEAL_STEPS = 24;
-const REVEAL_SECONDS = 0.9;
+// Photos fade in whole. Printing dot by dot, like `DitheredIcon`, is too busy over an area this large.
+const FADE_IN = { duration: 400, easing: "ease-out" };
 
 // The average photo inks this share of its cells, so dark and bright photos get the same weight.
 const MEAN_COVERAGE = 0.36;
@@ -24,23 +23,36 @@ interface Focus {
     y: number;
 }
 
-// Space around a cleared element, in CSS pixels: fully blank up to the first, back at full ink at the second.
+/** An element the dots keep off, and the share of ink that stays behind it. */
+interface Cleared {
+    box: DOMRect;
+    rest: number;
+}
+
+// Space around a cleared element, in CSS pixels: fully cleared up to the first, back at full ink at the second.
 const CLEAR_MARGIN = 8;
 const CLEAR_FADE_END = 40;
 
-/** How much ink is left at a point, so that it keeps off the given boxes. Follows their shape with rounded corners. */
-function keepOff(boxes: DOMRect[], x: number, y: number) {
-    return boxes.reduce((ink, box) => {
+/** Where an element ends up, even if it is still sliding in. */
+function restingBox(element: HTMLElement) {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    const { m41, m42 } = new DOMMatrix(getComputedStyle(element).transform);
+    return new DOMRect(x - m41, y - m42, width, height);
+}
+
+/** How much ink is left at a point, so that it keeps off the given elements. Follows their shape with rounded corners. */
+function keepOff(cleared: Cleared[], x: number, y: number) {
+    return cleared.reduce((ink, { box, rest }) => {
         const distance = Math.hypot(
             Math.max(box.left - x, 0, x - box.right),
             Math.max(box.top - y, 0, y - box.bottom)
         );
         const share = (distance - CLEAR_MARGIN) / (CLEAR_FADE_END - CLEAR_MARGIN);
-        return Math.min(ink, Math.max(share, 0));
+        return Math.min(ink, rest + (1 - rest) * Math.min(Math.max(share, 0), 1));
     }, 1);
 }
 
-/** The photo's brightness per cell, cropped like `object-fit: cover` around `focus`. */
+/** The photo's brightness and opacity per cell, cropped like `object-fit: cover` around `focus`. */
 function sampleCover(photo: HTMLImageElement, columns: number, rows: number, focus: Focus) {
     const canvas = document.createElement("canvas");
     canvas.width = columns;
@@ -67,34 +79,44 @@ function sampleCover(photo: HTMLImageElement, columns: number, rows: number, foc
     );
 
     const { data } = context.getImageData(0, 0, columns, rows);
-    return Float32Array.from(
-        { length: columns * rows },
-        (_, i) => (0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]) / 255
-    );
+    const cells = { length: columns * rows };
+    return {
+        tones: Float32Array.from(
+            cells,
+            (_, i) => (0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]) / 255
+        ),
+        opacity: Float32Array.from(cells, (_, i) => data[i * 4 + 3] / 255),
+    };
 }
 
-/** Stretches the tones to the full range and sets their average to `MEAN_COVERAGE`. In place. */
-function toCoverage(tones: Float32Array, lightInk: boolean) {
-    const sorted = tones.slice().sort();
+/**
+ * Stretches the tones to the full range and sets their average to `MEAN_COVERAGE`. In place.
+ * Only the opaque part of the photo sets the levels. The more transparent a cell, the less ink it takes.
+ */
+function toCoverage(tones: Float32Array, opacity: Float32Array, lightInk: boolean) {
+    const sorted = tones.filter((_, i) => opacity[i] > 0.5).sort();
+    if (!sorted.length) {
+        tones.fill(0);
+        return;
+    }
     const low = sorted[Math.floor(sorted.length * CLIPPED_SHARE)];
     const high = sorted[Math.ceil(sorted.length * (1 - CLIPPED_SHARE)) - 1];
     const range = high - low || 1;
+    const inkOf = (tone: number) => {
+        const light = Math.min(Math.max((tone - low) / range, 0), 1);
+        return lightInk ? light : 1 - light;
+    };
 
-    let sum = 0;
-    for (let i = 0; i < tones.length; i++) {
-        const light = Math.min(Math.max((tones[i] - low) / range, 0), 1);
-        tones[i] = lightInk ? light : 1 - light;
-        sum += tones[i];
-    }
-    const mean = Math.min(Math.max(sum / tones.length, 0.05), 0.95);
-    const gamma = Math.log(MEAN_COVERAGE) / Math.log(mean);
-    for (let i = 0; i < tones.length; i++) tones[i] = MAX_COVERAGE * tones[i] ** gamma;
+    const average = sorted.reduce((sum, tone) => sum + inkOf(tone), 0) / sorted.length;
+    const gamma = Math.log(MEAN_COVERAGE) / Math.log(Math.min(Math.max(average, 0.05), 0.95));
+    for (let i = 0; i < tones.length; i++) tones[i] = MAX_COVERAGE * inkOf(tones[i]) ** gamma * opacity[i];
 }
 
 /**
  * A photo drawn as a one-bit Bayer dither in `currentColor`. It fills the box its classes give it
- * and draws nothing if the photo can't load. The dots land one batch after another and
- * keep off siblings marked `data-dither-clear`. Pass a `shade` defined outside render, because a new function redraws it.
+ * and draws nothing if the photo can't load. It fades in once.
+ * The dots keep off siblings marked `data-dither-clear`. Give that a value from 0 to 1 to keep that share of
+ * the ink behind them. Pass a `shade` defined outside render, because a new function redraws it.
  */
 export function DitheredPhoto({
     src,
@@ -122,78 +144,67 @@ export function DitheredPhoto({
         if (!canvas || !context) return;
 
         const photo = new Image();
-        let steps: Int8Array = new Int8Array();
-        let request = 0;
 
-        const draw = (from: number, to: number) => {
-            context.fillStyle = getComputedStyle(canvas).color;
-            for (let i = 0; i < steps.length; i++) {
-                if (steps[i] < from || steps[i] >= to) continue;
-                context.fillRect(i % canvas.width, Math.floor(i / canvas.width), 1, 1);
-            }
-        };
-
-        const print = () => {
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                draw(0, REVEAL_STEPS);
-                return;
-            }
-            const start = performance.now();
-            let drawn = 0;
-            const tick = (now: number) => {
-                const progress = Math.max(0, now - start) / 1000 / REVEAL_SECONDS;
-                const next = Math.min(REVEAL_STEPS, Math.ceil(progress * REVEAL_STEPS));
-                if (next > drawn) draw(drawn, next);
-                drawn = Math.max(drawn, next);
-                if (drawn < REVEAL_STEPS) request = requestAnimationFrame(tick);
-            };
-            request = requestAnimationFrame(tick);
-        };
-
-        /** Dithers the photo for the current size. False when there is nothing to draw. */
-        const prepare = () => {
+        /** Draws the photo for the current size. */
+        const draw = () => {
             const columns = Math.ceil(canvas.clientWidth / cell);
             const rows = Math.ceil(canvas.clientHeight / cell);
-            if (!columns || !rows) return false;
-            const tones = sampleCover(photo, columns, rows, { x: focusX, y: focusY });
-            if (!tones) return false;
+            if (!columns || !rows) return;
+            const cells = sampleCover(photo, columns, rows, { x: focusX, y: focusY });
+            if (!cells) return;
 
-            toCoverage(tones, lightInk);
+            const { tones, opacity } = cells;
+            toCoverage(tones, opacity, lightInk);
             canvas.width = columns;
             canvas.height = rows;
+            context.fillStyle = getComputedStyle(canvas).color;
             const { left, top } = canvas.getBoundingClientRect();
             const cleared = Array.from(
-                canvas.parentElement?.querySelectorAll("[data-dither-clear]") ?? [],
-                (element) => element.getBoundingClientRect()
+                canvas.parentElement?.querySelectorAll<HTMLElement>("[data-dither-clear]") ?? [],
+                (element) => ({
+                    box: restingBox(element),
+                    rest: Number(element.dataset.ditherClear) || 0,
+                })
             );
-            steps = Int8Array.from(tones, (tone, i) => {
+            tones.forEach((tone, i) => {
                 const x = i % columns;
                 const y = Math.floor(i / columns);
                 const ink = shade(x / columns, y / rows) * keepOff(cleared, left + x * cell, top + y * cell);
-                return ditherStep(tone * ink, x, y, REVEAL_STEPS);
+                if (ditherStep(tone * ink, x, y, 1) === 0) context.fillRect(x, y, 1, 1);
             });
-            return true;
         };
 
         const resize = new ResizeObserver(() => {
             const unchanged =
                 canvas.width === Math.ceil(canvas.clientWidth / cell) &&
                 canvas.height === Math.ceil(canvas.clientHeight / cell);
-            if (unchanged) return;
-            cancelAnimationFrame(request);
-            if (prepare()) draw(0, REVEAL_STEPS);
+            if (!unchanged) draw();
         });
 
         photo.onload = () => {
-            if (prepare()) print();
+            draw();
+            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                // Up to the opacity its classes give it.
+                canvas.animate({ opacity: ["0", getComputedStyle(canvas).opacity] }, FADE_IN);
+            }
             resize.observe(canvas);
         };
-        photo.src = src;
+
+        // Loads once it comes near the screen, so a long list of photos doesn't load and draw at once.
+        const approach = new IntersectionObserver(
+            ([entry]) => {
+                if (!entry.isIntersecting) return;
+                approach.disconnect();
+                photo.src = src;
+            },
+            { rootMargin: "100px" }
+        );
+        approach.observe(canvas);
 
         return () => {
+            approach.disconnect();
             photo.onload = null;
             resize.disconnect();
-            cancelAnimationFrame(request);
         };
     }, [src, lightInk, shade, focusX, focusY, cell]);
 

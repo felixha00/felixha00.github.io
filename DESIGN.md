@@ -191,9 +191,11 @@ A Bayer dither is the site's texture: a machine faking tones with pixels that ar
 ### Dithered photos
 A project's nameplate carries the project's main photo in the same dither, through `DitheredPhoto`. The category's icon stands in while a project has no photo.
 
+The home page's hero has Carel Fabritius's "The Goldfinch" (1654) behind the introduction, through `HeroArt`. It fills the space above the category cards and stays a gutter away from them and from the hero's frame. It is barely there: the bird takes most of the dots and the wall behind it is a faint scatter. Its cells are 1px, because at 2px the painting turns blocky.
+
 - **Look:** the foreground colour in 2px cells. In light mode the dots draw the photo's shadows and in dark mode its highlights, so it never looks like a negative. Every photo is levelled to the same average weight.
-- **Placement:** it fades out before the title and keeps off elements marked `data-dither-clear`, following their shape.
-- **Motion:** the dots land in Bayer order once, when the photo loads. With reduced motion they are there at once.
+- **Placement:** on the nameplate it fades out before the title and keeps off elements marked `data-dither-clear`, following their shape. Behind the hero's introduction the dots thin out to a trace instead.
+- **Motion:** the whole photo fades in once, when it loads, which is as it comes near the screen. Printing dot by dot is for icons. With reduced motion it is there at once.
 
 ## Do's and Don'ts
 

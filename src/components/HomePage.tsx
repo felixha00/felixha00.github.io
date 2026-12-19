@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 import { Project } from "../../sanity.types";
 import CategoryShortcuts from "@/components/home/CategoryShortcuts";
 import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
+import { HeroArt } from "@/components/home/HeroArt";
 import HeroText from "@/components/home/HeroText";
 import LiveCardPanel from "@/components/home/LiveCardPanel";
 import ConfettiCanvas from "@/components/home/ConfettiCanvas";
@@ -34,8 +35,10 @@ export default function HomePage({ profile }: HomePageProps) {
                 <GridBackground className="mask-[linear-gradient(to_bottom,black_50%,transparent)] md:mask-none md:mt-navbar md:border-muted md:border md:m-gutter md:bg-background" />
                 <div className="grid md:h-full w-full grid-cols-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] gap-0">
                     <div className="flex flex-col w-full md:h-full p-gutter gap-section">
-                        <HeroText />
-                        <div className="flex-1" />
+                        <div className="relative flex-1 max-md:pb-section">
+                            <HeroArt />
+                            <HeroText />
+                        </div>
                         <CategoryShortcuts />
                     </div>
                     <LiveCardPanel />
