@@ -38,7 +38,7 @@ typography:
     fontSize: "0.75rem"
     letterSpacing: "0.1em"
   readout:
-    fontFamily: "Geist Pixel Square"
+    fontFamily: "Allo"
     fontSize: "2.25rem"
     lineHeight: 1
 rounded:
@@ -87,7 +87,7 @@ The code holds the values: `src/app/globals.css` for colour, card lighting and r
 
 The site reads as a piece of equipment someone built: a ruled frame, live readouts, labelled panels and keys that press. The surface is almost monochrome, so the work and three role colours carry the hue.
 
-Two things make it physical and digital at once. Objects are lit from above and cast small shadows. Decoration is made of visible pixels: pixel type for readouts and a one-bit dither behind the live data.
+Two things make it physical and digital at once. Objects are lit from above and cast small shadows. Decoration is made of visible pixels: pixel type for the moving project titles and a one-bit dither behind the live data.
 
 **Key Characteristics:**
 - Near-monochrome in both themes, with colour reserved for roles, status and project images
@@ -118,17 +118,18 @@ Neutrals with a trace of violet, and three saturated role colours.
 **Display Font:** Allo (`font-display`)
 **Body Font:** Geist Sans (`font-sans`)
 **Label Font:** Geist Mono (`font-mono`, also the default for bare headings)
-**Readout Font:** Geist Pixel Square (`font-pixel`)
+**Accent Font:** Geist Pixel Square (`font-pixel`)
 
 ### Hierarchy
 - **Display**: Allo at regular weight for the hero, page titles and menu links.
 - **Title**: Allo for project, category and section names.
 - **Body**: Geist Sans for prose and descriptions.
 - **Label**: Geist Mono, uppercase and widely tracked, for live card titles and field names. Values use tabular figures. Buttons are mono and uppercase at normal tracking.
-- **Readout**: Geist Pixel for the clock, the temperature and the project title marquee.
+- **Readout**: Allo for the headline of every live card, with tabular figures where the number changes.
+- **Accent**: Geist Pixel for the project title marquee.
 
 ### Named Rules
-**The Readout Rule.** Pixel type is for a live number or a moving display, not for headings or copy.
+**The Pixel Rule.** Pixel type is for a moving display, not for headings, live numbers or copy.
 
 ## Layout
 

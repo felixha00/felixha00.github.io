@@ -271,7 +271,7 @@ export function WeatherCard() {
             </>
           }
         >
-          <div className="font-pixel text-4xl tabular-nums leading-none">
+          <div className="font-display text-4xl tabular-nums leading-none">
             {Math.round(weather.current.temperature_2m)}°C
           </div>
         </DataCardHeadline>

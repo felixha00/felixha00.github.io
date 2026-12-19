@@ -38,10 +38,10 @@ export function Clock() {
     }, [targetTimeZone]);
 
     // Prevent rendering until the client has calculated the correct time
-    if (!time) return <div className="flex gap-nudge font-sans text-transparent">00:00:00</div>;
+    if (!time) return <div className="flex font-display text-transparent">00:00:00</div>;
 
     return (
-        <div className='flex items-center gap-0 font-pixel'>
+        <div className='flex items-center gap-0 font-display'>
             <SlidingNumber value={time.h} padStart={true} />
             <span className='text-muted-foreground'>:</span>
             <SlidingNumber value={time.m} padStart={true} />
