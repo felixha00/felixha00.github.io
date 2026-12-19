@@ -149,8 +149,8 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  --card-rim: oklch(1 0 0 / 0.3);
-  --card-rim-soft: oklch(1 0 0 / 0.11);
+  --rim: oklch(1 0 0 / 0.3);
+  --rim-soft: oklch(1 0 0 / 0.11);
   --card-sheen: linear-gradient(transparent, oklch(0.145 0.008 295 / 0.015));
   --card-shadow: 0 1px 1px oklch(0.145 0.008 295 / 0.03), 0 4px 8px -5px oklch(0.145 0.008 295 / 0.075);
   --role-designer: oklch(0.88 0.14 22);
@@ -198,8 +198,7 @@
   --sidebar-accent-foreground: oklch(0.985 0.004 295);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  --card-rim: oklch(1 0 0 / 0.3);
-  --card-rim-soft: oklch(1 0 0 / 0.045);
+  --rim-soft: oklch(1 0 0 / 0.045);
   --card-sheen: linear-gradient(oklch(1 0 0 / 0.015), transparent 6rem);
   --card-shadow: 0 1px 1px oklch(0 0 0 / 0.23), 0 4px 8px -5px oklch(0 0 0 / 0.3);
   --role-designer: oklch(0.76 0.24 22);
@@ -231,35 +230,62 @@
 
 @layer components {
   /*
-   * Cards are slabs lit from above, like the role keycaps: a rim that catches the
-   * light, a sheen under it and a contact shadow. Set here so ui/card.tsx stays upstream's.
+   * Cards are slabs lit from above, like the role keycaps: a sheen and a contact shadow here, the light
+   * on their top edge in the next rule. Set here so ui/card.tsx stays upstream's.
    */
   [data-slot="card"] {
     /* NOTE: goes through Tailwind's shadow slot, because the card's ring utility owns `box-shadow`. */
     --tw-shadow: var(--card-shadow);
-    position: relative;
     background-image: var(--card-sheen);
   }
 
-  /* Drawn over the content, so it also catches on cards that start with an image. */
-  [data-slot="card"]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    /* An inset shadow, because it follows the rounded corners and a masked border doesn't. */
-    box-shadow: inset 0 0 0 var(--card-rim-width) #fff;
-    /* Brightest left of centre, fading along the edge and down the sides. */
-    mask:
-      radial-gradient(60% 5rem at 28% 0, var(--card-rim), transparent),
-      linear-gradient(var(--card-rim-soft), transparent 4rem);
-    pointer-events: none;
-    --card-rim-width: 1px;
+  /*
+   * The light on top edges: cards, buttons and toggles with a surface of their own, and `.lit-edge` for the rest.
+   * NOTE: buttons are matched by class, because a trigger around one replaces its `data-slot`. Ghost
+   * buttons stay out: they are flat, and some use `::after` for a larger press area.
+   */
+  [data-slot="card"],
+  .lit-edge,
+  .group\/button:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="destructive"]),
+  .group\/toggle[data-variant="outline"] {
+    position: relative;
 
-    /* A hairline where the screen can draw one; standard screens would round or drop it. */
-    @media (min-resolution: 2dppx) {
-      --card-rim-width: 0.5px;
+    &:is(.group\/button, .group\/toggle) {
+      --rim-border: 1px;
     }
+
+    /* Drawn over the content, so it also catches on cards that start with an image. */
+    &::after {
+      content: "";
+      position: absolute;
+      /* Covers the element's own border too, so that the light follows its inner corners. */
+      inset: calc(-1 * var(--rim-border, 0px));
+      border: var(--rim-border, 0px) solid transparent;
+      border-radius: inherit;
+      /* An inset shadow, because it follows the rounded corners and a masked border doesn't. */
+      box-shadow: inset 0 0 0 var(--rim-width) #fff;
+      /*
+       * Brightest left of centre, fading along the edge and down the sides. It reaches 5rem, or the
+       * height of anything shorter, so that it never lights a bottom edge.
+       */
+      mask:
+        radial-gradient(60% 100% at 28% 0, var(--rim), transparent),
+        linear-gradient(var(--rim-soft), transparent 80%);
+      mask-size: 100% min(5rem, 100%);
+      mask-repeat: no-repeat;
+      pointer-events: none;
+      --rim-width: 1px;
+
+      /* A hairline where the screen can draw one; standard screens would round or drop it. */
+      @media (min-resolution: 2dppx) {
+        --rim-width: 0.5px;
+      }
+    }
+  }
+
+  /* Filled buttons are light in dark mode, where the usual light would not show. */
+  .dark .group\/button[data-variant="default"] {
+    --rim: #fff;
   }
 
   /*

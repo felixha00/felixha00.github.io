@@ -148,7 +148,8 @@ Pages fade in over the one they replace. A project page wipes in from the rail, 
 Objects sit on the page; they don't float above it. Everything raised is lit from above.
 
 ### Shadow Vocabulary
-- **Card**: a highlight along the top edge, brightest left of centre, plus a faint sheen and a tight contact shadow. Set on `[data-slot="card"]` from the `--card-rim`, `--card-sheen` and `--card-shadow` tokens, so every card has it. The highlight is a 0.5px hairline on high-density screens and 1px elsewhere. On white cards the shadow does most of the work.
+- **Card**: a highlight along the top edge, brightest left of centre, plus a faint sheen and a tight contact shadow. Set on `[data-slot="card"]` from the `--rim`, `--card-sheen` and `--card-shadow` tokens, so every card has it. On white cards the shadow does most of the work.
+- **Top edge**: the card's highlight on its own, without sheen or shadow. Every button with a surface has it, and so do outlined toggles like the category filters and the name bands of the home page's sheet, through `.lit-edge`. Ghost and link buttons stay flat. It is a 0.5px hairline on high-density screens and 1px elsewhere, and hardly shows on white.
 - **Keycap**: a top highlight and a hard, role-coloured side. The key travels down as the side shortens when pressed.
 
 ### Named Rules
@@ -164,7 +165,7 @@ Objects sit on the page; they don't float above it. Everything raised is lit fro
 ## Components
 
 ### Buttons
-Compact and mechanical: mono uppercase labels that move down 1px when pressed. Use the shadcn variants for hover, focus and disabled states.
+Compact and mechanical: mono uppercase labels that move down 1px when pressed. Use the shadcn variants for hover, focus and disabled states. Buttons with a surface catch the light on their top edge.
 
 ### Cards
 Slabs with the lighting above. Category cards invert to ink on hover; project cards start with the image, and the highlight is drawn over it.
