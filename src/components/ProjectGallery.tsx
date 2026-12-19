@@ -127,7 +127,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                             <EmptyMedia variant="icon">
                                 <MagnifyingGlassIcon />
                             </EmptyMedia>
-                            <EmptyTitle className="font-display text-3xl">No projects found</EmptyTitle>
+                            <EmptyTitle className="font-display text-3xl tracking-normal">No projects found</EmptyTitle>
                             <EmptyDescription>
                                 Try a different category or clear the current filters.
                             </EmptyDescription>
