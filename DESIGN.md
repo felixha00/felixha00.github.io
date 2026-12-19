@@ -133,6 +133,7 @@ Neutrals with a trace of violet, and three saturated role colours.
 ## Layout
 
 - The home page fills one screen from `md` up: introduction and categories on the left, live cards on the right. Below `md` it stacks and the live cards become a swipeable row. A narrow "All projects" card runs down the left side of the four category cards, its label in uppercase Allo reading upwards, so it takes no height. The hero comes in as introduction, "All projects", category cards; below `md` the live cards follow, from `md` up they come in beside the introduction.
+- Below that screen the home page is one ruled sheet. It continues the hero's frame and, from `lg` up, its five-column grid. Each section opens with a full-width band in `muted` at 50%, holding its name in Allo and its icon, lit along its top edge. Rows below put their own name in the first column and their content in the other four (`SHEET_ROW`); prose and project cards take the full width. Hairlines separate sections and rows, never a card around a section. The sections and their order come from Sanity, and `HomeSections.tsx` renders one component per type.
 - A project page is a split view from `lg` up: the nameplate stays in place on the left 40% and the work scrolls on the right. The page itself scrolls, so the ruler rail keeps working. Below `lg` the nameplate becomes a block above the work, and the next project comes after it.
 - An article with three or more sections starts with a section index, a bar that stays at the top of the column while reading.
 - Article text keeps a readable measure. Media can run to both edges of its column.
@@ -168,10 +169,18 @@ Objects sit on the page; they don't float above it. Everything raised is lit fro
 Compact and mechanical: mono uppercase labels that move down 1px when pressed. Use the shadcn variants for hover, focus and disabled states. Buttons with a surface catch the light on their top edge.
 
 ### Cards
+A card is an object: something to press, something with live data, or a fact of a project. Text and lists sit straight on the page, and a card never holds another card or panel.
+
 Slabs with the lighting above. Category cards invert to ink on hover; project cards start with the image, and the highlight is drawn over it.
 
 ### Project facts
 The main image sits in a card. Everything in the column keeps the page's `gutter` from its edges, so it lines up with the menu button. Below it: the outcome in a full-width card with display type, then role, client and stack as smaller cards that share the row and wrap when it gets narrow. Facts without a value are left out.
+
+### Figures
+One figure per project leads, on the same column edge in every row, and the others are smaller beside it. Only the first project's lead figure is at display size, so the section has one headline. Sources are plain text links, quieter than the figures.
+
+### Timeline
+Work and education on one ruler: a tall mark per year, a short one per quarter and a square-ended bar per period, to scale. Ongoing periods are in ink and reach today; past ones are grey. Entries at the same company share a heading, and periods in the same role share a row with a gap between them. The dates are always written out beside the bars. The ruler stays below the navbar while the entries scroll past. Below `lg` the year lines fade out before they reach the text between the bars. Scrolling draws each bar from its start date; with reduced motion they are there at once.
 
 ### Role keycaps
 The hero's three roles, as pressable keys. Small round versions mark roles on project cards.
@@ -182,14 +191,19 @@ The panel of a project page, like the plate on a piece of equipment: the photo a
 ### Dithered icons (signature)
 A Bayer dither is the site's texture: a machine faking tones with pixels that are only on or off. It is the digital counterpart of a risograph print.
 
-- **Where:** watermarks behind live cards and category cards, through `CardWatermark`. `DitheredIcon` is the reusable part and `src/lib/dither.ts` holds the pattern.
-- **Look:** one ink in the foreground colour with 2px cells and low density. Those are `DitheredIcon`'s defaults. Category cards are short, so their icons are smaller and denser to stay recognisable.
-- **Placement:** cropped by the card's top right corner, densest there and fading out in every direction. No area turns solid and no outline stays hard.
-- **Strength:** it reads as texture first and icon second, and text on top stays easy to read.
-- **Motion:** on category cards the dots land in Bayer order, once, starting as the card fades in (`revealDelay`). Hovering the card prints them again, faster, as it inverts; leaving shows them all at once and dissolves the icon back to rest. While hovered, the icon loops a small movement of its own (`src/lib/ditherMotions.ts`): the eye looks around, the globe turns. The pattern stays in place and the icon moves under it, at a low frame rate. Each dot is on or off and never fades. With reduced motion the icon is there from the start.
+- **Where:** watermarks behind live cards and category cards, through `CardWatermark`. The name bands of the home page's sheet have one too, through `SectionIcon`. Screens with nothing else on them (no projects found, not found, error) show one above the message, through `StateIcon`. `DitheredIcon` is the reusable part and `src/lib/dither.ts` holds the pattern.
+- **Look:** one ink in the foreground colour with 2px cells and low density. Those are `DitheredIcon`'s defaults. Category cards and name bands are short, so their icons are smaller and denser to stay recognisable.
+- **Placement:** watermarks are cropped by the card's top right corner, densest there and fading out in every direction. No area turns solid and no outline stays hard.
+- **Strength:** a watermark reads as texture first and icon second, and text on top stays easy to read. A `StateIcon` has no text on it, so it is stronger, whole, and reads as the icon.
+- **Motion:** on category cards the dots land in Bayer order, once, starting as the card fades in (`revealDelay`). Hovering the card prints them again, faster, as it inverts; leaving shows them all at once and dissolves the icon back to rest. While hovered, the icon loops a small movement of its own (`src/lib/ditherMotions.ts`): the eye looks around, the globe turns. The pattern stays in place and the icon moves under it, at a low frame rate. Each dot is on or off and never fades. An empty category shows its own icon, which prints and moves the same way. With reduced motion the icon is there from the start.
+
+### Dithered hover
+Rows of the sheet and the menu's links get a checkerboard of `muted` dots behind them on hover, through `DitherHover`. Half of the dots are on, so it weighs as much as the solid name bands. The sheet's link rows invert to ink instead, because the whole row can be pressed.
 
 ### Dithered photos
 A project's nameplate carries the project's main photo in the same dither, through `DitheredPhoto`. The category's icon stands in while a project has no photo.
+
+Project cards repeat their photo the same way behind the text, through `CardPhotoAccent`: much fainter, only on the right half, strongest at the edge and fading out to the left.
 
 The home page's hero has Carel Fabritius's "The Goldfinch" (1654) behind the introduction, through `HeroArt`. It fills the space above the category cards and stays a gutter away from them and from the hero's frame. It is barely there: the bird takes most of the dots and the wall behind it is a faint scatter. Its cells are 1px, because at 2px the painting turns blocky.
 

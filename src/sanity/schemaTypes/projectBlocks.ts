@@ -128,6 +128,28 @@ const pullQuote = defineArrayMember({
     preview: { select: { title: "text", subtitle: "attribution" } },
 });
 
+/** A number and what it counts. */
+export const stat = defineArrayMember({
+    name: "stat",
+    title: "Stat",
+    type: "object",
+    fields: [
+        defineField({
+            name: "value",
+            title: "Value (e.g. 5,600+)",
+            type: "string",
+            validation: (rule) => rule.required().max(12),
+        }),
+        defineField({
+            name: "label",
+            title: "Label (e.g. units sold)",
+            type: "string",
+            validation: (rule) => rule.required(),
+        }),
+    ],
+    preview: { select: { title: "value", subtitle: "label" } },
+});
+
 const stats = defineArrayMember({
     name: "stats",
     title: "Big Stats",
@@ -138,28 +160,7 @@ const stats = defineArrayMember({
             name: "items",
             title: "Stats",
             type: "array",
-            of: [
-                defineArrayMember({
-                    name: "stat",
-                    title: "Stat",
-                    type: "object",
-                    fields: [
-                        defineField({
-                            name: "value",
-                            title: "Value (e.g. 5,600+)",
-                            type: "string",
-                            validation: (rule) => rule.required().max(12),
-                        }),
-                        defineField({
-                            name: "label",
-                            title: "Label (e.g. units sold)",
-                            type: "string",
-                            validation: (rule) => rule.required(),
-                        }),
-                    ],
-                    preview: { select: { title: "value", subtitle: "label" } },
-                }),
-            ],
+            of: [stat],
             validation: (rule) => rule.required().min(1).max(4),
         }),
     ],

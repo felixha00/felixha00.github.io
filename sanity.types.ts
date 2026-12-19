@@ -22,6 +22,13 @@ export type SanityImageAssetReference = {
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
 };
 
+export type ExperienceReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "experience";
+};
+
 export type ProjectReference = {
   _ref: string;
   _type: "reference";
@@ -51,7 +58,68 @@ export type Profile = {
     crop?: SanityImageCrop;
     _type: "image";
   };
-  shortBio?: Markdown;
+  sections?: Array<
+    | {
+        title?: string;
+        body?: Markdown;
+        _type: "textSection";
+        _key: string;
+      }
+    | {
+        title?: string;
+        groups?: Array<{
+          title?: string;
+          detail?: string;
+          figures?: Array<{
+            value?: string;
+            label?: string;
+            _type: "stat";
+            _key: string;
+          }>;
+          links?: Array<{
+            label?: string;
+            url?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          _type: "figureGroup";
+          _key: string;
+        }>;
+        _type: "figuresSection";
+        _key: string;
+      }
+    | {
+        title?: string;
+        entries?: Array<
+          {
+            _key: string;
+          } & ExperienceReference
+        >;
+        _type: "timelineSection";
+        _key: string;
+      }
+    | {
+        title?: string;
+        projects?: Array<
+          {
+            _key: string;
+          } & ProjectReference
+        >;
+        _type: "projectsSection";
+        _key: string;
+      }
+    | {
+        title?: string;
+        links?: Array<{
+          label?: string;
+          url?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        _type: "linksSection";
+        _key: string;
+      }
+  >;
   fullBio?: Array<{
     children?: Array<{
       marks?: Array<string>;
@@ -70,18 +138,11 @@ export type Profile = {
     _type: "block";
     _key: string;
   }>;
-  achievementsSimple?: Markdown;
-  featuredProjects?: Array<
-    {
-      _key: string;
-    } & ProjectReference
-  >;
   resume?: {
     asset?: SanityFileAssetReference;
     media?: unknown;
     _type: "file";
   };
-  links?: Markdown;
 };
 
 export type Markdown = string;
@@ -533,6 +594,7 @@ export type Geopoint = {
 
 export type AllSanitySchemaTypes =
   | SanityImageAssetReference
+  | ExperienceReference
   | ProjectReference
   | SanityFileAssetReference
   | Profile
@@ -565,7 +627,7 @@ export type PROJECT_SLUGS_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROJECTS_QUERY
-// Query: *[_type == "project" && coalesce(hidden, false) == false] | order(date desc) {  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  for->{    name,    logo,  }}
+// Query: *[_type == "project" && coalesce(hidden, false) == false] | order(date desc) {  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  for->{    name,  }}
 export type PROJECTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
@@ -587,13 +649,6 @@ export type PROJECTS_QUERY_RESULT = Array<{
   category: "biz" | "hdw" | "sfw" | "viz" | null;
   for: {
     name: string | null;
-    logo: {
-      asset?: SanityImageAssetReference;
-      media?: unknown;
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      _type: "image";
-    } | null;
   } | null;
 }>;
 
@@ -766,96 +821,93 @@ export type PROJECT_SEQUENCE_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROFILE_QUERY
-// Query: *[_type == "profile"][0] {  fullName,  headline,  "profileImage": profileImage.asset->url,   shortBio,  "resumeURL": resume.asset->url,  links,  fullBio,  achievementsSimple,  featuredProjects[coalesce(@->hidden, false) == false]->{    _id,    title,    "slug": slug.current,    summary,    outcome,    image,    date,    isCurrent,    roles,    stack,    category,    for->{      name,      logo,    }  },}
+// Query: *[_type == "profile"][0] {  sections[]{    ...,    _type == "timelineSection" => {      "entries": entries[]->{ _id, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }    },    _type == "projectsSection" => {      "projects": projects[coalesce(@->hidden, false) == false]->{  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  for->{    name,  }}    }  }}
 export type PROFILE_QUERY_RESULT = {
-  fullName: string | null;
-  headline: string | null;
-  profileImage: string | null;
-  shortBio: Markdown | null;
-  resumeURL: string | null;
-  links: Markdown | null;
-  fullBio: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }> | null;
-  achievementsSimple: Markdown | null;
-  featuredProjects: Array<{
-    _id: string;
-    title: string | null;
-    slug: string | null;
-    summary: string | null;
-    outcome: string | null;
-    image: {
-      asset?: SanityImageAssetReference;
-      media?: unknown;
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      alt?: string;
-      _type: "image";
-    } | null;
-    date: string | null;
-    isCurrent: boolean | null;
-    roles: Array<string> | null;
-    stack: Array<string> | null;
-    category: "biz" | "hdw" | "sfw" | "viz" | null;
-    for: {
-      name: string | null;
-      logo: {
-        asset?: SanityImageAssetReference;
-        media?: unknown;
-        hotspot?: SanityImageHotspot;
-        crop?: SanityImageCrop;
-        _type: "image";
-      } | null;
-    } | null;
-  }> | null;
+  sections: Array<
+    | {
+        title?: string;
+        groups?: Array<{
+          title?: string;
+          detail?: string;
+          figures?: Array<{
+            value?: string;
+            label?: string;
+            _type: "stat";
+            _key: string;
+          }>;
+          links?: Array<{
+            label?: string;
+            url?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          _type: "figureGroup";
+          _key: string;
+        }>;
+        _type: "figuresSection";
+        _key: string;
+      }
+    | {
+        title?: string;
+        links?: Array<{
+          label?: string;
+          url?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        _type: "linksSection";
+        _key: string;
+      }
+    | {
+        title?: string;
+        projects: Array<{
+          _id: string;
+          title: string | null;
+          slug: string | null;
+          summary: string | null;
+          outcome: string | null;
+          image: {
+            asset?: SanityImageAssetReference;
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt?: string;
+            _type: "image";
+          } | null;
+          date: string | null;
+          isCurrent: boolean | null;
+          roles: Array<string> | null;
+          stack: Array<string> | null;
+          category: "biz" | "hdw" | "sfw" | "viz" | null;
+          for: {
+            name: string | null;
+          } | null;
+        }> | null;
+        _type: "projectsSection";
+        _key: string;
+      }
+    | {
+        title?: string;
+        body?: Markdown;
+        _type: "textSection";
+        _key: string;
+      }
+    | {
+        title?: string;
+        entries: Array<{
+          _id: string;
+          company: string | null;
+          role: string | null;
+          startDate: string | null;
+          endDate: string | null;
+          isCurrent: boolean | null;
+          note: string;
+        }> | null;
+        _type: "timelineSection";
+        _key: string;
+      }
+  > | null;
 } | null;
-
-// Source: src/sanity/lib/queries.ts
-// Variable: EXPERIENCES_QUERY
-// Query: *[_type == "experience"] | order(isCurrent desc, startDate desc) {  _id,  company,  role,  "logo": logo.asset->url,  startDate,  endDate,  isCurrent,  description,   technologies}
-export type EXPERIENCES_QUERY_RESULT = Array<{
-  _id: string;
-  company: string | null;
-  role: string | null;
-  logo: string | null;
-  startDate: string | null;
-  endDate: string | null;
-  isCurrent: boolean | null;
-  description: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }> | null;
-  technologies: Array<string> | null;
-}>;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: POSTS_IDX_QUERY

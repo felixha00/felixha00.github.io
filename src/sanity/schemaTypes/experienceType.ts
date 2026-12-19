@@ -7,19 +7,19 @@ export const experienceType = defineType({
     fields: [
         defineField({
             name: 'company',
-            title: 'Company / Organization',
+            title: 'Company / School',
             type: 'string',
             validation: (rule) => rule.required(),
         }),
         defineField({
             name: 'role',
-            title: 'Role / Job Title',
+            title: 'Role / Degree',
             type: 'string',
             validation: (rule) => rule.required(),
         }),
         defineField({
             name: 'logo',
-            title: 'Company Logo',
+            title: 'Logo',
             type: 'image',
         }),
         defineField({
@@ -38,7 +38,7 @@ export const experienceType = defineType({
         }),
         defineField({
             name: 'isCurrent',
-            title: 'I currently work here',
+            title: 'Ongoing',
             type: 'boolean',
             initialValue: false,
         }),

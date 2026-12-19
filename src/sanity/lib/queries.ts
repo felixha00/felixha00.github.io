@@ -9,7 +9,8 @@ export const PROJECT_SLUGS_QUERY = groq`*[_type == "project" && defined(slug.cur
   "slug": slug.current
 }`;
 
-export const PROJECTS_QUERY = groq`${PROJECT_LIST} {
+// What ProjectCard shows.
+const PROJECT_CARD = `{
   _id,
   title,
   "slug": slug.current,
@@ -23,9 +24,10 @@ export const PROJECTS_QUERY = groq`${PROJECT_LIST} {
   category,
   for->{
     name,
-    logo,
   }
 }`;
+
+export const PROJECTS_QUERY = groq`${PROJECT_LIST} ${PROJECT_CARD}`;
 
 // get a specific project by slug
 export const PROJECT_QUERY = groq`*[_type == "project" && slug.current == $slug && coalesce(hidden, false) == false][0]{
@@ -69,44 +71,17 @@ export const PROJECT_SEQUENCE_QUERY = groq`${PROJECT_LIST}[defined(slug.current)
   image
 }`;
 
+// Section types that hold references need a branch here that follows them.
 export const PROFILE_QUERY = groq`*[_type == "profile"][0] {
-  fullName,
-  headline,
-  "profileImage": profileImage.asset->url, 
-  shortBio,
-  "resumeURL": resume.asset->url,
-  links,
-  fullBio,
-  achievementsSimple,
-  featuredProjects[coalesce(@->hidden, false) == false]->{
-    _id,
-    title,
-    "slug": slug.current,
-    summary,
-    outcome,
-    image,
-    date,
-    isCurrent,
-    roles,
-    stack,
-    category,
-    for->{
-      name,
-      logo,
+  sections[]{
+    ...,
+    _type == "timelineSection" => {
+      "entries": entries[]->{ _id, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }
+    },
+    _type == "projectsSection" => {
+      "projects": projects[coalesce(@->hidden, false) == false]->${PROJECT_CARD}
     }
-  },
-}`;
-
-export const EXPERIENCES_QUERY = groq`*[_type == "experience"] | order(isCurrent desc, startDate desc) {
-  _id,
-  company,
-  role,
-  "logo": logo.asset->url,
-  startDate,
-  endDate,
-  isCurrent,
-  description, 
-  technologies
+  }
 }`;
 
 export const POSTS_IDX_QUERY = groq`*[_type == "post"] | order(publishedAt desc) {

@@ -311,6 +311,26 @@
     }
   }
 
+  /*
+   * Timeline on the home page. Scrolling draws each bar from its start date, and all of them are whole
+   * once their group is on screen. Browsers without scroll timelines show them whole.
+   */
+  .timeline-group {
+    /* Opaque, so the year lines stay behind the bars. */
+    --timeline-past: color-mix(in oklab, var(--muted-foreground) 80%, var(--background));
+    view-timeline: --timeline-group;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .timeline-bar {
+        animation: timeline-bar-draw linear both;
+        animation-timeline: --timeline-group;
+        animation-range: entry;
+      }
+    }
+  }
+
   .group\/button {
     @apply font-mono uppercase tracking-normal cursor-pointer;
   }
@@ -410,6 +430,11 @@
 /* NOTE: same as above under its own name, because a new name is what starts an animation. */
 @keyframes dither-dots-reprint {
   from, to { visibility: hidden; }
+}
+
+@keyframes timeline-bar-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }
 
 @keyframes project-outcome-glint {
