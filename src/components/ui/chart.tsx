@@ -39,6 +39,33 @@ function useChart() {
   return context
 }
 
+// NOTE: differs from upstream shadcn, which lets ResponsiveContainer measure
+// itself. That warns and drops the chart whenever an ancestor is hidden, so this
+// keeps the last real size until there is a new one.
+function useVisibleSize(initialSize: { width: number; height: number }) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [size, setSize] = React.useState(initialSize)
+
+  React.useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return
+
+    const measure = () => {
+      const { clientWidth: width, clientHeight: height } = element
+      if (width === 0 || height === 0) return
+      setSize((prev) =>
+        prev.width === width && prev.height === height ? prev : { width, height }
+      )
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  return [ref, size] as const
+}
+
 function ChartContainer({
   id,
   className,
@@ -46,7 +73,7 @@ function ChartContainer({
   config,
   initialDimension = INITIAL_DIMENSION,
   ...props
-}: React.ComponentProps<"div"> & {
+}: React.ComponentPropsWithoutRef<"div"> & {
   config: ChartConfig
   children: React.ComponentProps<
     typeof RechartsPrimitive.ResponsiveContainer
@@ -58,10 +85,12 @@ function ChartContainer({
 }) {
   const uniqueId = React.useId()
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`
+  const [ref, size] = useVisibleSize(initialDimension)
 
   return (
     <ChartContext.Provider value={{ config }}>
       <div
+        ref={ref}
         data-slot="chart"
         data-chart={chartId}
         className={cn(
@@ -72,7 +101,8 @@ function ChartContainer({
       >
         <ChartStyle id={chartId} config={config} />
         <RechartsPrimitive.ResponsiveContainer
-          initialDimension={initialDimension}
+          width={size.width}
+          height={size.height}
         >
           {children}
         </RechartsPrimitive.ResponsiveContainer>

@@ -97,7 +97,9 @@ function TempGraph({
   const chartData = temps.slice(0, 24).map((temp, i) => ({ hour: i, temp }));
 
   return (
-    <ChartContainer config={tempChartConfig} className="aspect-auto min-h-0 w-full flex-1">
+    // overflow-hidden keeps the chart's previous size out of DataCard's overflow
+    // check, which would otherwise drop this section whenever the card shrinks.
+    <ChartContainer config={tempChartConfig} className="aspect-auto min-h-0 w-full flex-1 overflow-hidden">
       <AreaChart data={chartData} margin={{ top: 6, right: 2, bottom: 0, left: 2 }}>
         <defs>
           <linearGradient id="tempAreaFill" x1="0" y1="0" x2="0" y2="1">
