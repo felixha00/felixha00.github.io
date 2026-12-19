@@ -1,4 +1,8 @@
-@import "tailwindcss";
+/*
+ * NOTE: looks for class names in `src` only. By default Tailwind reads the whole project, where links in the
+ * agents' skill folders lead out of it, and the build fails on files outside the project.
+ */
+@import "tailwindcss" source("..");
 @plugin "@tailwindcss/typography";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
