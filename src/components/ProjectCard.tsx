@@ -4,6 +4,7 @@ import { getProjectCategoryConfig } from "@/config/const";
 import { formatProjectDate } from "@/lib/project-date";
 import { urlFor } from "@/sanity/lib/image";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { isRole, RoleKeycap, roleTitle } from "@/components/common/RoleKeycap";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -202,12 +203,6 @@ function ProjectTitleMarquee({ title, show }: { title: string; show: boolean }) 
     );
 }
 
-const ROLE_CONFIG = {
-    designer: { initial: "D", bgClass: "bg-role-designer", shadow: "var(--role-designer-shadow)" },
-    engineer: { initial: "E", bgClass: "bg-role-engineer", shadow: "var(--role-engineer-shadow)" },
-    maker:    { initial: "M", bgClass: "bg-role-maker",    shadow: "var(--role-maker-shadow)" },
-} as const;
-
 export default function ProjectCard({ project }: { project: ProjectCardProject }) {
     const category = useMemo(
         () => getProjectCategoryConfig(project.category ?? ""),
@@ -268,20 +263,9 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
                     <div className="flex flex-wrap items-center gap-compact">
                         {roles.length > 0 && (
                             <div className="flex -space-x-compact mr-nudge">
-                                {roles.map((role) => {
-                                    const cfg = ROLE_CONFIG[role as keyof typeof ROLE_CONFIG];
-                                    if (!cfg) return null;
-                                    return (
-                                        <span
-                                            key={role}
-                                            title={role.charAt(0).toUpperCase() + role.slice(1)}
-                                            className={`inline-flex size-4 shrink-0 items-center justify-center rounded-full ${cfg.bgClass} text-role-text font-mono text-4xs font-bold`}
-                                            style={{ boxShadow: `inset 0 1px 0 oklch(1 0 0 / 0.20), 0 3px 0 ${cfg.shadow}` }}
-                                        >
-                                            {cfg.initial}
-                                        </span>
-                                    );
-                                })}
+                                {roles.filter(isRole).map((role) => (
+                                    <RoleKeycap key={role} role={role} title={roleTitle(role)} />
+                                ))}
                             </div>
                         )}
                         <Badge variant="outline">

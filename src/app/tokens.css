@@ -20,6 +20,7 @@
   --spacing-navbar: --spacing(16); /* fixed navbar height, and the clearance for it */
   --spacing-page-end: --spacing(16); /* space below the last block of a page */
   --spacing-rail: --spacing(8); /* fixed desktop side rail width, and the offset for it */
+  --spacing-menu: --spacing(28); /* fixed menu button, and the clearance beside it */
   --spacing-lead-in: --spacing(12); /* clearance where content starts under a fade */
 
   /* Surfaces */

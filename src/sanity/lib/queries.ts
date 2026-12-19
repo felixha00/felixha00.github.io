@@ -1,11 +1,15 @@
 import { groq } from "next-sanity";
 
 // ---- PROJECT QUERIES ----
+// The project list, in order. Shared, so "next project" follows the list.
+// NOTE: without the groq tag, because typegen would emit a type for it.
+const PROJECT_LIST = `*[_type == "project" && coalesce(hidden, false) == false] | order(date desc)`;
+
 export const PROJECT_SLUGS_QUERY = groq`*[_type == "project" && defined(slug.current) && coalesce(hidden, false) == false]{
   "slug": slug.current
 }`;
 
-export const PROJECTS_QUERY = groq`*[_type == "project" && coalesce(hidden, false) == false] | order(date desc) {
+export const PROJECTS_QUERY = groq`${PROJECT_LIST} {
   _id,
   title,
   "slug": slug.current,
@@ -32,6 +36,7 @@ export const PROJECT_QUERY = groq`*[_type == "project" && slug.current == $slug 
   summary,
   outcome,
   image,
+  "imagePreview": image.asset->metadata.lqip,
   date,
   isCurrent,
   url,
@@ -39,7 +44,12 @@ export const PROJECT_QUERY = groq`*[_type == "project" && slug.current == $slug 
   roles,
   stack,
   links,
-  content,
+  content[]{
+    ...,
+    _type == "video" => {
+      "fileUrl": file.asset->url
+    }
+  },
   readmeUrl,
   for->{
     name,
@@ -51,6 +61,12 @@ export const PROJECT_QUERY = groq`*[_type == "project" && slug.current == $slug 
     "extension": asset->extension,
     "size": asset->size
   }
+}`;
+
+export const PROJECT_SEQUENCE_QUERY = groq`${PROJECT_LIST}[defined(slug.current)] {
+  title,
+  "slug": slug.current,
+  image
 }`;
 
 export const PROFILE_QUERY = groq`*[_type == "profile"][0] {

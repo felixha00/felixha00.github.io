@@ -10,7 +10,7 @@ const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET
 export default defineCliConfig({
   api: { projectId, dataset },
   typegen: {
-    path: './src/sanity/schemaTypes/**/*.{ts,tsx}',
+    path: './src/sanity/**/*.{ts,tsx}',
     schema: './schema.json',
     generates: './sanity.types.ts',
     overloadClientMethods: false,

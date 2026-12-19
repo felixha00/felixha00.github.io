@@ -133,6 +133,9 @@ Neutrals with a trace of violet, and three saturated role colours.
 ## Layout
 
 - The home page fills one screen from `md` up: introduction and categories on the left, live cards on the right. Below `md` it stacks and the live cards become a swipeable row.
+- A project page is a split view from `lg` up: the nameplate stays in place on the left 40% and the work scrolls on the right. The page itself scrolls, so the ruler rail keeps working. Below `lg` the nameplate becomes a block above the work, and the next project comes after it.
+- An article with three or more sections starts with a section index, a bar that stays at the top of the column while reading.
+- Article text keeps a readable measure. Media can run to both edges of its column.
 - A fixed ruler rail runs down the left edge from `lg` up and follows the scroll position.
 - Spacing uses the role-named tokens in `tokens.css`, enforced by the `local/design-tokens` lint rule. Pick by role, not by value.
 - Live cards are `DataCard`s: they show sections by priority until the space runs out. Set priorities rather than adding height breakpoints.
@@ -163,17 +166,30 @@ Compact and mechanical: mono uppercase labels that move down 1px when pressed. U
 ### Cards
 Slabs with the lighting above. Category cards invert to ink on hover; project cards start with the image, and the highlight is drawn over it.
 
+### Project facts
+The main image sits in a card. Everything in the column keeps the page's `gutter` from its edges, so it lines up with the menu button. Below it: the outcome in a full-width card with display type, then role, client and stack as smaller cards that share the row and wrap when it gets narrow. Facts without a value are left out.
+
 ### Role keycaps
 The hero's three roles, as pressable keys. Small round versions mark roles on project cards.
+
+### Nameplate
+The panel of a project page, like the plate on a piece of equipment: the photo as a dither, title, summary, badges, link buttons and the way to the next project. It has the surface of a card (`card` with `--card-sheen`), and the ruler rail takes the same one while the page is open, so the two read as one piece. The title is as large as its longest word and the window height allow, up to 4.5rem, or 3.5rem below `lg`. Links are separate buttons, the first one filled.
 
 ### Dithered icons (signature)
 A Bayer dither is the site's texture: a machine faking tones with pixels that are only on or off. It is the digital counterpart of a risograph print.
 
 - **Where:** watermarks behind live cards and category cards, through `CardWatermark`. `DitheredIcon` is the reusable part and `src/lib/dither.ts` holds the pattern.
-- **Look:** one ink in the foreground colour, with 2px cells and low density. Those are `DitheredIcon`'s defaults. Category cards are short, so their icons are smaller and denser to stay recognisable.
+- **Look:** one ink in the foreground colour with 2px cells and low density. Those are `DitheredIcon`'s defaults. Category cards are short, so their icons are smaller and denser to stay recognisable.
 - **Placement:** cropped by the card's top right corner, densest there and fading out in every direction. No area turns solid and no outline stays hard.
 - **Strength:** it reads as texture first and icon second, and text on top stays easy to read.
 - **Motion:** on category cards the dots land in Bayer order, once, starting as the card fades in (`revealDelay`). Hovering the card prints them again, faster, as it inverts; leaving shows them all at once and dissolves the icon back to rest. While hovered, the icon loops a small movement of its own (`src/lib/ditherMotions.ts`): the eye looks around, the globe turns. The pattern stays in place and the icon moves under it, at a low frame rate. Each dot is on or off and never fades. With reduced motion the icon is there from the start.
+
+### Dithered photos
+A project's nameplate carries the project's main photo in the same dither, through `DitheredPhoto`. The category's icon stands in while a project has no photo.
+
+- **Look:** the foreground colour in 2px cells. In light mode the dots draw the photo's shadows and in dark mode its highlights, so it never looks like a negative. Every photo is levelled to the same average weight.
+- **Placement:** it fades out before the title and keeps off elements marked `data-dither-clear`, following their shape.
+- **Motion:** the dots land in Bayer order once, when the photo loads. With reduced motion they are there at once.
 
 ## Do's and Don'ts
 

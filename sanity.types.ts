@@ -12,7 +12,30 @@
  * ---------------------------------------------------------------------------------
  */
 
+export declare const internalGroqTypeReferenceTo: unique symbol;
+
 // Source: schema.json
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type ProjectReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "project";
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
 export type Profile = {
   _id: string;
   _type: "profile";
@@ -22,12 +45,7 @@ export type Profile = {
   fullName?: string;
   headline?: string;
   profileImage?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -53,20 +71,13 @@ export type Profile = {
     _key: string;
   }>;
   achievementsSimple?: Markdown;
-  featuredProjects?: Array<{
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    _key: string;
-    [internalGroqTypeReferenceTo]?: "project";
-  }>;
+  featuredProjects?: Array<
+    {
+      _key: string;
+    } & ProjectReference
+  >;
   resume?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
-    };
+    asset?: SanityFileAssetReference;
     media?: unknown;
     _type: "file";
   };
@@ -100,12 +111,7 @@ export type Experience = {
   company?: string;
   role?: string;
   logo?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -146,12 +152,7 @@ export type Post = {
   publishedAt?: string;
   excerpt?: string;
   mainImage?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -159,43 +160,49 @@ export type Post = {
     _type: "image";
   };
   categories?: Array<string>;
-  body?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  } | {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-    _key: string;
-  }>;
+  body?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        _type: "image";
+        _key: string;
+      }
+  >;
 };
 
 export type Slug = {
   _type: "slug";
   current?: string;
   source?: string;
+};
+
+export type EntityReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "entity";
 };
 
 export type Project = {
@@ -207,22 +214,12 @@ export type Project = {
   title?: string;
   slug?: Slug;
   hidden?: boolean;
-  for?: {
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    [internalGroqTypeReferenceTo]?: "entity";
-  };
+  for?: EntityReference;
   category?: "sfw" | "hdw" | "viz" | "biz";
   summary?: string;
   outcome?: string;
   image?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -233,7 +230,7 @@ export type Project = {
   isCurrent?: boolean;
   url?: string;
   tags?: Array<string>;
-  roles?: Array<"designer" | "engineer" | "maker">;
+  roles?: Array<string>;
   stack?: Array<string>;
   links?: Array<{
     label?: string;
@@ -241,35 +238,113 @@ export type Project = {
     _key: string;
   }>;
   attachments?: Array<{
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
-    };
+    asset?: SanityFileAssetReference;
     media?: unknown;
     title?: string;
     _type: "file";
     _key: string;
   }>;
-  content?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
+  content?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        caption?: string;
+        width?: "column" | "full";
+        _type: "figure";
+        _key: string;
+      }
+    | {
+        images?: Array<{
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "galleryImage";
+          _key: string;
+        }>;
+        caption?: string;
+        _type: "gallery";
+        _key: string;
+      }
+    | {
+        before?: {
+          asset: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "image";
+        };
+        after?: {
+          asset: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "image";
+        };
+        caption?: string;
+        _type: "beforeAfter";
+        _key: string;
+      }
+    | {
+        text?: string;
+        attribution?: string;
+        _type: "pullQuote";
+        _key: string;
+      }
+    | {
+        items?: Array<{
+          value?: string;
+          label?: string;
+          _type: "stat";
+          _key: string;
+        }>;
+        _type: "stats";
+        _key: string;
+      }
+    | {
+        filename?: string;
+        code?: string;
+        _type: "codeSnippet";
+        _key: string;
+      }
+    | {
+        url?: string;
+        file?: {
+          asset?: SanityFileAssetReference;
+          media?: unknown;
+          _type: "file";
+        };
+        caption?: string;
+        width?: "column" | "full";
+        _type: "video";
+        _key: string;
+      }
+  >;
   readmeUrl?: string;
 };
 
@@ -282,49 +357,81 @@ export type Entity = {
   name?: string;
   type?: "personal" | "cliebnt" | "business" | "academic";
   logo?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     _type: "image";
   };
-  content?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  } | {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    caption?: string;
-    _type: "image";
+  content?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        caption?: string;
+        _type: "image";
+        _key: string;
+      }
+  >;
+};
+
+export type SanityReleaseMetadata = {
+  _type: "sanity.releaseMetadata";
+  title?: string;
+  description?: string;
+  releaseType?: "asap" | "scheduled" | "undecided";
+  intendedPublishAt?: string;
+  cardinality?: "many" | "one";
+};
+
+export type SystemRelease = {
+  _id: string;
+  _type: "system.release";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  state?:
+    | "active"
+    | "archiving"
+    | "unarchiving"
+    | "archived"
+    | "published"
+    | "publishing"
+    | "scheduled"
+    | "scheduling";
+  error?: {
+    message?: string;
+  };
+  publishAt?: string;
+  publishedAt?: string;
+  metadata?: SanityReleaseMetadata;
+  finalDocumentStates?: Array<{
+    id?: string;
     _key: string;
   }>;
+  userId?: string;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -360,6 +467,7 @@ export type SanityImageMetadata = {
   palette?: SanityImagePalette;
   lqip?: string;
   blurHash?: string;
+  thumbHash?: string;
   hasAlpha?: boolean;
   isOpaque?: boolean;
 };
@@ -423,5 +531,400 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type AllSanitySchemaTypes = Profile | Markdown | SanityImageCrop | SanityImageHotspot | Experience | Post | Slug | Project | Entity | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
-export declare const internalGroqTypeReferenceTo: unique symbol;
+export type AllSanitySchemaTypes =
+  | SanityImageAssetReference
+  | ProjectReference
+  | SanityFileAssetReference
+  | Profile
+  | Markdown
+  | SanityImageCrop
+  | SanityImageHotspot
+  | Experience
+  | Post
+  | Slug
+  | EntityReference
+  | Project
+  | Entity
+  | SanityReleaseMetadata
+  | SystemRelease
+  | SanityImagePaletteSwatch
+  | SanityImagePalette
+  | SanityImageDimensions
+  | SanityImageMetadata
+  | SanityFileAsset
+  | SanityAssetSourceData
+  | SanityImageAsset
+  | Geopoint;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: PROJECT_SLUGS_QUERY
+// Query: *[_type == "project" && defined(slug.current) && coalesce(hidden, false) == false]{  "slug": slug.current}
+export type PROJECT_SLUGS_QUERY_RESULT = Array<{
+  slug: string;
+}>;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: PROJECTS_QUERY
+// Query: *[_type == "project" && coalesce(hidden, false) == false] | order(date desc) {  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  for->{    name,    logo,  }}
+export type PROJECTS_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: string | null;
+  summary: string | null;
+  outcome: string | null;
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  } | null;
+  date: string | null;
+  isCurrent: boolean | null;
+  roles: Array<string> | null;
+  stack: Array<string> | null;
+  category: "biz" | "hdw" | "sfw" | "viz" | null;
+  for: {
+    name: string | null;
+    logo: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
+}>;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: PROJECT_QUERY
+// Query: *[_type == "project" && slug.current == $slug && coalesce(hidden, false) == false][0]{  _id,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  date,  isCurrent,  url,  tags,  roles,  stack,  links,  content[]{    ...,    _type == "video" => {      "fileUrl": file.asset->url    }  },  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
+export type PROJECT_QUERY_RESULT = {
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  category: "biz" | "hdw" | "sfw" | "viz" | null;
+  summary: string | null;
+  outcome: string | null;
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  } | null;
+  imagePreview: string | null;
+  date: string | null;
+  isCurrent: boolean | null;
+  url: string | null;
+  tags: Array<string> | null;
+  roles: Array<string> | null;
+  stack: Array<string> | null;
+  links: Array<{
+    label?: string;
+    url?: string;
+    _key: string;
+  }> | null;
+  content: Array<
+    | {
+        before?: {
+          asset: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "image";
+        };
+        after?: {
+          asset: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "image";
+        };
+        caption?: string;
+        _type: "beforeAfter";
+        _key: string;
+      }
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        filename?: string;
+        code?: string;
+        _type: "codeSnippet";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        caption?: string;
+        width?: "column" | "full";
+        _type: "figure";
+        _key: string;
+      }
+    | {
+        images?: Array<{
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "galleryImage";
+          _key: string;
+        }>;
+        caption?: string;
+        _type: "gallery";
+        _key: string;
+      }
+    | {
+        text?: string;
+        attribution?: string;
+        _type: "pullQuote";
+        _key: string;
+      }
+    | {
+        items?: Array<{
+          value?: string;
+          label?: string;
+          _type: "stat";
+          _key: string;
+        }>;
+        _type: "stats";
+        _key: string;
+      }
+    | {
+        url?: string;
+        file?: {
+          asset?: SanityFileAssetReference;
+          media?: unknown;
+          _type: "file";
+        };
+        caption?: string;
+        width?: "column" | "full";
+        _type: "video";
+        _key: string;
+        fileUrl: string | null;
+      }
+  > | null;
+  readmeUrl: string | null;
+  for: {
+    name: string | null;
+    logo: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
+  attachments: Array<{
+    title: string | null;
+    url: string | null;
+    extension: string | null;
+    size: number | null;
+  }> | null;
+} | null;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: PROJECT_SEQUENCE_QUERY
+// Query: *[_type == "project" && coalesce(hidden, false) == false] | order(date desc)[defined(slug.current)] {  title,  "slug": slug.current,  image}
+export type PROJECT_SEQUENCE_QUERY_RESULT = Array<{
+  title: string | null;
+  slug: string;
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  } | null;
+}>;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: PROFILE_QUERY
+// Query: *[_type == "profile"][0] {  fullName,  headline,  "profileImage": profileImage.asset->url,   shortBio,  "resumeURL": resume.asset->url,  links,  fullBio,  achievementsSimple,  featuredProjects[coalesce(@->hidden, false) == false]->{    _id,    title,    "slug": slug.current,    summary,    outcome,    image,    date,    isCurrent,    roles,    stack,    category,    for->{      name,      logo,    }  },}
+export type PROFILE_QUERY_RESULT = {
+  fullName: string | null;
+  headline: string | null;
+  profileImage: string | null;
+  shortBio: Markdown | null;
+  resumeURL: string | null;
+  links: Markdown | null;
+  fullBio: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }> | null;
+  achievementsSimple: Markdown | null;
+  featuredProjects: Array<{
+    _id: string;
+    title: string | null;
+    slug: string | null;
+    summary: string | null;
+    outcome: string | null;
+    image: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      _type: "image";
+    } | null;
+    date: string | null;
+    isCurrent: boolean | null;
+    roles: Array<string> | null;
+    stack: Array<string> | null;
+    category: "biz" | "hdw" | "sfw" | "viz" | null;
+    for: {
+      name: string | null;
+      logo: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      } | null;
+    } | null;
+  }> | null;
+} | null;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: EXPERIENCES_QUERY
+// Query: *[_type == "experience"] | order(isCurrent desc, startDate desc) {  _id,  company,  role,  "logo": logo.asset->url,  startDate,  endDate,  isCurrent,  description,   technologies}
+export type EXPERIENCES_QUERY_RESULT = Array<{
+  _id: string;
+  company: string | null;
+  role: string | null;
+  logo: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  isCurrent: boolean | null;
+  description: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }> | null;
+  technologies: Array<string> | null;
+}>;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: POSTS_IDX_QUERY
+// Query: *[_type == "post"] | order(publishedAt desc) {  title,  "slug": slug.current,  publishedAt,  excerpt,  "imageUrl": mainImage.asset->url,  categories}
+export type POSTS_IDX_QUERY_RESULT = Array<{
+  title: string | null;
+  slug: string | null;
+  publishedAt: string | null;
+  excerpt: string | null;
+  imageUrl: string | null;
+  categories: Array<string> | null;
+}>;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: POST_QUERY
+// Query: *[_type == "post" && slug.current == $slug][0] {  title,  publishedAt,  "imageUrl": mainImage.asset->url,  "alt": mainImage.alt,  body,}
+export type POST_QUERY_RESULT = {
+  title: string | null;
+  publishedAt: string | null;
+  imageUrl: string | null;
+  alt: string | null;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        _type: "image";
+        _key: string;
+      }
+  > | null;
+} | null;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: PROJECTS_CAROUSEL_QUERY
+// Query: *[_type == "project" && defined(image) && coalesce(hidden, false) == false] | order(date desc) {  _id,  title,  "slug": slug.current,  image {    asset->{      _id,      url,      metadata {        lqip,        dimensions      }    },    "alt": coalesce(alt, title)  }}
+export type PROJECTS_CAROUSEL_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: string | null;
+  image: {
+    asset: {
+      _id: string;
+      url: string | null;
+      metadata: {
+        lqip: string | null;
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    } | null;
+    alt: string | null;
+  };
+}>;

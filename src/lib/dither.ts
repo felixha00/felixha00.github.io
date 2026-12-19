@@ -13,6 +13,15 @@ const BAYER_THRESHOLDS = (() => {
 })();
 
 /**
+ * When a cell inks, from 0 to `steps - 1`, as the coverage rises from nothing to `ink` (0 to 1).
+ * -1 means it stays blank.
+ */
+export function ditherStep(ink: number, x: number, y: number, steps: number): number {
+  const threshold = BAYER_THRESHOLDS[y % BAYER_SIZE][x % BAYER_SIZE];
+  return ink > threshold ? Math.floor((threshold / ink) * steps) : -1;
+}
+
+/**
  * Turns ink coverage (0 to 1) into SVG path data with one unit square per inked cell.
  * Cells in a row are merged into runs to keep the paths short.
  *
@@ -27,14 +36,10 @@ export function ditherToPaths(
 ): string[] {
   const paths = Array<string>(steps).fill("");
   for (let y = 0; y < rows; y++) {
-    const thresholds = BAYER_THRESHOLDS[y % BAYER_SIZE];
     let runStart = 0;
     let runStep = -1; // -1 is a run of blank cells
     for (let x = 0; x <= columns; x++) {
-      const ink = x < columns ? coverage(x, y) : 0;
-      const threshold = thresholds[x % BAYER_SIZE];
-      // A cell inks once the rising coverage passes its threshold.
-      const step = ink > threshold ? Math.floor((threshold / ink) * steps) : -1;
+      const step = x < columns ? ditherStep(coverage(x, y), x, y, steps) : -1;
       if (step === runStep) continue;
       if (runStep >= 0) paths[runStep] += `M${runStart} ${y}h${x - runStart}v1H${runStart}z`;
       runStart = x;

@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { projectBlocks } from './projectBlocks'
 
 const PROJECT_CATEGORY_OPTIONS = [
     { title: "Software & Web", value: "sfw" },
@@ -189,7 +190,7 @@ export const projectType = defineType({
             name: 'content',
             title: 'Content',
             type: 'array',
-            of: [{ type: 'block' }],
+            of: projectBlocks,
         }),
         defineField({
             name: 'readmeUrl',

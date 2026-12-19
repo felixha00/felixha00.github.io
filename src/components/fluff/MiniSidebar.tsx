@@ -93,7 +93,7 @@ export default function MiniSidebar() {
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-            className="fixed left-0 top-0 h-screen z-40 bg-background border-r border-border w-rail min-w-rail flex-col items-center select-none overflow-hidden hidden lg:flex"
+            className="fixed left-0 top-0 h-screen z-40 bg-background project-page:bg-card project-page:bg-(image:--card-sheen) [view-transition-name:site-rail] border-r border-border w-rail min-w-rail flex-col items-center select-none overflow-hidden hidden lg:flex"
         >
             <div
                 ref={rulerRef}
@@ -125,7 +125,13 @@ export default function MiniSidebar() {
                 ))}
             </div>
 
-            <nav className="relative flex flex-col-reverse items-center gap-cluster pb-gutter pt-lead-in w-full bg-linear-to-t from-background via-background/95 to-transparent mt-auto z-50">
+            {/* The navbar's fade, which project pages draw in the colour of each part under it. */}
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 hidden h-navbar bg-linear-to-b from-card to-transparent project-page:block"
+            />
+
+            <nav className="relative flex flex-col-reverse items-center gap-cluster pb-gutter pt-lead-in w-full bg-linear-to-t from-background via-background/95 to-transparent project-page:from-card project-page:via-card/95 mt-auto z-50">
                 {items.map((item, index) => {
                     const isLast = index === items.length - 1;
                     return (

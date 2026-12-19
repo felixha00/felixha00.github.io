@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState/*, useRef, useEffect*/ } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 // import { motion } from 'motion/react';
+import { Logo } from '@/components/common/Logo';
 import { NavSheet } from '@/components/NavSheet';
 
 const Navbar = () => {
@@ -28,8 +28,8 @@ const Navbar = () => {
     // }, []);
 
     return (
-        <nav className='z-50 h-navbar fixed top-0 left-0 right-0 p-gutter flex items-center justify-between bg-linear-to-b from-background to-100% to-transparent'>
-            <div /*ref={containerRef}*/ className='flex items-center z-100 mix-blend-difference'>
+        <nav className='z-50 h-navbar fixed top-0 left-0 right-0 p-gutter flex items-center justify-between bg-linear-to-b from-background to-100% to-transparent project-page:max-lg:bg-card project-page:bg-none project-page:lg:pointer-events-none project-page:lg:*:pointer-events-auto [view-transition-name:site-nav]'>
+            <div /*ref={containerRef}*/ className='flex items-center z-100 text-white mix-blend-difference project-page:text-foreground project-page:mix-blend-normal'>
                 {/* Name — commented out, restore with scroll crossfade logic above
                 <motion.h1
                     animate={{
@@ -57,13 +57,7 @@ const Navbar = () => {
                     className={`col-start-1 row-start-1 justify-self-start w-fit opacity-0 relative ${showLogo ? 'pointer-events-auto' : 'pointer-events-none'}`}
                 > */}
                 <Link href={"/"} className='inline-flex size-10 items-center'>
-                    <Image
-                        src="/logo-white.svg"
-                        alt="Logo"
-                        width={40}
-                        height={40}
-                        priority
-                    />
+                    <Logo className='size-10' />
                 </Link>
                 {/* </motion.div> */}
             </div>
