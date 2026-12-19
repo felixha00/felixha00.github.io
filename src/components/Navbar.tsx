@@ -28,7 +28,7 @@ const Navbar = () => {
     // }, []);
 
     return (
-        <nav className='z-50 h-16 fixed top-0 left-0 right-0 p-4 flex items-center justify-between bg-linear-to-b from-background to-100% to-transparent'>
+        <nav className='z-50 h-navbar fixed top-0 left-0 right-0 p-gutter flex items-center justify-between bg-linear-to-b from-background to-100% to-transparent'>
             <div /*ref={containerRef}*/ className='flex items-center z-100 mix-blend-difference'>
                 {/* Name — commented out, restore with scroll crossfade logic above
                 <motion.h1

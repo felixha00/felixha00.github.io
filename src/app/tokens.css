@@ -1,0 +1,51 @@
+/*
+ * Semantic design tokens for everything outside src/components/ui. The
+ * `local/design-tokens` ESLint rule reads this file and enforces it there:
+ * - spacing utilities (padding, margin, gap, space, inset offsets) must use a
+ *   `--spacing-*` name
+ * - text sizes and radii use Tailwind's named scale or a token below, never a
+ *   fixed arbitrary value such as `text-[10px]`
+ *
+ * Every spacing value is a step of Tailwind's `--spacing` scale, the same one the shadcn
+ * components use, so both stay aligned. Page frame, surface and column tokens
+ * name a role: pick by role even when two share a value, so each can change on
+ * its own. The element tokens are a density ramp for gaps and small insets.
+ *
+ * NOTE: don't give spacing t-shirt names (sm, md, xl): `--spacing-*` also feeds max-w-*
+ * and would shadow the container sizes shadcn relies on.
+ */
+@theme {
+  /* Page frame */
+  --spacing-gutter: --spacing(4); /* page edge to content */
+  --spacing-navbar: --spacing(16); /* fixed navbar height, and the clearance for it */
+  --spacing-page-end: --spacing(16); /* space below the last block of a page */
+  --spacing-rail: --spacing(8); /* fixed desktop side rail width, and the offset for it */
+  --spacing-lead-in: --spacing(12); /* clearance where content starts under a fade */
+  --spacing-bleed: --spacing(10); /* decoration pushed past its container's edge */
+
+  /* Surfaces */
+  --spacing-panel: --spacing(8); /* roomy panels and full-page messages */
+  --spacing-card: --spacing(4); /* shadcn Card, Dialog and Sheet padding */
+  --spacing-card-compact: --spacing(3); /* shadcn Card size="sm" */
+
+  /* Between columns */
+  --spacing-columns: --spacing(6);
+  --spacing-columns-wide: --spacing(8);
+
+  /* Density ramp, loosest to tightest */
+  --spacing-section: --spacing(4); /* blocks of a page or card grid */
+  --spacing-stack: --spacing(3); /* blocks inside a card */
+  --spacing-control: --spacing(2.5); /* shadcn Button and Item inner spacing */
+  --spacing-cluster: --spacing(2); /* related items: button rows, label and value */
+  --spacing-inline: --spacing(1.5); /* icon and text, dense rows */
+  --spacing-compact: --spacing(1); /* badges, chart cells */
+  --spacing-nudge: --spacing(0.5); /* optical adjustment */
+
+  /* Tailwind's text scale, continued below text-xs (12px) */
+  --text-2xs: 11px;
+  --text-3xs: 10px;
+  --text-4xs: 9px;
+
+  /* Tailwind's radius scale, continued below rounded-xs (2px) */
+  --radius-2xs: 1px;
+}

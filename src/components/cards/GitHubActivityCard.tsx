@@ -48,7 +48,7 @@ export function GitHubActivityCard() {
   if (error) {
     return (
       <Card className="rounded-none">
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-cluster">
           <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             Commit Activity
           </CardTitle>
@@ -65,15 +65,15 @@ export function GitHubActivityCard() {
   if (!data) {
     return (
       <Card className="rounded-none">
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-cluster">
           <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             Commit Activity
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
+        <CardContent className="flex flex-col gap-stack">
+          <div className="flex flex-col gap-compact">
             {[0, 1, 2, 3].map((w) => (
-              <div key={w} className="flex gap-1">
+              <div key={w} className="flex gap-compact">
                 {[...Array(7)].map((_, d) => (
                   <Skeleton key={d} className="size-3 rounded-sm shrink-0" />
                 ))}
@@ -93,15 +93,15 @@ export function GitHubActivityCard() {
 
   return (
     <Card className="rounded-none">
-      <CardHeader className="pb-2">
+      <CardHeader className="pb-cluster">
         <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Commit Activity
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
+      <CardContent className="flex flex-col gap-stack">
+        <div className="flex flex-col gap-compact">
           {[0, 1, 2, 3].map((week) => (
-            <div key={week} className="flex gap-1">
+            <div key={week} className="flex gap-compact">
               {data.days.slice(week * 7, week * 7 + 7).map((day) => (
                 <div
                   key={day.date}
@@ -116,18 +116,18 @@ export function GitHubActivityCard() {
 
         <Separator />
 
-        <dl className="grid grid-cols-1 gap-1.5 font-mono text-xs">
-          <div className="flex justify-between gap-2">
+        <dl className="grid grid-cols-1 gap-inline font-mono text-xs">
+          <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">THIS WEEK</dt>
             <dd className="tabular-nums">{data.thisWeek}</dd>
           </div>
-          <div className="flex justify-between gap-2">
+          <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">STREAK</dt>
             <dd className="tabular-nums">
               {data.streak > 0 ? `${data.streak}d` : "—"}
             </dd>
           </div>
-          <div className="flex justify-between gap-2">
+          <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">LAST PUSH</dt>
             <dd className="tabular-nums">{timeAgo(data.lastPushAt)}</dd>
           </div>

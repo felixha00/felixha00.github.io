@@ -107,7 +107,7 @@ export function NavSheet({ open, onOpenChange }: NavSheetProps) {
                                     delay: 0.12 + i * 0.09,
                                 }}
                                 className={cn(
-                                    'group px-4 py-2 transition-colors',
+                                    'group px-card py-cluster transition-colors',
                                     active
                                         ? 'bg-foreground'
                                         : 'hover:bg-muted'

@@ -147,7 +147,7 @@ function ProjectOutcomeItem({
     const shouldAnimate = !prefersReducedMotion && offset > 0;
 
     return (
-        <div className="absolute left-4 top-4 z-10 max-w-[calc(100%-2rem)]">
+        <div className="absolute left-card top-card z-10 max-w-[calc(100%-2*var(--spacing-card))]">
             <Item variant="default" className="shadow-md bg-card overflow-hidden">
                 <ItemMedia variant="icon" className="text-muted-foreground shrink-0">
                     <TrophyIcon />
@@ -264,10 +264,10 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
                 className="relative block no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 aria-label={`View ${project.title ?? "project"}`}
             >
-                <CardHeader className="`relative">
-                    <div className="flex flex-wrap items-center gap-1">
+                <CardHeader className="relative">
+                    <div className="flex flex-wrap items-center gap-compact">
                         {roles.length > 0 && (
-                            <div className="flex -space-x-1 mr-0.5">
+                            <div className="flex -space-x-compact mr-nudge">
                                 {roles.map((role) => {
                                     const cfg = ROLE_CONFIG[role as keyof typeof ROLE_CONFIG];
                                     if (!cfg) return null;
@@ -275,7 +275,7 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
                                         <span
                                             key={role}
                                             title={role.charAt(0).toUpperCase() + role.slice(1)}
-                                            className={`inline-flex size-4 shrink-0 items-center justify-center rounded-full ${cfg.bgClass} text-role-text font-mono text-[8px] font-bold`}
+                                            className={`inline-flex size-4 shrink-0 items-center justify-center rounded-full ${cfg.bgClass} text-role-text font-mono text-4xs font-bold`}
                                             style={{ boxShadow: `inset 0 1px 0 oklch(1 0 0 / 0.20), 0 3px 0 ${cfg.shadow}` }}
                                         >
                                             {cfg.initial}
@@ -293,12 +293,12 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
                         </Badge>
                     </div>
                     {dateLabel && (
-                        <CardAction className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <CardAction className="flex items-center gap-compact text-xs text-muted-foreground">
                             <CalendarBlankIcon className="size-3" />
                             {dateLabel}
                         </CardAction>
                     )}
-                    <CardTitle className="font-display text-xl font-bold mt-4">
+                    <CardTitle className="font-display text-xl font-bold mt-section">
                         {project.title}
                     </CardTitle>
                     {project.summary && (
@@ -311,9 +311,9 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
 
             <CardFooter
                 ref={footerRef}
-                className="relative mt-auto min-h-14 justify-start gap-1 overflow-hidden"
+                className="relative mt-auto min-h-14 justify-start gap-compact overflow-hidden"
             >
-                <div aria-hidden className="pointer-events-none invisible absolute flex items-center gap-1">
+                <div aria-hidden className="pointer-events-none invisible absolute flex items-center gap-compact">
                     {stack.map((tech, index) => (
                         <span
                             key={`${tech}-${index}`}
@@ -332,7 +332,7 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
                         </Button>
                     </span>
                 </div>
-                <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
+                <div className="flex min-w-0 flex-1 items-center gap-compact overflow-hidden">
                     {visibleStack.length > 0 ? (
                         visibleStack.map((tech, index) => (
                             <Badge
@@ -360,7 +360,7 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
                             </Button>
                         </PopoverTrigger>
                         <PopoverContent align="end" className="w-56">
-                            <div className="flex flex-wrap gap-1">
+                            <div className="flex flex-wrap gap-compact">
                                 {overflowStack.map((tech, index) => (
                                     <Badge
                                         key={`${tech}-${visibleCount + index}`}

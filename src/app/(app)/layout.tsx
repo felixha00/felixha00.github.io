@@ -18,11 +18,11 @@ export default function AppLayout({
     >
       <TooltipProvider>
         <Navbar />
-        <div className="relative flex min-h-dvh flex-col pb-4 lg:ml-8">
+        <div className="relative flex min-h-dvh flex-col pb-gutter lg:ml-rail">
           <MiniSidebar />
           {children}
         </div>
-        <div className="fixed bottom-0 left-0 right-0 z-0 flex items-center justify-between bg-linear-to-t from-background to-100% to-transparent p-4" />
+        <div className="fixed bottom-0 left-0 right-0 z-0 flex items-center justify-between bg-linear-to-t from-background to-100% to-transparent p-gutter" />
       </TooltipProvider>
     </ThemeProvider>
   );

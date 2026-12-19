@@ -125,7 +125,7 @@ const Sidebar = () => {
                                             href={item.path}
                                             ref={index === 0 ? firstItemRef : null}
                                             onClick={toggleMenu}
-                                            className='sidebar-item leading-none cursor-pointer text-muted-foreground hover:text-foreground focus:text-foreground outline-none transition-colors py-1'
+                                            className='sidebar-item leading-none cursor-pointer text-muted-foreground hover:text-foreground focus:text-foreground outline-none transition-colors py-compact'
                                         >
                                             <h1 className='font-heading hover:font-display font-bold text-5xl'>{item.label}</h1>
                                         </Link>

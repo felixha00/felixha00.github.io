@@ -298,7 +298,7 @@ function DaylightBar({
 
   return (
     <div className="select-none">
-      <div className="relative h-2.5 w-full overflow-hidden rounded-[1px] bg-muted">
+      <div className="relative h-2.5 w-full overflow-hidden rounded-2xs bg-muted">
         <div
           className="absolute inset-y-0 bg-foreground/18"
           style={{ left: `${sunrisePct}%`, right: `${100 - sunsetPct}%` }}
@@ -328,7 +328,7 @@ function DaylightBar({
           style={{ left: `${Math.min(99.5, nowPct)}%` }}
         />
       </div>
-      <div className="relative mt-1 h-3 font-mono text-[9px] text-muted-foreground tabular-nums">
+      <div className="relative mt-compact h-3 font-mono text-4xs text-muted-foreground tabular-nums">
         <span
           className="absolute"
           style={{ left: `${sunrisePct}%`, transform: "translateX(-50%)" }}
@@ -499,7 +499,7 @@ export function TimeCard() {
   return (
     <Card className=" h-full flex flex-col relative isolate">
       <CardWatermark icon={ClockIcon} />
-      <CardHeader className="pb-2">
+      <CardHeader className="pb-cluster">
         <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Local Time
         </CardTitle>
@@ -507,13 +507,13 @@ export function TimeCard() {
           <LiveDot />
         </CardAction>
       </CardHeader>
-      <CardContent className="no-scrollbar flex min-h-0 flex-1 flex-col justify-between gap-3 overflow-x-hidden overflow-y-auto">
+      <CardContent className="no-scrollbar flex min-h-0 flex-1 flex-col justify-between gap-stack overflow-x-hidden overflow-y-auto">
         {/* Clock row */}
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-stack">
           <div className="text-5xl">
             <Clock />
           </div>
-          <div className="flex gap-1.5 pb-1">
+          <div className="flex gap-inline pb-compact">
             <Badge variant="secondary" className="font-mono text-xs">
               {extra.tzAbbr}
             </Badge>
@@ -526,16 +526,16 @@ export function TimeCard() {
         <Separator />
 
         {/* Time metadata */}
-        <dl className="grid grid-cols-1 gap-x-8 gap-y-1.5 font-mono text-xs @sm/card-content:grid-cols-2">
-          <div className="flex justify-between gap-2">
+        <dl className="grid grid-cols-1 gap-x-columns-wide gap-y-inline font-mono text-xs @sm/card-content:grid-cols-2">
+          <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">DAY</dt>
             <dd>{extra.dayOfWeek}</dd>
           </div>
-          <div className="flex justify-between gap-2">
+          <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">DATE</dt>
             <dd>{extra.dateStr}</dd>
           </div>
-          <div className="flex justify-between gap-2">
+          <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">EPOCH</dt>
             <dd>
               <button
@@ -548,12 +548,12 @@ export function TimeCard() {
               </button>
             </dd>
           </div>
-          <div className="flex min-w-0 justify-between gap-2">
+          <div className="flex min-w-0 justify-between gap-cluster">
             <dt className="shrink-0 text-muted-foreground">TZ</dt>
             <dd className="truncate text-right">{TZ}</dd>
           </div>
           {showVisitorTime ? (
-            <div className="flex justify-between gap-2 @sm/card-content:col-span-2">
+            <div className="flex justify-between gap-cluster @sm/card-content:col-span-2">
               <dt className="shrink-0 text-muted-foreground">YOUR TIME</dt>
               <TooltipProvider>
                 <Tooltip>
@@ -563,7 +563,7 @@ export function TimeCard() {
                       <span className="text-muted-foreground">{formatOffsetDelta(visitorDeltaMin)}</span>
                     </dd>
                   </TooltipTrigger>
-                  <TooltipContent className="font-mono text-[11px]">
+                  <TooltipContent className="font-mono text-2xs">
                     {describeOffsetDelta(visitorDeltaMin)}
                   </TooltipContent>
                 </Tooltip>
@@ -576,30 +576,30 @@ export function TimeCard() {
 
         {/* Solar & lunar section */}
         {showSolar ? (
-          <div className="flex flex-col gap-2">
-            <div className="grid grid-cols-1 gap-x-8 gap-y-3 font-mono text-xs @md/card-content:grid-cols-2 @md/card-content:gap-y-0">
+          <div className="flex flex-col gap-cluster">
+            <div className="grid grid-cols-1 gap-x-columns-wide gap-y-stack font-mono text-xs @md/card-content:grid-cols-2 @md/card-content:gap-y-0">
               {/* Sun */}
-              <dl className="flex flex-col gap-1.5">
-                <div className="flex justify-between gap-2">
+              <dl className="flex flex-col gap-inline">
+                <div className="flex justify-between gap-cluster">
                   <dt className="text-muted-foreground">SUNRISE</dt>
                   <dd className="tabular-nums">{sunTimes.sunrise}</dd>
                 </div>
-                <div className="flex justify-between gap-2">
+                <div className="flex justify-between gap-cluster">
                   <dt className="text-muted-foreground">SUNSET</dt>
                   <dd className="tabular-nums">{sunTimes.sunset}</dd>
                 </div>
-                <div className="flex justify-between gap-2">
+                <div className="flex justify-between gap-cluster">
                   <dt className="text-muted-foreground">DAY LEN</dt>
                   <dd className="tabular-nums">{sunTimes.dayLengthStr}</dd>
                 </div>
-                <div className="flex justify-between gap-2">
+                <div className="flex justify-between gap-cluster">
                   <dt className="text-muted-foreground">SOLAR ELEV</dt>
                   <dd className="tabular-nums">
                     {solarLive.elevation > 0 ? "+" : ""}
                     {solarLive.elevation}°
                   </dd>
                 </div>
-                <div className="flex justify-between gap-2">
+                <div className="flex justify-between gap-cluster">
                   <dt className="text-muted-foreground">SOLSTICE</dt>
                   <TooltipProvider>
                     <Tooltip>
@@ -608,7 +608,7 @@ export function TimeCard() {
                           {daysUntilSolstice === 0 ? "TODAY" : `${daysUntilSolstice}D`}
                         </dd>
                       </TooltipTrigger>
-                      <TooltipContent className="font-mono text-[11px]">
+                      <TooltipContent className="font-mono text-2xs">
                         {solstice.name} · {solsticeDateStr}
                       </TooltipContent>
                     </Tooltip>
@@ -616,18 +616,18 @@ export function TimeCard() {
                 </div>
               </dl>
               {/* Moon */}
-              <dl className="flex flex-col gap-1.5">
-                <div className="flex justify-between items-center gap-2 min-w-0">
+              <dl className="flex flex-col gap-inline">
+                <div className="flex justify-between items-center gap-cluster min-w-0">
                   <dt className="shrink-0 text-muted-foreground">PHASE</dt>
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <dd className="flex min-w-0 cursor-default items-center gap-1.5">
+                        <dd className="flex min-w-0 cursor-default items-center gap-inline">
                           <MoonGlyph fraction={moon.fraction} />
                           <span className="truncate">{moon.phaseName}</span>
                         </dd>
                       </TooltipTrigger>
-                      <TooltipContent className="font-mono text-[11px]">
+                      <TooltipContent className="font-mono text-2xs">
                         {daysUntilPhase(moon.fraction, 0.5) === 0
                           ? "Full moon tonight"
                           : `Full moon in ${daysUntilPhase(moon.fraction, 0.5)}d`}
@@ -639,7 +639,7 @@ export function TimeCard() {
                     </Tooltip>
                   </TooltipProvider>
                 </div>
-                <div className="flex justify-between gap-2">
+                <div className="flex justify-between gap-cluster">
                   <dt className="text-muted-foreground">LIT</dt>
                   <dd className="tabular-nums">{moon.illumination}%</dd>
                 </div>
@@ -659,7 +659,7 @@ export function TimeCard() {
             SOLAR_ERR — data unavailable
           </p>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-cluster">
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-3/4" />
           </div>

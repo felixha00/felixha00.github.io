@@ -27,7 +27,7 @@ const itemVariants = {
 export default function CategoryShortcuts() {
   return (
     <motion.div
-      className="grid grid-cols-2 gap-4"
+      className="grid grid-cols-2 gap-section"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
@@ -47,7 +47,7 @@ export default function CategoryShortcuts() {
                   className="absolute inset-0 bg-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                   aria-hidden="true"
                 />
-                <CardHeader className="relative gap-4">
+                <CardHeader className="relative gap-section">
                   <div className="flex items-start justify-between">
                     <div className="flex size-10 items-center justify-center rounded-md bg-muted transition-colors duration-200 group-hover:bg-background/10">
                       <Icon className="size-5 transition-colors duration-200 group-hover:text-background" />

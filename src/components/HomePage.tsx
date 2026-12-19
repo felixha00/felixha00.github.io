@@ -29,11 +29,11 @@ export default function HomePage({ profile }: HomePageProps) {
             <ConfettiCanvas />
             <div
                 id="hero-div"
-                className="hero-div flex items-start justify-center relative md:grow md:h-screen gap-6 overflow-hidden p-0 md:p-4 pt-12 md:pt-16"
+                className="hero-div flex items-start justify-center relative md:grow md:h-screen gap-columns overflow-hidden p-0 md:p-gutter pt-lead-in md:pt-navbar"
             >
-                <GridBackground className="mask-[linear-gradient(to_bottom,black_50%,transparent)] md:mask-none md:mt-16 md:border-muted md:border md:m-4 md:bg-background" />
+                <GridBackground className="mask-[linear-gradient(to_bottom,black_50%,transparent)] md:mask-none md:mt-navbar md:border-muted md:border md:m-gutter md:bg-background" />
                 <div className="grid md:h-full w-full grid-cols-1 md:grid-cols-2 gap-0">
-                    <div className="flex flex-col w-full md:h-full p-4 gap-4">
+                    <div className="flex flex-col w-full md:h-full p-gutter gap-section">
                         <HeroText />
                         <div className="flex-1" />
                         <CategoryShortcuts />
@@ -42,9 +42,9 @@ export default function HomePage({ profile }: HomePageProps) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 px-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-section px-gutter">
                 <InfoCard title="About" scrollingText="about" className="col-span-1">
-                    <div className="p-8 h-full flex flex-col justify-between bg-muted/50 rounded-lg">
+                    <div className="p-panel h-full flex flex-col justify-between bg-muted/50 rounded-lg">
                         <article className="prose">
                             <ReactMarkdown remarkPlugins={[remarkGfm]}>
                                 {profile.shortBio ?? ""}
@@ -53,7 +53,7 @@ export default function HomePage({ profile }: HomePageProps) {
                     </div>
                 </InfoCard>
                 <InfoCard title="Achievements" scrollingText="achievements" className="col-span-1">
-                    <div className="prose p-8 bg-muted/50 rounded-lg">
+                    <div className="prose p-panel bg-muted/50 rounded-lg">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                             {profile.achievementsSimple ?? ""}
                         </ReactMarkdown>
@@ -64,14 +64,14 @@ export default function HomePage({ profile }: HomePageProps) {
                         <Link href="/projects">View All Projects <ArrowRightIcon data-icon="inline-end" /></Link>
                     </Button>
                 }>
-                    <div className="p-4 flex-col gap-4 flex bg-muted/50 rounded-lg">
+                    <div className="p-card flex-col gap-section flex bg-muted/50 rounded-lg">
                         {profile.featuredProjects?.map((project) => (
                             <ProjectCard key={project._id} project={project} />
                         ))}
                     </div>
                 </InfoCard>
                 <InfoCard title="Links" scrollingText="links" className="col-span-1">
-                    <div className="prose p-8 bg-muted/50 rounded-lg h-full">
+                    <div className="prose p-panel bg-muted/50 rounded-lg h-full">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                             {profile.links ?? ""}
                         </ReactMarkdown>

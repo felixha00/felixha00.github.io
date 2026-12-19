@@ -150,8 +150,8 @@ function GaugeRow({
   const severity = loadSeverityWord(normalized);
 
   return (
-    <div className="grid gap-1">
-      <div className="flex items-baseline justify-between gap-2 font-mono text-xs">
+    <div className="grid gap-compact">
+      <div className="flex items-baseline justify-between gap-cluster font-mono text-xs">
         <span className="text-muted-foreground uppercase tracking-widest">{label}</span>
         <span className="tabular-nums">
           {normalized == null ? "n/a" : `${normalized}%`}
@@ -159,7 +159,7 @@ function GaugeRow({
         </span>
       </div>
       <div
-        className="h-1 overflow-hidden rounded-[1px] bg-muted"
+        className="h-1 overflow-hidden rounded-2xs bg-muted"
         role="progressbar"
         aria-label={`${label} utilization`}
         aria-valuemin={0}
@@ -167,7 +167,7 @@ function GaugeRow({
         aria-valuenow={normalized ?? undefined}
       >
         <div
-          className={cn("h-full rounded-[1px] transition-[width] duration-500 ease-out", loadTone(normalized))}
+          className={cn("h-full rounded-2xs transition-[width] duration-500 ease-out", loadTone(normalized))}
           style={{ width: `${normalized ?? 0}%` }}
         />
       </div>
@@ -181,9 +181,9 @@ function StoragePoolRow({ pool }: { pool: HomelabStatus["storagePools"][number] 
   const capacity = [pool.used, pool.total].filter(Boolean).join("/");
 
   return (
-    <div className="grid gap-1">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2 font-mono text-xs">
-        <div className="flex min-w-0 items-center gap-1.5">
+    <div className="grid gap-compact">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-cluster font-mono text-xs">
+        <div className="flex min-w-0 items-center gap-inline">
           <span className={cn("size-1.5 shrink-0 rounded-full", statusTone(pool.status ?? "unknown"))} />
           <span className="truncate uppercase tracking-wide">{pool.name}</span>
         </div>
@@ -193,9 +193,9 @@ function StoragePoolRow({ pool }: { pool: HomelabStatus["storagePools"][number] 
           {status && status !== "ok" ? <span className="text-muted-foreground"> · {status}</span> : null}
         </span>
       </div>
-      <div className="h-1 overflow-hidden rounded-[1px] bg-muted">
+      <div className="h-1 overflow-hidden rounded-2xs bg-muted">
         <div
-          className={cn("h-full rounded-[1px]", loadTone(used))}
+          className={cn("h-full rounded-2xs", loadTone(used))}
           style={{ width: `${used ?? 0}%` }}
         />
       </div>
@@ -210,18 +210,18 @@ function VmRail({ running, total }: HomelabStatus["vms"]) {
   const activeVisible = Math.round((safeRunning / Math.max(safeTotal, 1)) * visibleTotal);
 
   return (
-    <div className="flex flex-wrap items-center gap-1" aria-hidden>
+    <div className="flex flex-wrap items-center gap-compact" aria-hidden>
       {Array.from({ length: visibleTotal }).map((_, i) => (
         <span
           key={i}
           className={cn(
-            "h-4 w-1.5 rounded-[1px] bg-foreground transition-opacity duration-300",
+            "h-4 w-1.5 rounded-2xs bg-foreground transition-opacity duration-300",
             i < activeVisible ? "opacity-70" : "opacity-14"
           )}
         />
       ))}
       {safeTotal > visibleTotal && (
-        <span className="pl-1 font-mono text-[10px] text-muted-foreground">
+        <span className="pl-compact font-mono text-3xs text-muted-foreground">
           +{safeTotal - visibleTotal}
         </span>
       )}
@@ -234,11 +234,11 @@ function VmStatusList({ items }: { items?: NonNullable<HomelabStatus["vms"]["ite
   if (visibleItems.length === 0) return null;
 
   return (
-    <div className="grid auto-rows-min gap-1">
+    <div className="grid auto-rows-min gap-compact">
       {visibleItems.map((vm) => (
         <div
           key={`${vm.name}-${vm.node ?? "node"}`}
-          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 font-mono text-xs"
+          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-inline font-mono text-xs"
         >
           <span className={cn("size-1.5 rounded-full", statusTone(vm.status))} />
           <span className="truncate">{vm.name}</span>
@@ -254,27 +254,27 @@ function VmStatusList({ items }: { items?: NonNullable<HomelabStatus["vms"]["ite
 function HomelabSkeleton() {
   return (
     <Card className="h-full flex flex-col">
-      <CardHeader className="pb-2">
+      <CardHeader className="pb-cluster">
         <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Homelab
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3 flex-1">
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-2.5">
+      <CardContent className="flex flex-col gap-stack flex-1">
+        <div className="flex flex-col gap-inline">
+          <div className="flex items-center gap-control">
             <Skeleton className="size-3 rounded-full" />
             <Skeleton className="h-6 w-28" />
           </div>
           <Skeleton className="h-3 w-3/4" />
         </div>
         <Separator />
-        <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+        <div className="grid grid-cols-2 gap-x-section gap-y-cluster">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-6 w-full" />
           ))}
         </div>
         <Separator />
-        <div className="grid grid-cols-1 gap-x-6 gap-y-1.5 @md/card-content:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-columns gap-y-inline @md/card-content:grid-cols-2">
           <Skeleton className="h-14 w-full" />
           <Skeleton className="h-14 w-full" />
         </div>
@@ -372,7 +372,7 @@ export function HomelabCard() {
   if (error) {
     return (
       <Card className="h-full">
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-cluster">
           <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             Homelab
           </CardTitle>
@@ -409,17 +409,17 @@ export function HomelabCard() {
   return (
     <Card className="relative isolate h-full flex flex-col">
       <CardWatermark icon={HardDrivesIcon} />
-      <CardHeader className="pb-2">
+      <CardHeader className="pb-cluster">
         <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Homelab
         </CardTitle>
         <CardAction>
           {isPlaceholder ? (
-            <Badge variant="outline" className="font-mono text-[10px] uppercase">
+            <Badge variant="outline" className="font-mono text-3xs uppercase">
               schema
             </Badge>
           ) : pollFailing ? (
-            <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase text-muted-foreground">
+            <span className="flex items-center gap-inline font-mono text-3xs uppercase text-muted-foreground">
               <span aria-hidden className="size-1.5 rounded-full bg-[oklch(0.78_0.15_80)]" />
               retrying
             </span>
@@ -429,16 +429,16 @@ export function HomelabCard() {
         </CardAction>
       </CardHeader>
 
-      <CardContent className="no-scrollbar flex flex-1 min-h-0 flex-col gap-3 overflow-x-hidden overflow-y-auto">
-        <div className="flex flex-col gap-1.5">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
+      <CardContent className="no-scrollbar flex flex-1 min-h-0 flex-col gap-stack overflow-x-hidden overflow-y-auto">
+        <div className="flex flex-col gap-inline">
+          <div className="flex flex-wrap items-end gap-stack">
+            <div className="flex min-w-0 items-center gap-control">
               <StatusDot status={status} />
               <span className="truncate font-display text-2xl leading-none">
                 {data.system.name}
               </span>
             </div>
-            <div className="flex gap-1.5 pb-1">
+            <div className="flex gap-inline pb-compact">
               <Badge variant="secondary" className="font-mono text-xs uppercase">
                 {status}
               </Badge>
@@ -450,7 +450,7 @@ export function HomelabCard() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-baseline gap-x-stack gap-y-compact font-mono text-2xs text-muted-foreground">
             <span>
               UPTIME <span className="text-foreground/80 tabular-nums">{data.system.uptime ?? "n/a"}</span>
             </span>
@@ -473,7 +473,7 @@ export function HomelabCard() {
 
         <Separator />
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+        <div className="grid grid-cols-2 gap-x-section gap-y-cluster">
           {metricRows.map(({ key, label }) => (
             <GaugeRow key={key} label={label} value={data.metrics[key]} />
           ))}
@@ -481,18 +481,18 @@ export function HomelabCard() {
 
         <Separator />
 
-        <div className="grid grid-cols-1 gap-x-6 gap-y-1.5 @md/card-content:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-1">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+        <div className="grid grid-cols-1 gap-x-columns gap-y-inline @md/card-content:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-compact">
+            <p className="font-mono text-2xs uppercase tracking-widest text-muted-foreground">
               Storage
             </p>
             {visiblePools.length > 0 ? (
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-compact">
                 {visiblePools.map((pool) => (
                   <StoragePoolRow key={pool.name} pool={pool} />
                 ))}
                 {poolsMoreCount > 0 && (
-                  <p className="font-mono text-[10px] text-muted-foreground">+{poolsMoreCount} more</p>
+                  <p className="font-mono text-3xs text-muted-foreground">+{poolsMoreCount} more</p>
                 )}
               </div>
             ) : (
@@ -500,8 +500,8 @@ export function HomelabCard() {
             )}
           </div>
 
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex items-baseline justify-between gap-2 font-mono text-[11px]">
+          <div className="flex min-w-0 flex-col gap-compact">
+            <div className="flex items-baseline justify-between gap-cluster font-mono text-2xs">
               <span className="uppercase tracking-widest text-muted-foreground">VMs</span>
               <span className="tabular-nums text-muted-foreground">
                 {vmRunning}/{vmTotal} up · {vmStopped} down
@@ -510,7 +510,7 @@ export function HomelabCard() {
             <VmRail running={vmRunning} total={vmTotal} />
             <VmStatusList items={visibleVmItems} />
             {vmItemsMoreCount > 0 && (
-              <p className="font-mono text-[10px] text-muted-foreground">+{vmItemsMoreCount} more</p>
+              <p className="font-mono text-3xs text-muted-foreground">+{vmItemsMoreCount} more</p>
             )}
           </div>
         </div>

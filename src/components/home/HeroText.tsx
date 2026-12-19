@@ -79,7 +79,7 @@ export default function HeroText() {
     };
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-section">
             <h1 className="text-5xl md:text-6xl font-normal font-display">
                 <motion.span
                     className="inline-block"
@@ -119,7 +119,7 @@ export default function HeroText() {
                 >
                     <motion.span className="relative inline-block" style={{ y: designer.y }}>
                         <motion.span
-                            className="inline-flex items-center gap-1.5 rounded px-2 py-0.5 bg-role-designer text-role-text font-medium cursor-default select-none leading-tight"
+                            className="inline-flex items-center gap-inline rounded px-cluster py-nudge bg-role-designer text-role-text font-medium cursor-default select-none leading-tight"
                             style={{ boxShadow: designer.boxShadow }}
                             onMouseEnter={() => onEnter(designerRef)}
                             onMouseLeave={() => onLeave(designerRef)}
@@ -144,7 +144,7 @@ export default function HeroText() {
                 >
                     <motion.span className="relative inline-block" style={{ y: engineer.y }}>
                         <motion.span
-                            className="inline-flex items-center gap-1.5 rounded px-2 py-0.5 bg-role-engineer text-role-text font-medium cursor-default select-none leading-tight"
+                            className="inline-flex items-center gap-inline rounded px-cluster py-nudge bg-role-engineer text-role-text font-medium cursor-default select-none leading-tight"
                             style={{ boxShadow: engineer.boxShadow }}
                             onMouseEnter={() => onEnter(engineerRef)}
                             onMouseLeave={() => onLeave(engineerRef)}
@@ -170,7 +170,7 @@ export default function HeroText() {
                     and{" "}
                     <motion.span className="relative inline-block" style={{ y: maker.y }}>
                         <motion.span
-                            className="inline-flex items-center gap-1.5 rounded px-2 py-0.5 bg-role-maker text-role-text font-medium cursor-default select-none leading-tight"
+                            className="inline-flex items-center gap-inline rounded px-cluster py-nudge bg-role-maker text-role-text font-medium cursor-default select-none leading-tight"
                             style={{ boxShadow: maker.boxShadow }}
                             onMouseEnter={() => onEnter(makerRef)}
                             onMouseLeave={() => onLeave(makerRef)}

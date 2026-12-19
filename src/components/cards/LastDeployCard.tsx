@@ -74,7 +74,7 @@ export function LastDeployCard() {
   if (error) {
     return (
       <Card>
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-cluster">
           <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             Last Deploy
           </CardTitle>
@@ -91,18 +91,18 @@ export function LastDeployCard() {
   if (!data) {
     return (
       <Card>
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-cluster">
           <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             Last Deploy
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
+        <CardContent className="flex flex-col gap-stack">
+          <div className="flex items-center gap-cluster">
             <Skeleton className="size-2 rounded-full shrink-0" />
             <Skeleton className="h-3 w-16" />
             <Skeleton className="h-3 w-12 ml-auto" />
           </div>
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-cluster">
             <Skeleton className="h-5 w-14 shrink-0" />
             <Skeleton className="h-3 w-full" />
           </div>
@@ -130,15 +130,15 @@ export function LastDeployCard() {
   return (
     <Card className="h-full relative isolate">
       <CardWatermark icon={RocketIcon} />
-      <CardHeader className="pb-2">
+      <CardHeader className="pb-cluster">
         <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Last Deploy
         </CardTitle>
       </CardHeader>
-      <CardContent className="no-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-x-hidden overflow-y-auto">
+      <CardContent className="no-scrollbar flex h-full min-h-0 flex-col gap-stack overflow-x-hidden overflow-y-auto">
 
         {/* Status row */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-cluster">
           <span className="relative flex size-2 shrink-0">
             {isReady && (
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-40" />
@@ -154,18 +154,18 @@ export function LastDeployCard() {
         </div>
 
         {/* Latest commit */}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-inline">
+          <div className="flex items-center gap-cluster">
             <span className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
               Latest commit
             </span>
             {!deployedIsLatest && (
-              <Badge variant="outline" className="ml-auto font-mono text-[10px]">
+              <Badge variant="outline" className="ml-auto font-mono text-3xs">
                 not deployed
               </Badge>
             )}
           </div>
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-cluster">
             <Badge variant="secondary" className="font-mono text-xs shrink-0">
               {visibleCommit.sha}
             </Badge>
@@ -185,24 +185,24 @@ export function LastDeployCard() {
         <Separator />
 
         {/* Deploy metadata */}
-        <dl className="grid grid-cols-1 gap-1.5 font-mono text-xs">
-          <div className="flex justify-between gap-2">
+        <dl className="grid grid-cols-1 gap-inline font-mono text-xs">
+          <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">BRANCH</dt>
             <dd className="truncate text-right">{current.branch ?? "n/a"}</dd>
           </div>
           {current.author && (
-            <div className="flex justify-between gap-2">
+            <div className="flex justify-between gap-cluster">
               <dt className="text-muted-foreground">AUTHOR</dt>
               <dd className="truncate text-right">{current.author}</dd>
             </div>
           )}
-          <div className="flex justify-between gap-2">
+          <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">DURATION</dt>
             <dd className="tabular-nums">
               {current.duration != null ? `${current.duration}s` : "n/a"}
             </dd>
           </div>
-          <div className="flex justify-between gap-2">
+          <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">DEPLOYED</dt>
             <dd className="tabular-nums">{fmtDate(current.createdAt)}</dd>
           </div>
@@ -213,18 +213,18 @@ export function LastDeployCard() {
         {recentCommits.length > 0 && (
           <>
             <Separator />
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-cluster">
               <p className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
                 Previous commits
               </p>
               {recentCommits.map((entry, i) => (
                 <div
                   key={entry.sha}
-                  className="flex flex-col gap-0.5"
+                  className="flex flex-col gap-nudge"
                   style={{ opacity: opacities[i] ?? 0.2 }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs text-muted-foreground bg-muted px-1 shrink-0 leading-5">
+                  <div className="flex items-center gap-cluster">
+                    <span className="font-mono text-xs text-muted-foreground bg-muted px-compact shrink-0 leading-5">
                       {entry.sha}
                     </span>
                     <span className="font-mono text-xs line-clamp-1 flex-1 min-w-0">
@@ -234,7 +234,7 @@ export function LastDeployCard() {
                       {timeAgo(entry.committedAt)}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 pl-0">
+                  <div className="flex items-center gap-cluster pl-0">
                     <span className="font-mono text-xs text-muted-foreground">
                       {fmtDate(entry.committedAt)}
                       {entry.author ? ` · ${entry.author}` : ""}

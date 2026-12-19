@@ -144,9 +144,9 @@ function TempGraph({
             const point = payload[0]?.payload as { hour: number; temp: number } | undefined;
             if (!point) return null;
             return (
-              <div className="grid min-w-28 items-start gap-1 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">
+              <div className="grid min-w-28 items-start gap-compact rounded-lg border border-border/50 bg-background px-control py-inline text-xs shadow-xl">
                 <span className="font-mono text-muted-foreground">{formatHourLabel(point.hour)}</span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-inline">
                   <div className="size-2 shrink-0 rounded-full bg-foreground" />
                   <span className="font-mono">{Math.round(point.temp)}°C</span>
                 </div>
@@ -210,7 +210,7 @@ export function WeatherCard() {
   if (error) {
     return (
       <Card className="h-full flex flex-col">
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-cluster">
           <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             Weather
           </CardTitle>
@@ -227,15 +227,15 @@ export function WeatherCard() {
   if (!weather) {
     return (
       <Card className="h-full flex flex-col">
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-cluster">
           <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             Weather
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4 flex-1">
-          <div className="flex items-center gap-3">
+        <CardContent className="flex flex-col gap-section flex-1">
+          <div className="flex items-center gap-stack">
             <Skeleton className="size-9 rounded-full" />
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-inline">
               <Skeleton className="h-7 w-20" />
               <Skeleton className="h-3 w-28" />
             </div>
@@ -262,7 +262,7 @@ export function WeatherCard() {
   return (
     <Card className="h-full flex flex-col relative isolate">
       <CardWatermark icon={Icon} />
-      <CardHeader className="pb-2">
+      <CardHeader className="pb-cluster">
         <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Weather · {weather.city}
         </CardTitle>
@@ -270,20 +270,20 @@ export function WeatherCard() {
           <LiveDot />
         </CardAction>
       </CardHeader>
-      <CardContent className="no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto">
+      <CardContent className="no-scrollbar flex min-h-0 flex-1 flex-col gap-stack overflow-x-hidden overflow-y-auto">
         <TooltipProvider>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-stack">
             <Icon className="size-8 shrink-0 text-muted-foreground" />
             <div>
               <div className="font-pixel text-4xl tabular-nums leading-none">
                 {Math.round(weather.current.temperature_2m)}°C
               </div>
-              <div className="mt-0.5 text-xs text-muted-foreground">{label}</div>
+              <div className="mt-nudge text-xs text-muted-foreground">{label}</div>
             </div>
-            <div className="ml-auto flex flex-col items-end gap-1 font-mono text-xs text-muted-foreground">
+            <div className="ml-auto flex flex-col items-end gap-compact font-mono text-xs text-muted-foreground">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="flex cursor-default items-center gap-1">
+                  <div className="flex cursor-default items-center gap-compact">
                     <ThermometerIcon className="size-3" />
                     <span>Feels {Math.round(weather.current.apparent_temperature)}°</span>
                   </div>
@@ -292,7 +292,7 @@ export function WeatherCard() {
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="flex cursor-default items-center gap-1">
+                  <div className="flex cursor-default items-center gap-compact">
                     <WindIcon className="size-3" />
                     <span>{Math.round(weather.current.wind_speed_10m)} km/h</span>
                   </div>

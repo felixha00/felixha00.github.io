@@ -29,13 +29,13 @@ export const revalidate = 60; // ISR: Revalidate every 60 seconds
 
 function ProjectGalleryFallback() {
     return (
-        <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-section">
+            <div className="flex flex-wrap gap-cluster">
                 {Array.from({ length: 5 }, (_, index) => (
                     <Skeleton key={index} className="h-7 w-28" />
                 ))}
             </div>
-            <div className="grid grid-cols-1 gap-1 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-section md:grid-cols-2 lg:grid-cols-3">
                 {Array.from({ length: 6 }, (_, index) => (
                     <Skeleton key={index} className="aspect-[4/3] w-full" />
                 ))}
@@ -48,7 +48,7 @@ export default async function ProjectsPage() {
     const projects = await client.fetch(PROJECTS_QUERY);
 
     return (
-        <main className="flex flex-1 flex-col p-4 pt-16">
+        <main className="flex flex-1 flex-col p-gutter pt-navbar">
             {/* Suspense required: ProjectGallery uses useSearchParams(), which causes a CSR bailout */}
             <Suspense fallback={<ProjectGalleryFallback />}>
                 <ProjectGallery projects={projects} />

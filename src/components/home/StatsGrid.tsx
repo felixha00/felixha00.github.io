@@ -13,7 +13,7 @@ const statsItemVariants = {
 export default function StatsGrid() {
   return (
     <motion.div
-      className="grid grid-cols-1 gap-4 md:grid-cols-3"
+      className="grid grid-cols-1 gap-section md:grid-cols-3"
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.2 }}

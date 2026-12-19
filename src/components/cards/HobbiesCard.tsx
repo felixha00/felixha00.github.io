@@ -73,7 +73,7 @@ export function HobbiesCard() {
 
   return (
     <Card className="rounded-none overflow-hidden">
-      <CardHeader className="pb-2">
+      <CardHeader className="pb-cluster">
         <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Interests
         </CardTitle>
@@ -94,7 +94,7 @@ export function HobbiesCard() {
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute inset-2 rounded-full bg-foreground/[0.06] group-hover:bg-foreground/[0.14] transition-colors duration-300 ease-out"
+                    className="absolute inset-cluster rounded-full bg-foreground/[0.06] group-hover:bg-foreground/[0.14] transition-colors duration-300 ease-out"
                   />
                   <span
                     aria-hidden="true"
@@ -104,8 +104,8 @@ export function HobbiesCard() {
                   </span>
                 </button>
               </HoverCardTrigger>
-              <HoverCardContent side="top" align="center" className="w-52 p-3">
-                <div className="flex flex-col gap-2">
+              <HoverCardContent side="top" align="center" className="w-52 p-card-compact">
+                <div className="flex flex-col gap-cluster">
                   <p className="font-display text-base leading-tight">{hobby.label}</p>
                   {hobby.description && (
                     <p className="text-xs text-muted-foreground leading-relaxed">
@@ -113,9 +113,9 @@ export function HobbiesCard() {
                     </p>
                   )}
                   {hobby.href && (
-                    <Button asChild size="sm" variant="outline" className="mt-1 h-7 text-xs font-mono">
+                    <Button asChild size="sm" variant="outline" className="mt-compact h-7 text-xs font-mono">
                       <Link href={hobby.href}>
-                        View work <ArrowRightIcon className="ml-1 size-3" />
+                        View work <ArrowRightIcon className="ml-compact size-3" />
                       </Link>
                     </Button>
                   )}

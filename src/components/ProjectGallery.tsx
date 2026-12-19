@@ -84,8 +84,8 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
     };
 
     return (
-        <div className="flex flex-1 grow flex-col gap-4">
-            <div className="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
+        <div className="flex flex-1 grow flex-col gap-section">
+            <div className="flex flex-col items-stretch justify-between gap-stack md:flex-row md:items-center">
                 <ToggleGroup
                     type="single"
                     value={activeCategory}
@@ -100,7 +100,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                     <ToggleGroupItem value="all">
                         <SquaresFourIcon data-icon="inline-start" />
                         All
-                        <span className="ml-1.5 font-mono text-[10px] tabular-nums opacity-45">
+                        <span className="ml-inline font-mono text-3xs tabular-nums opacity-45">
                             {categoryCounts.all ?? 0}
                         </span>
                     </ToggleGroupItem>
@@ -111,7 +111,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                             <ToggleGroupItem key={cat.slug} value={cat.slug}>
                                 <Icon data-icon="inline-start" />
                                 {cat.title}
-                                <span className="ml-1.5 font-mono text-[10px] tabular-nums opacity-45">
+                                <span className="ml-inline font-mono text-3xs tabular-nums opacity-45">
                                     {categoryCounts[cat.slug] ?? 0}
                                 </span>
                             </ToggleGroupItem>
@@ -139,7 +139,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                         </EmptyContent>
                     </Empty>
                 ) : (
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-section md:grid-cols-2 lg:grid-cols-3">
                         {filteredProjects.map((project, index) => (
                             <motion.div
                                 key={project._id}

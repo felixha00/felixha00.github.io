@@ -76,13 +76,13 @@ export function LocationCard() {
 
   return (
     <Card className="md:col-span-1">
-      <CardHeader className="pb-2">
+      <CardHeader className="pb-cluster">
         <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Location
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex items-center gap-2">
+      <CardContent className="flex flex-col gap-stack">
+        <div className="flex items-center gap-cluster">
           <MapPinIcon className="size-4 shrink-0 text-muted-foreground" />
           <span className="truncate text-sm font-medium">
             {CITY}, {REGION}
@@ -96,20 +96,20 @@ export function LocationCard() {
 
         <Separator />
 
-        <dl className="grid grid-cols-1 gap-1.5 font-mono text-xs">
-          <div className="flex justify-between gap-2">
+        <dl className="grid grid-cols-1 gap-inline font-mono text-xs">
+          <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">LAT</dt>
             <dd className="tabular-nums">
               {latDeg}° {latDir}
             </dd>
           </div>
-          <div className="flex justify-between gap-2">
+          <div className="flex justify-between gap-cluster">
             <dt className="text-muted-foreground">LON</dt>
             <dd className="tabular-nums">
               {lngDeg}° {lngDir}
             </dd>
           </div>
-          <div className="flex justify-between gap-2">
+          <div className="flex justify-between gap-cluster">
             <dt className="shrink-0 text-muted-foreground">TZ</dt>
             <dd className="truncate text-right">{TZ}</dd>
           </div>

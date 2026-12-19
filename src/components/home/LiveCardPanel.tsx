@@ -112,7 +112,7 @@ function CardCarousel() {
 
     return (
         <motion.div
-            className="flex flex-col md:h-full px-4 md:py-4"
+            className="flex flex-col md:h-full px-gutter md:py-gutter"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
@@ -149,7 +149,7 @@ function CardCarousel() {
                         onClick={() => api?.scrollTo(i)}
                         aria-label={`Show ${label} card`}
                         aria-current={i === activeIndex ? "true" : undefined}
-                        className="flex items-center justify-center p-2"
+                        className="flex items-center justify-center p-cluster"
                     >
                         <span
                             aria-hidden
@@ -170,7 +170,7 @@ function DesktopCardGrid() {
         <motion.div
             role="region"
             aria-label="Live status cards"
-            className="grid relative min-h-0 border bg-background/80 h-full overflow-hidden grid-cols-2 grid-rows-2 gap-4 p-4 **:data-[slot=card]:min-h-0 **:data-[slot=card]:rounded-lg **:data-[slot=card]:py-3 **:data-[slot=card]:gap-3 **:data-[slot=card-header]:px-4 **:data-[slot=card-content]:px-4"
+            className="grid relative min-h-0 border bg-background/80 h-full overflow-hidden grid-cols-2 grid-rows-2 gap-section p-card **:data-[slot=card]:min-h-0 **:data-[slot=card]:rounded-lg **:data-[slot=card]:py-card-compact **:data-[slot=card]:gap-card-compact **:data-[slot=card-header]:px-card **:data-[slot=card-content]:px-card"
             initial="hidden"
             animate="visible"
             variants={{

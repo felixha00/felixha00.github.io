@@ -15,7 +15,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 font-mono">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-section p-panel font-mono">
       <p className="text-xs uppercase tracking-widest text-muted-foreground">
         Something went wrong
       </p>

@@ -9,7 +9,7 @@ type Props = {
 const BentoItem = (props: Props) => {
     const { item } = props;
     return (
-        <div className='p-4 bg-neutral-800 border border-white/20 h-full flex items-center justify-center text-center relative shadow-2xl'>
+        <div className='p-card bg-neutral-800 border border-white/20 h-full flex items-center justify-center text-center relative shadow-2xl'>
             {item.title}
             {/* Top Left */}
             <div className='absolute -top-px -left-px border-t border-l border-white/50 size-2'></div>

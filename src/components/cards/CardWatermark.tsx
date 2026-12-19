@@ -13,7 +13,7 @@ export function CardWatermark({
       aria-hidden
       weight="duotone"
       className={cn(
-        "pointer-events-none absolute -z-10 -top-10 -right-10 size-64",
+        "pointer-events-none absolute -z-10 -top-bleed -right-bleed size-64",
         // NOTE: both layers are opaque mixes of the card colour, because
         // translucent layers stack where they overlap and muddy the tones.
         // [opacity] matches Phosphor's duotone fill path, drawn at 20%.

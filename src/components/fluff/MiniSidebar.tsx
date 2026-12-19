@@ -93,7 +93,7 @@ export default function MiniSidebar() {
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-            className="fixed left-0 top-0 h-screen z-40 bg-background border-r border-border w-8 min-w-8 flex-col items-center select-none overflow-hidden hidden lg:flex"
+            className="fixed left-0 top-0 h-screen z-40 bg-background border-r border-border w-rail min-w-rail flex-col items-center select-none overflow-hidden hidden lg:flex"
         >
             <div
                 ref={rulerRef}
@@ -118,14 +118,14 @@ export default function MiniSidebar() {
                         style={{ top: `${i * tickInterval}px` }}
                     >
                         <div className="w-1/2 h-px bg-foreground/30" />
-                        <span className="[writing-mode:vertical-rl] rotate-180 text-[8px] font-sans text-muted-foreground mt-2 ml-2">
+                        <span className="[writing-mode:vertical-rl] rotate-180 text-4xs font-sans text-muted-foreground mt-cluster ml-cluster">
                             {i * tickInterval}
                         </span>
                     </div>
                 ))}
             </div>
 
-            <nav className="relative flex flex-col-reverse items-center gap-2 pb-4 pt-12 w-full bg-linear-to-t from-background via-background/95 to-transparent mt-auto z-50">
+            <nav className="relative flex flex-col-reverse items-center gap-cluster pb-gutter pt-lead-in w-full bg-linear-to-t from-background via-background/95 to-transparent mt-auto z-50">
                 {items.map((item, index) => {
                     const isLast = index === items.length - 1;
                     return (
@@ -161,7 +161,7 @@ export default function MiniSidebar() {
                                         delay: index * 0.05,
                                         ease: [0.16, 1, 0.3, 1],
                                     }}
-                                    className="nav-item [writing-mode:vertical-rl] rotate-180 text-[10px] text-muted-foreground/30"
+                                    className="nav-item [writing-mode:vertical-rl] rotate-180 text-3xs text-muted-foreground/30"
                                 >
                                     /
                                 </motion.span>

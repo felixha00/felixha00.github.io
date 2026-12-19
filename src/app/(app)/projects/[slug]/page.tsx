@@ -100,10 +100,10 @@ export default async function ProjectPage(props: PageProps) {
     const hasProjectLinks = Boolean(project.url || hasSecondaryProjectLinks);
 
     return (
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 overflow-x-hidden border-x border-border px-4 py-16">
-            <header className="relative flex flex-col items-start gap-4">
-                <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex flex-row items-center gap-1">
+        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-section overflow-x-hidden border-x border-border px-gutter pt-navbar pb-page-end">
+            <header className="relative flex flex-col items-start gap-section">
+                <div className="flex flex-wrap items-center gap-cluster">
+                    <div className="flex flex-row items-center gap-compact">
                         <Badge variant="outline">
                             <CategoryIcon data-icon="inline-start" />
                             {catConfig?.title || "Project"}
@@ -116,7 +116,7 @@ export default async function ProjectPage(props: PageProps) {
                     </div>
 
                     {dateLabel && (
-                        <span className="py-0.5 text-sm text-muted-foreground">
+                        <span className="py-nudge text-sm text-muted-foreground">
                             {dateLabel}
                         </span>
                     )}
@@ -133,7 +133,7 @@ export default async function ProjectPage(props: PageProps) {
                 )}
 
                 {hasProjectLinks && (
-                    <div className="flex flex-wrap gap-3">
+                    <div className="flex flex-wrap gap-stack">
                         {project.url && (
                             <Button asChild size="lg">
                                 <a
@@ -178,7 +178,7 @@ export default async function ProjectPage(props: PageProps) {
                 )}
             </header>
 
-            <Separator className="-mx-4 w-[calc(100%+2rem)]" />
+            <Separator className="-mx-gutter w-[calc(100%+2*var(--spacing-gutter))]" />
 
             {project.image && (
                 <div className="relative w-full overflow-hidden">
@@ -194,10 +194,10 @@ export default async function ProjectPage(props: PageProps) {
                 </div>
             )}
 
-            <Separator className="-mx-4 w-[calc(100%+2rem)]" />
+            <Separator className="-mx-gutter w-[calc(100%+2*var(--spacing-gutter))]" />
 
             {project.stack && project.stack.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-cluster">
                     {project.stack.map((tech: string) => (
                         <Badge key={tech} variant="secondary">
                             {tech}
@@ -207,9 +207,9 @@ export default async function ProjectPage(props: PageProps) {
             )}
 
             {project.tags && project.tags.length > 0 && (
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-stack">
                     <h2 className="text-sm font-bold uppercase">Tags</h2>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-cluster">
                         {project.tags.map((tag: string) => (
                             <Badge key={tag} variant="outline" className="text-muted-foreground">
                                 #{tag}
@@ -219,7 +219,7 @@ export default async function ProjectPage(props: PageProps) {
                 </div>
             )}
 
-            <Separator className="-mx-4 w-[calc(100%+2rem)]" />
+            <Separator className="-mx-gutter w-[calc(100%+2*var(--spacing-gutter))]" />
             {(project.content?.length || readmeContent) && (
                 <section className="prose max-w-none">
                     <ProjectContentTabs

@@ -36,7 +36,7 @@ export default function ProjectContentTabs({
                 <TabsTrigger value="details">Project Details</TabsTrigger>
                 <TabsTrigger value="readme">README.md</TabsTrigger>
             </TabsList>
-            <div className="p-4">
+            <div className="p-card">
                 <TabsContent value="details">
                     <PortableText value={sanityContent!} />
                 </TabsContent>
