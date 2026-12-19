@@ -2,7 +2,7 @@
 
 import { PlugsIcon } from "@phosphor-icons/react";
 import { useEffect } from "react";
-import { StateIcon } from "@/components/common/StateIcon";
+import { StateScreen } from "@/components/common/StateScreen";
 import { Button } from "@/components/ui/button";
 
 export default function Error({
@@ -17,15 +17,16 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-section p-panel font-mono">
-      <StateIcon icon={PlugsIcon} />
-      <p className="text-xs uppercase tracking-widest text-muted-foreground">
-        Something went wrong
-      </p>
-      <p className="text-sm text-muted-foreground">{error.message}</p>
-      <Button variant="outline" onClick={reset}>
-        Try again
-      </Button>
-    </main>
+    <StateScreen
+      icon={PlugsIcon}
+      label="Error"
+      title="Something went wrong"
+      description="This page could not load."
+      action={
+        <Button variant="ghost" onClick={reset}>
+          Try again
+        </Button>
+      }
+    />
   );
 }

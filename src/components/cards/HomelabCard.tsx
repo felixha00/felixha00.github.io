@@ -289,7 +289,7 @@ export function HomelabCard() {
   if (error) {
     return (
       <DataCard title="Homelab">
-        <DataCardError>FETCH_ERROR: homelab unavailable</DataCardError>
+        <DataCardError>Homelab status is unavailable right now.</DataCardError>
       </DataCard>
     );
   }

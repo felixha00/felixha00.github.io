@@ -77,7 +77,7 @@ export function LastDeployCard() {
   if (error && !data) {
     return (
       <DataCard title="Last Deploy">
-        <DataCardError>FETCH_ERROR: deploy data unavailable</DataCardError>
+        <DataCardError>Deploy data is unavailable right now.</DataCardError>
       </DataCard>
     );
   }

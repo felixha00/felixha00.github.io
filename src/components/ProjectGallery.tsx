@@ -157,12 +157,12 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                             </EmptyMedia>
                             <EmptyTitle className="font-display text-3xl tracking-normal">No projects found</EmptyTitle>
                             <EmptyDescription>
-                                Try a different category or clear the current filters.
+                                Nothing matches this filter yet.
                             </EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
-                            <Button variant="outline" onClick={clearFilters}>
-                                Clear filters
+                            <Button variant="ghost" onClick={clearFilters}>
+                                Show all projects
                             </Button>
                         </EmptyContent>
                     </Empty>

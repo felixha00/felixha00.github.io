@@ -222,7 +222,7 @@ export function WeatherCard() {
   if (error && !weather) {
     return (
       <DataCard title="Weather">
-        <DataCardError>FETCH_ERROR — weather data unavailable</DataCardError>
+        <DataCardError>Weather is unavailable right now.</DataCardError>
       </DataCard>
     );
   }

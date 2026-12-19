@@ -169,6 +169,8 @@ Objects sit on the page; they don't float above it. Everything raised is lit fro
 ### Buttons
 Compact and mechanical: mono uppercase labels that move down 1px when pressed. Use the shadcn variants for hover, focus and disabled states. Buttons with a surface catch the light on their top edge.
 
+On a screen with only a message, the action has no surface: `link` when it goes to another page, `ghost` when it acts on this one, like clearing a filter or trying again.
+
 ### Cards
 A card is an object: something to press, something with live data, or a fact of a project. Text and lists sit straight on the page, and a card never holds another card or panel.
 
