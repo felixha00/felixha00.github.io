@@ -25,7 +25,7 @@ export function ProjectsSection({ section }: { section: SectionOf<"projectsSecti
 
 export function AllProjectsButton() {
     return (
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="link" size="sm" className="-mr-cluster">
             <Link href="/projects">
                 View all <span className="sr-only">projects</span>
                 <ArrowRightIcon data-icon="inline-end" />
