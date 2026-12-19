@@ -47,9 +47,11 @@ function TextShimmerComponent({
         className
       )}
       initial={{ backgroundPosition: '100% center' }}
-      animate={{ backgroundPosition: '0% center' }}
+      // NOTE: plays once rather than looping: every frame repaints the clipped
+      // text, so a loop keeps the GPU busy even when the text is off-screen.
+      whileInView={{ backgroundPosition: '0% center' }}
+      viewport={{ once: true }}
       transition={{
-        repeat: Infinity,
         duration,
         ease: 'linear',
       }}

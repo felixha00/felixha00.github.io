@@ -21,7 +21,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover";
 import { CalendarIcon, Layers, Trophy } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Project } from "../../sanity.types";
 import Image from "next/image";
@@ -177,6 +177,31 @@ function ProjectOutcomeItem({
     );
 }
 
+// Mounted only while shown: an idle marquee still animates every frame.
+function ProjectTitleMarquee({ title, show }: { title: string; show: boolean }) {
+    return (
+        <AnimatePresence>
+            {show && (
+                <motion.div
+                    aria-hidden
+                    className="absolute inset-0 overflow-hidden whitespace-nowrap mix-blend-difference"
+                    style={{ containerType: "size", lineHeight: 1 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.5, ease: "easeInOut" }}
+                >
+                    <InfiniteSlider speed={24}>
+                        <span className="font-pixel text-[100cqh] font-bold uppercase tracking-tighter">
+                            {title.replaceAll(" ", "")}
+                        </span>
+                    </InfiniteSlider>
+                </motion.div>
+            )}
+        </AnimatePresence>
+    );
+}
+
 const ROLE_CONFIG = {
     designer: { initial: "D", bgClass: "bg-role-designer", shadow: "var(--role-designer-shadow)" },
     engineer: { initial: "E", bgClass: "bg-role-engineer", shadow: "var(--role-engineer-shadow)" },
@@ -198,9 +223,15 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
     const visibleStack = stack.slice(0, visibleCount);
     const overflowStack = stack.slice(visibleCount);
     const dateLabel = formatProjectDate(project.date, project.isCurrent);
+    const [hovered, setHovered] = useState(false);
 
     return (
-        <Card className="project-card group relative h-full w-full pt-0 px-0 transition-colors hover:ring-foreground/20">
+        <Card
+            className="project-card group relative h-full w-full pt-0 px-0 transition-colors hover:ring-foreground/20"
+            // Touch taps have no hover to end, so they would leave the title stuck on.
+            onPointerEnter={(e) => setHovered(e.pointerType !== "touch")}
+            onPointerLeave={() => setHovered(false)}
+        >
             <GridBackground />
             <ProjectOutcomeItem outcome={project.outcome} />
             <Link
@@ -223,17 +254,7 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
                             </div>
                         )}
                         {project.title && (
-                            <div
-                                aria-hidden
-                                className="absolute inset-0 overflow-hidden whitespace-nowrap opacity-0 mix-blend-difference transition-opacity duration-500 group-hover:opacity-100"
-                                style={{ containerType: "size", lineHeight: 1 }}
-                            >
-                                <InfiniteSlider speed={24}>
-                                    <span className="font-pixel text-[100cqh] font-bold uppercase tracking-tighter">
-                                        {project.title.replaceAll(" ", "")}
-                                    </span>
-                                </InfiniteSlider>
-                            </div>
+                            <ProjectTitleMarquee title={project.title} show={hovered} />
                         )}
                     </div>
                 </AspectRatio>
