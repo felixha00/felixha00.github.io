@@ -1,6 +1,6 @@
 'use client';
 import React, { useMemo } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 const motionComponents = {
@@ -33,6 +33,8 @@ function TextShimmerComponent({
   const MotionComponent =
     motionComponents[Component as keyof typeof motionComponents] ?? motion.p;
 
+  const prefersReducedMotion = useReducedMotion();
+
   const dynamicSpread = useMemo(() => {
     return children.length * spread;
   }, [children, spread]);
@@ -47,14 +49,18 @@ function TextShimmerComponent({
         className
       )}
       initial={{ backgroundPosition: '100% center' }}
-      // NOTE: plays once rather than looping: every frame repaints the clipped
-      // text, so a loop keeps the GPU busy even when the text is off-screen.
-      whileInView={{ backgroundPosition: '0% center' }}
-      viewport={{ once: true }}
-      transition={{
-        duration,
-        ease: 'linear',
-      }}
+      // NOTE: loops only in view, because every frame repaints the clipped text.
+      // The loop's transition lives inside whileInView so that leaving the
+      // viewport uses the instant one below instead of looping off-screen.
+      whileInView={
+        prefersReducedMotion
+          ? undefined
+          : {
+              backgroundPosition: '0% center',
+              transition: { duration, ease: 'linear', repeat: Infinity },
+            }
+      }
+      transition={{ duration: 0 }}
       style={
         {
           '--spread': `${dynamicSpread}px`,

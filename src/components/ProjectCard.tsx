@@ -166,7 +166,7 @@ function ProjectOutcomeItem({
                         } : { duration: 0 }}
                     >
                         <ItemTitle className="line-clamp-none whitespace-nowrap w-max">
-                            <TextShimmer className="[--base-color:var(--color-muted-foreground)][--base-gradient-color:var(--color-foreground)]">
+                            <TextShimmer className="[--base-color:var(--color-muted-foreground)] [--base-gradient-color:var(--color-foreground)]">
                                 {outcome}
                             </TextShimmer>
                         </ItemTitle>
