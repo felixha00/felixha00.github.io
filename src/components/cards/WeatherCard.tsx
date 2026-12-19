@@ -9,7 +9,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { LiveDot } from "@/components/cards/LiveDot";
-import { DataCard, DataCardError, DataCardSection } from "@/components/cards/DataCard";
+import {
+  DataCard,
+  DataCardAside,
+  DataCardError,
+  DataCardHeadline,
+  DataCardLabel,
+  DataCardSection,
+} from "@/components/cards/DataCard";
 import {
   Area,
   AreaChart,
@@ -49,7 +56,6 @@ type WeatherData = {
     temperature_2m: number[];
   };
   city: string;
-  timezone: string;
 };
 
 const tempChartConfig = {
@@ -158,6 +164,8 @@ function TempGraph({
         <Area
           type="natural"
           dataKey="temp"
+          // Fills down to the axis; the default hangs the fill from 0° when the day crosses it.
+          baseValue="dataMin"
           stroke="var(--color-temp)"
           strokeWidth={1.5}
           fill="url(#tempAreaFill)"
@@ -218,13 +226,12 @@ export function WeatherCard() {
   if (!weather) {
     return (
       <DataCard title="Weather">
-        <DataCardSection className="flex items-center gap-stack">
-          <Skeleton className="size-9 rounded-full" />
-          <div className="flex flex-col gap-inline">
-            <Skeleton className="h-7 w-20" />
-            <Skeleton className="h-3 w-28" />
-          </div>
-        </DataCardSection>
+        <DataCardHeadline
+          icon={<Skeleton className="size-8 rounded-full" />}
+          detail={<Skeleton className="h-3 w-20" />}
+        >
+          <Skeleton className="h-9 w-20" />
+        </DataCardHeadline>
         <DataCardSection priority={1} divided className="flex min-h-28 flex-1 flex-col">
           <Skeleton className="w-full flex-1" />
         </DataCardSection>
@@ -236,59 +243,50 @@ export function WeatherCard() {
   const temps = weather.hourly.temperature_2m.slice(0, 24);
   const lo = Math.round(Math.min(...temps));
   const hi = Math.round(Math.max(...temps));
-  const tz = weather.timezone || TZ;
-  const todayLabel = new Intl.DateTimeFormat("en-US", {
-    timeZone: tz,
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  }).format(new Date()).toUpperCase();
 
   return (
     <DataCard title={`Weather · ${weather.city}`} icon={Icon} action={<LiveDot />}>
-      <DataCardSection>
-        <TooltipProvider>
-          <div className="flex items-center gap-stack">
-            <Icon className="size-8 shrink-0 text-muted-foreground" />
-            <div>
-              <div className="font-pixel text-4xl tabular-nums leading-none">
-                {Math.round(weather.current.temperature_2m)}°C
-              </div>
-              <div className="mt-nudge text-xs text-muted-foreground">{label}</div>
-            </div>
-            <div className="ml-auto flex flex-col items-end gap-compact font-mono text-xs text-muted-foreground">
+      <TooltipProvider>
+        <DataCardHeadline
+          icon={<Icon aria-hidden className="size-8 shrink-0 text-muted-foreground" />}
+          detail={label}
+          aside={
+            <>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="flex cursor-default items-center gap-compact">
-                    <ThermometerIcon className="size-3" />
-                    <span>Feels {Math.round(weather.current.apparent_temperature)}°</span>
-                  </div>
+                  <DataCardAside icon={ThermometerIcon} label="Apparent temperature">
+                    Feels {Math.round(weather.current.apparent_temperature)}°
+                  </DataCardAside>
                 </TooltipTrigger>
                 <TooltipContent>Apparent temperature</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="flex cursor-default items-center gap-compact">
-                    <WindIcon className="size-3" />
-                    <span>{Math.round(weather.current.wind_speed_10m)} km/h</span>
-                  </div>
+                  <DataCardAside icon={WindIcon} label="Wind speed">
+                    {Math.round(weather.current.wind_speed_10m)} km/h
+                  </DataCardAside>
                 </TooltipTrigger>
                 <TooltipContent>Wind speed at 10m</TooltipContent>
               </Tooltip>
-            </div>
+            </>
+          }
+        >
+          <div className="font-pixel text-4xl tabular-nums leading-none">
+            {Math.round(weather.current.temperature_2m)}°C
           </div>
-        </TooltipProvider>
-      </DataCardSection>
+        </DataCardHeadline>
+      </TooltipProvider>
 
-      <DataCardSection
-        priority={1}
-        divided
-        className="flex items-baseline justify-between font-mono text-xs text-muted-foreground"
-      >
-        <span>{todayLabel}</span>
-        <span className="tabular-nums">
-          {lo}° — {hi}°
-        </span>
+      <DataCardSection priority={1} divided>
+        <DataCardLabel
+          summary={
+            <span className="text-foreground tabular-nums">
+              {lo}° to {hi}°
+            </span>
+          }
+        >
+          Today
+        </DataCardLabel>
       </DataCardSection>
 
       <DataCardSection priority={2} className="flex min-h-25 flex-1 flex-col">

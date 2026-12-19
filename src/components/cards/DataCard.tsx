@@ -15,9 +15,17 @@ import { cn } from "@/lib/utils";
  * breakpoints. Width is handled in CSS: sections reflow with container queries
  * on `card-content`.
  *
+ * Every card reads in the same order: a DataCardHeadline, the thing it
+ * measures (a chart, gauges, a commit), then DataCardFacts. Content packs to
+ * the top and facts are dropped one row at a time, so free space stays at the
+ * bottom, smaller than a row while there are facts left to show.
+ *
  * Whoever places the card says whether its height is fixed by wrapping it in
  * DataCardBounds. Outside one, the card is as tall as its content.
  */
+
+// Small enough to stay in the corner, so it fades out before the values below the title.
+const WATERMARK_SIZE = 160;
 
 const BoundedContext = createContext(false);
 
@@ -100,12 +108,12 @@ export function DataCard({
 
   return (
     <Card className="relative isolate h-full">
-      {icon ? <CardWatermark icon={icon} /> : null}
+      {icon ? <CardWatermark icon={icon} size={WATERMARK_SIZE} /> : null}
       <CardHeader className="pb-cluster">
         <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           {title}
         </CardTitle>
-        {action ? <CardAction>{action}</CardAction> : null}
+        {action ? <CardAction className="row-span-1 self-center">{action}</CardAction> : null}
       </CardHeader>
       <CardContent className="flex min-h-0 flex-1 flex-col">
         <div
@@ -153,12 +161,120 @@ export function DataCardSection({
   );
 }
 
-/** Puts sections side by side once the card is wide enough. */
+/** Puts sections side by side once the card is wide enough. Facts inside keep one column. */
 export function DataCardColumns({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid shrink-0 grid-cols-1 gap-x-columns gap-y-stack not-has-[[data-priority]:not([hidden])]:hidden @md/card-content:grid-cols-2">
+    <div className="grid shrink-0 grid-cols-1 gap-x-columns gap-y-stack not-has-[[data-priority]:not([hidden])]:hidden @md/card-content:grid-cols-2 **:data-[slot=card-facts]:grid-cols-1">
       {children}
     </div>
+  );
+}
+
+/**
+ * The one thing to read first. All headlines have the same height, so the rules
+ * below them line up between neighbouring cards.
+ *
+ * - `detail`: a short line under the headline
+ * - `aside`: up to two supporting values, right-aligned; wraps below when narrow
+ */
+export function DataCardHeadline({
+  icon,
+  detail,
+  aside,
+  children,
+}: {
+  icon?: React.ReactNode;
+  detail?: React.ReactNode;
+  aside?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <DataCardSection className="flex min-h-14 flex-wrap items-center justify-between gap-x-stack gap-y-compact">
+      <div className="flex min-w-0 items-center gap-stack">
+        {icon}
+        <div className="min-w-0">
+          {children}
+          {detail ? (
+            <div className="mt-compact flex items-center gap-inline text-xs text-muted-foreground">
+              {detail}
+            </div>
+          ) : null}
+        </div>
+      </div>
+      {aside ? (
+        <div className="flex min-w-0 flex-col items-end gap-compact font-mono text-xs text-muted-foreground tabular-nums">
+          {aside}
+        </div>
+      ) : null}
+    </DataCardSection>
+  );
+}
+
+/** One value of a headline's `aside`, with an icon. `label` names it for screen readers. */
+export function DataCardAside({
+  icon: Icon,
+  label,
+  children,
+  ...props
+}: React.ComponentProps<"span"> & { icon: PhosphorIcon; label: string }) {
+  return (
+    <span {...props} className="flex max-w-32 cursor-default items-center gap-compact">
+      <Icon aria-hidden className="size-3 shrink-0" />
+      <span className="sr-only">{label}</span>
+      <span className="truncate">{children}</span>
+    </span>
+  );
+}
+
+/** Names a group inside a card, with an optional summary on the right. */
+export function DataCardLabel({
+  summary,
+  children,
+}: {
+  summary?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-cluster font-mono text-xs text-muted-foreground">
+      <span className="uppercase tracking-widest">{children}</span>
+      {summary}
+    </div>
+  );
+}
+
+/** A list of DataCardFact rows, in two columns once the card is wide enough. */
+export function DataCardFacts({ children }: { children: React.ReactNode }) {
+  return (
+    <dl
+      data-slot="card-facts"
+      className="grid grid-cols-1 gap-x-columns gap-y-inline font-mono text-xs @md/card-content:grid-cols-2"
+    >
+      {children}
+    </dl>
+  );
+}
+
+/** A label and its value. Each row is a section, so it is shown or dropped on its own. */
+export function DataCardFact({
+  label,
+  priority,
+  extra,
+  children,
+}: {
+  label: React.ReactNode;
+  priority: number;
+  extra?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <DataCardSection
+      priority={priority}
+      extra={extra}
+      className="flex min-w-0 items-center justify-between gap-cluster"
+    >
+      <dt className="min-w-0 truncate text-muted-foreground uppercase">{label}</dt>
+      <dd className="max-w-3/4 shrink-0 truncate text-right tabular-nums">{children}</dd>
+    </DataCardSection>
   );
 }
 

@@ -1,10 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RocketIcon } from "@phosphor-icons/react";
-import { DataCard, DataCardError, DataCardSection } from "@/components/cards/DataCard";
+import { GitBranchIcon, RocketIcon, TimerIcon } from "@phosphor-icons/react";
+import {
+  DataCard,
+  DataCardAside,
+  DataCardError,
+  DataCardFact,
+  DataCardFacts,
+  DataCardHeadline,
+  DataCardLabel,
+  DataCardSection,
+} from "@/components/cards/DataCard";
+import { Status } from "@/components/cards/Status";
+import { timeAgo } from "@/lib/time-ago";
 
 type DeployEntry = {
   sha: string | null;
@@ -20,8 +30,6 @@ type DeployEntry = {
 type CommitEntry = {
   sha: string;
   message: string;
-  branch: string | null;
-  author: string | null;
   committedAt: number | null;
 };
 
@@ -31,17 +39,6 @@ type DeployData = {
   recentCommits: CommitEntry[];
   isLatestDeployed: boolean | null;
 };
-
-function timeAgo(ms: number | null): string {
-  if (ms == null) return "n/a";
-  const diff = Date.now() - ms;
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
-}
 
 function fmtDate(ms: number | null): string {
   if (ms == null) return "n/a";
@@ -53,7 +50,11 @@ function fmtDate(ms: number | null): string {
   });
 }
 
-const opacities = [0.58, 0.34];
+// Git's convention: the first line is the subject, the body follows a blank line.
+function splitMessage(message: string): { subject: string; body: string } {
+  const [subject = "", ...rest] = message.split("\n");
+  return { subject, body: rest.join("\n").trim() };
+}
 
 export function LastDeployCard() {
   const [data, setData] = useState<DeployData | null>(null);
@@ -80,18 +81,16 @@ export function LastDeployCard() {
   if (!data) {
     return (
       <DataCard title="Last Deploy">
-        <DataCardSection className="flex items-center gap-cluster">
-          <Skeleton className="size-2 rounded-full shrink-0" />
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="h-3 w-12 ml-auto" />
+        <DataCardHeadline detail={<Skeleton className="h-3 w-14" />}>
+          <Skeleton className="h-6 w-24" />
+        </DataCardHeadline>
+        <DataCardSection priority={1} divided className="flex flex-col gap-inline">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/4" />
         </DataCardSection>
-        <DataCardSection priority={1} className="flex items-start gap-cluster">
-          <Skeleton className="h-5 w-14 shrink-0" />
-          <Skeleton className="h-3 w-full" />
-        </DataCardSection>
-        <DataCardSection priority={2} divided className="flex flex-col gap-stack">
-          <Skeleton className="h-3 w-full" />
-          <Skeleton className="h-3 w-full" />
+        <DataCardSection priority={2} divided className="flex flex-col gap-inline">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-full" />
         </DataCardSection>
       </DataCard>
     );
@@ -99,112 +98,89 @@ export function LastDeployCard() {
 
   const { current, latestCommit, recentCommits, isLatestDeployed } = data;
   const isReady = current.state === "READY";
-  const visibleCommit = latestCommit ?? {
-    sha: current.sha ?? "???????",
-    message: current.message ?? "n/a",
-    branch: current.branch,
-    author: current.author,
-    committedAt: current.readyAt,
-  };
-  const deployedIsLatest =
-    isLatestDeployed ?? (current.sha != null && visibleCommit.sha === current.sha);
+  const commit = latestCommit ?? { sha: current.sha ?? "n/a", message: current.message ?? "n/a" };
+  const deployedIsLatest = isLatestDeployed ?? latestCommit == null;
+  // Only the deployment carries the full message; commits come with their subject.
+  const { subject, body } = splitMessage(
+    deployedIsLatest && current.message ? current.message : commit.message
+  );
 
   return (
     <DataCard title="Last Deploy" icon={RocketIcon}>
-      <DataCardSection className="flex items-center gap-cluster">
-        <span className="relative flex size-2 shrink-0">
-          {isReady && (
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-40" />
-          )}
-          <span
-            className={`relative inline-flex rounded-full size-2 ${isReady ? "bg-green-500" : "bg-yellow-500"}`}
-          />
-        </span>
-        <span className="font-mono text-xs">{current.state}</span>
-        <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
-          deployed {timeAgo(current.readyAt)}
-        </span>
-      </DataCardSection>
+      <DataCardHeadline
+        detail={
+          <Status tone={isReady ? "ok" : "warn"} pulse={isReady}>
+            <span className="capitalize">{current.state.toLowerCase()}</span>
+          </Status>
+        }
+        aside={
+          <>
+            {current.branch ? (
+              <DataCardAside icon={GitBranchIcon} label="Branch">
+                {current.branch}
+              </DataCardAside>
+            ) : null}
+            {current.duration != null ? (
+              <DataCardAside icon={TimerIcon} label="Build time">
+                {current.duration}s
+              </DataCardAside>
+            ) : null}
+          </>
+        }
+      >
+        <div className="font-display text-2xl leading-none">{timeAgo(current.readyAt)}</div>
+      </DataCardHeadline>
 
-      <DataCardSection priority={1} className="flex flex-col gap-inline">
-        <div className="flex items-center gap-cluster">
-          <span className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
-            Latest commit
-          </span>
-          {!deployedIsLatest && (
-            <Badge variant="outline" className="ml-auto font-mono text-3xs">
-              not deployed
-            </Badge>
-          )}
-        </div>
-        <div className="flex items-start gap-cluster">
-          <Badge variant="secondary" className="font-mono text-xs shrink-0">
-            {visibleCommit.sha}
-          </Badge>
-          <span className="font-mono text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-            {visibleCommit.message}
-          </span>
-        </div>
-        {!deployedIsLatest && current.sha && (
-          <p className="font-mono text-xs text-muted-foreground/75">
-            deployed {current.sha} · {timeAgo(current.readyAt)}
-          </p>
-        )}
-      </DataCardSection>
-
-      <DataCardSection priority={2} divided className="mt-auto">
-        <dl className="grid grid-cols-1 gap-inline font-mono text-xs">
-          <div className="flex justify-between gap-cluster">
-            <dt className="text-muted-foreground">BRANCH</dt>
-            <dd className="truncate text-right">{current.branch ?? "n/a"}</dd>
-          </div>
-          {current.author && (
-            <div className="flex justify-between gap-cluster">
-              <dt className="text-muted-foreground">AUTHOR</dt>
-              <dd className="truncate text-right">{current.author}</dd>
-            </div>
-          )}
-          <div className="flex justify-between gap-cluster">
-            <dt className="text-muted-foreground">DURATION</dt>
-            <dd className="tabular-nums">{current.duration != null ? `${current.duration}s` : "n/a"}</dd>
-          </div>
-          <div className="flex justify-between gap-cluster">
-            <dt className="text-muted-foreground">DEPLOYED</dt>
-            <dd className="tabular-nums">{fmtDate(current.createdAt)}</dd>
-          </div>
-        </dl>
-      </DataCardSection>
-
-      {recentCommits.map((entry, i) => (
-        <DataCardSection
-          key={entry.sha}
-          priority={3 + i}
-          divided={i === 0}
-          className="flex flex-col gap-cluster"
-        >
-          {i === 0 && (
-            <p className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
-              Previous commits
+      <DataCardSection priority={1} divided className="flex flex-col gap-inline">
+        {deployedIsLatest ? null : <DataCardLabel summary="not deployed yet">Latest commit</DataCardLabel>}
+        <p className="line-clamp-2 text-sm">{subject}</p>
+        {body ? (
+          <DataCardSection priority={3} extra>
+            <p className="line-clamp-4 text-xs leading-relaxed whitespace-pre-line text-muted-foreground">
+              {body}
             </p>
-          )}
-          <div className="flex flex-col gap-nudge" style={{ opacity: opacities[i] ?? 0.2 }}>
-            <div className="flex items-center gap-cluster">
-              <span className="font-mono text-xs text-muted-foreground bg-muted px-compact shrink-0 leading-5">
-                {entry.sha}
-              </span>
-              <span className="font-mono text-xs line-clamp-1 flex-1 min-w-0">{entry.message}</span>
-              <span className="font-mono text-xs text-muted-foreground tabular-nums shrink-0 ml-auto">
+          </DataCardSection>
+        ) : null}
+      </DataCardSection>
+
+      <DataCardSection priority={2} divided>
+        <DataCardFacts>
+          <DataCardFact label="Commit" priority={2}>
+            {commit.sha}
+          </DataCardFact>
+          {!deployedIsLatest && current.sha ? (
+            <DataCardFact label="Live commit" priority={2}>
+              {current.sha}
+            </DataCardFact>
+          ) : null}
+          <DataCardFact label="Deployed" priority={2}>
+            {fmtDate(current.createdAt)}
+          </DataCardFact>
+          {current.author ? (
+            <DataCardFact label="Author" priority={2}>
+              {current.author}
+            </DataCardFact>
+          ) : null}
+        </DataCardFacts>
+      </DataCardSection>
+
+      {recentCommits.length > 0 ? (
+        <DataCardSection priority={4} divided className="flex flex-col gap-inline">
+          <DataCardLabel>Previous commits</DataCardLabel>
+          {recentCommits.map((entry, i) => (
+            <DataCardSection
+              key={entry.sha}
+              priority={4 + i}
+              className="flex items-baseline justify-between gap-stack text-xs"
+            >
+              <span className="min-w-0 truncate">{entry.message}</span>
+              <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
                 {timeAgo(entry.committedAt)}
               </span>
-            </div>
-            <span className="font-mono text-xs text-muted-foreground">
-              {fmtDate(entry.committedAt)}
-              {entry.author ? ` · ${entry.author}` : ""}
-              {entry.branch ? ` · ${entry.branch}` : ""}
-            </span>
-          </div>
+            </DataCardSection>
+          ))}
         </DataCardSection>
-      ))}
+      ) : null}
     </DataCard>
   );
 }

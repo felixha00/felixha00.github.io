@@ -139,7 +139,7 @@ Neutrals with a trace of violet, and three saturated role colours.
 - Article text keeps a readable measure. Media can run to both edges of its column.
 - A fixed ruler rail runs down the left edge from `lg` up and follows the scroll position.
 - Spacing uses the role-named tokens in `tokens.css`, enforced by the `local/design-tokens` lint rule. Pick by role, not by value.
-- Live cards are `DataCard`s: they show sections by priority until the space runs out. Set priorities rather than adding height breakpoints.
+- Live cards are `DataCard`s: they show sections by priority until the space runs out. Set priorities rather than adding height breakpoints. They all read in the same order: a `DataCardHeadline`, the thing it measures (chart, gauges, commit), then `DataCardFact` rows. Say each fact once, and keep colour for states that need attention.
 
 ### Page transitions
 Pages fade in over the one they replace. A project page wipes in from the rail, except from another project. The navbar and ruler rail stay in place. With reduced motion pages switch at once. Every page goes through `PageTransition`.

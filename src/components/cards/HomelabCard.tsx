@@ -7,14 +7,22 @@ import {
   DataCard,
   DataCardColumns,
   DataCardError,
+  DataCardFact,
+  DataCardFacts,
+  DataCardHeadline,
+  DataCardLabel,
   DataCardSection,
 } from "@/components/cards/DataCard";
 import { LiveDot } from "@/components/cards/LiveDot";
+import { Status, type StatusTone } from "@/components/cards/Status";
+import { timeAgo } from "@/lib/time-ago";
 import { cn } from "@/lib/utils";
 import { HardDrivesIcon } from "@phosphor-icons/react";
 
 const POLL_INTERVAL_MS = 15000;
 const HIGH_LOAD_THRESHOLD = 88;
+// The server takes its own readings, so they can be old even when the poll succeeds.
+const STALE_AFTER_MS = 2 * 60 * 1000;
 // Rows of each list to show by default; the rest only fill spare room.
 const DEFAULT_ROWS = 2;
 
@@ -46,7 +54,6 @@ type HomelabStatus = {
   }[];
   vms: {
     running?: number | null;
-    stopped?: number | null;
     total?: number | null;
     items?: {
       name: string;
@@ -91,57 +98,15 @@ function capacityToBytes(text: string | null | undefined): number {
   return value * (CAPACITY_UNITS[match[2]!.toUpperCase()] ?? 1);
 }
 
-function timeAgo(iso: string | null): string {
-  if (!iso) return "not live";
-  const ms = new Date(iso).getTime();
-  if (!Number.isFinite(ms)) return "n/a";
-  const diff = Date.now() - ms;
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
+function isStale(updatedAtMs: number | null): boolean {
+  return updatedAtMs != null && Date.now() - updatedAtMs > STALE_AFTER_MS;
 }
 
-function statusTone(status: string) {
+function statusTone(status: string): StatusTone {
   const normalized = status.toLowerCase();
-  if (normalized === "online" || normalized === "running" || normalized === "ok") {
-    return "bg-[oklch(0.74_0.18_145)]";
-  }
-  if (normalized === "degraded" || normalized === "pending" || normalized === "sync") {
-    return "bg-[oklch(0.78_0.15_80)]";
-  }
-  return "bg-muted-foreground";
-}
-
-function loadTone(value: number | null) {
-  if (value == null) return "bg-muted-foreground/35";
-  if (value >= HIGH_LOAD_THRESHOLD) return "bg-[oklch(0.62_0.22_27)]";
-  if (value >= 68) return "bg-[oklch(0.78_0.15_80)]";
-  return "bg-foreground/70";
-}
-
-// Load severity is color-coded on the bar, but meaning shouldn't live in color
-// alone — this gives screen readers and colorblind users the same signal as text.
-function loadSeverityWord(value: number | null): string | null {
-  if (value == null) return null;
-  if (value >= HIGH_LOAD_THRESHOLD) return "high";
-  return null;
-}
-
-function StatusDot({ status }: { status: string }) {
-  const normalized = status.toLowerCase();
-  const isOnline = normalized === "online";
-
-  return (
-    <span className="relative flex size-2.5 shrink-0">
-      {isOnline && (
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[oklch(0.74_0.18_145)] opacity-35 motion-reduce:hidden" />
-      )}
-      <span className={cn("relative inline-flex size-2.5 rounded-full", statusTone(status))} />
-    </span>
-  );
+  if (["online", "running", "ok"].includes(normalized)) return "ok";
+  if (["degraded", "pending", "sync"].includes(normalized)) return "warn";
+  return "off";
 }
 
 function GaugeRow({
@@ -152,15 +117,15 @@ function GaugeRow({
   value: number | null | undefined;
 }) {
   const normalized = pct(value);
-  const severity = loadSeverityWord(normalized);
+  const isHigh = normalized != null && normalized >= HIGH_LOAD_THRESHOLD;
 
   return (
     <div className="grid gap-compact">
       <div className="flex items-baseline justify-between gap-cluster font-mono text-xs">
-        <span className="text-muted-foreground uppercase tracking-widest">{label}</span>
+        <span className="text-muted-foreground uppercase">{label}</span>
         <span className="tabular-nums">
           {normalized == null ? "n/a" : `${normalized}%`}
-          {severity ? <span className="text-muted-foreground"> · {severity}</span> : null}
+          {isHigh ? <span className="text-muted-foreground"> · high</span> : null}
         </span>
       </div>
       <div
@@ -172,7 +137,10 @@ function GaugeRow({
         aria-valuenow={normalized ?? undefined}
       >
         <div
-          className={cn("h-full rounded-2xs transition-[width] duration-500 ease-out", loadTone(normalized))}
+          className={cn(
+            "h-full rounded-2xs transition-[width] duration-500 ease-out motion-reduce:transition-none",
+            isHigh ? "bg-[oklch(0.62_0.22_27)]" : "bg-foreground/70"
+          )}
           style={{ width: `${normalized ?? 0}%` }}
         />
       </div>
@@ -180,31 +148,22 @@ function GaugeRow({
   );
 }
 
-function StoragePoolRow({ pool }: { pool: HomelabStatus["storagePools"][number] }) {
+function StoragePoolValue({ pool }: { pool: HomelabStatus["storagePools"][number] }) {
   const used = pct(pool.usedPct);
+  const capacity = [pool.used, pool.total].filter(Boolean).join(" / ");
   const status = pool.status?.toLowerCase();
-  const capacity = [pool.used, pool.total].filter(Boolean).join("/");
 
   return (
-    <div className="grid gap-compact">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-cluster font-mono text-xs">
-        <div className="flex min-w-0 items-center gap-inline">
-          <span className={cn("size-1.5 shrink-0 rounded-full", statusTone(pool.status ?? "unknown"))} />
-          <span className="truncate uppercase tracking-wide">{pool.name}</span>
-        </div>
-        <span className="shrink-0 tabular-nums text-right">
-          {used == null ? "n/a" : `${used}%`}
-          {capacity ? <span className="text-muted-foreground"> · {capacity}</span> : null}
-          {status && status !== "ok" ? <span className="text-muted-foreground"> · {status}</span> : null}
-        </span>
-      </div>
-      <div className="h-1 overflow-hidden rounded-2xs bg-muted">
-        <div
-          className={cn("h-full rounded-2xs", loadTone(used))}
-          style={{ width: `${used ?? 0}%` }}
-        />
-      </div>
-    </div>
+    <>
+      {/* A row has no room for both, and a problem matters more than the size. */}
+      <span className="text-muted-foreground">
+        {status && status !== "ok" ? <Status tone={statusTone(status)}>{status}</Status> : capacity}
+      </span>
+      {/* As wide as "100%", so the capacities line up between rows. */}
+      <span className="inline-block min-w-[4ch] pl-cluster box-content">
+        {used == null ? "n/a" : `${used}%`}
+      </span>
+    </>
   );
 }
 
@@ -215,12 +174,12 @@ function VmRail({ running, total }: HomelabStatus["vms"]) {
   const activeVisible = Math.round((safeRunning / Math.max(safeTotal, 1)) * visibleTotal);
 
   return (
-    <div className="flex flex-wrap items-center gap-compact" aria-hidden>
+    <div className="flex items-center gap-compact" aria-hidden>
       {Array.from({ length: visibleTotal }).map((_, i) => (
         <span
           key={i}
           className={cn(
-            "h-4 w-1.5 rounded-2xs bg-foreground transition-opacity duration-300",
+            "h-2.5 w-1 rounded-2xs bg-foreground transition-opacity duration-300",
             i < activeVisible ? "opacity-70" : "opacity-14"
           )}
         />
@@ -234,26 +193,12 @@ function VmRail({ running, total }: HomelabStatus["vms"]) {
   );
 }
 
-function VmRow({ vm }: { vm: NonNullable<HomelabStatus["vms"]["items"]>[number] }) {
-  return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-inline font-mono text-xs">
-      <span className={cn("size-1.5 rounded-full", statusTone(vm.status))} />
-      <span className="truncate">{vm.name}</span>
-      <span className="uppercase text-muted-foreground">{vm.type ?? vm.status}</span>
-    </div>
-  );
-}
-
 function HomelabSkeleton() {
   return (
     <DataCard title="Homelab">
-      <DataCardSection className="flex flex-col gap-inline">
-        <div className="flex items-center gap-control">
-          <Skeleton className="size-3 rounded-full" />
-          <Skeleton className="h-6 w-28" />
-        </div>
-        <Skeleton className="h-3 w-3/4" />
-      </DataCardSection>
+      <DataCardHeadline detail={<Skeleton className="h-3 w-16" />}>
+        <Skeleton className="h-6 w-20" />
+      </DataCardHeadline>
       <DataCardSection priority={1} divided className="grid grid-cols-2 gap-x-section gap-y-cluster">
         {metricRows.map(({ key }) => (
           <Skeleton key={key} className="h-6 w-full" />
@@ -264,7 +209,7 @@ function HomelabSkeleton() {
           <Skeleton className="h-14 w-full" />
         </DataCardSection>
         <DataCardSection priority={3} divided>
-          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-4 w-full" />
         </DataCardSection>
       </DataCardColumns>
     </DataCard>
@@ -275,8 +220,6 @@ type HomelabStatusState = {
   data: HomelabStatus | null;
   error: boolean;
   pollFailing: boolean;
-  lastSyncedAt: number | null;
-  nowMs: number;
 };
 
 const HomelabStatusContext = createContext<HomelabStatusState | null>(null);
@@ -285,8 +228,6 @@ function usePolledHomelabStatus(): HomelabStatusState {
   const [data, setData] = useState<HomelabStatus | null>(null);
   const [error, setError] = useState(false);
   const [pollFailing, setPollFailing] = useState(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const hasLoadedRef = useRef(false);
 
   useEffect(() => {
@@ -304,7 +245,6 @@ function usePolledHomelabStatus(): HomelabStatusState {
           setData(nextData);
           setError(false);
           setPollFailing(false);
-          setLastSyncedAt(Date.now());
         })
         .catch(() => {
           if (cancelled) return;
@@ -326,18 +266,12 @@ function usePolledHomelabStatus(): HomelabStatusState {
     };
   }, []);
 
-  // Drives the "next sync in Ns" countdown independently of the poll itself.
-  useEffect(() => {
-    const id = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  return { data, error, pollFailing, lastSyncedAt, nowMs };
+  return { data, error, pollFailing };
 }
 
 // Owns the poll loop above LiveCardPanel's layout switch, so the 15s fetch
-// cadence and "next sync" countdown survive the card moving between the
-// desktop grid and the carousel instead of restarting on every crossing.
+// cadence survives the card moving between the desktop grid and the carousel
+// instead of restarting on every crossing.
 export function HomelabStatusProvider({ children }: { children: React.ReactNode }) {
   const status = usePolledHomelabStatus();
   return (
@@ -354,7 +288,7 @@ function useHomelabStatus(): HomelabStatusState {
 }
 
 export function HomelabCard() {
-  const { data, error, pollFailing, lastSyncedAt, nowMs } = useHomelabStatus();
+  const { data, error, pollFailing } = useHomelabStatus();
   const pools = data?.storagePools ?? [];
 
   if (error) {
@@ -370,16 +304,17 @@ export function HomelabCard() {
   const status = data.system.status || "unknown";
   const vmTotal = data.vms.total ?? 0;
   const vmRunning = data.vms.running ?? 0;
-  const vmStopped = data.vms.stopped ?? Math.max(0, vmTotal - vmRunning);
   const isPlaceholder = data.source === "placeholder";
 
-  const nextSyncInSec =
-    lastSyncedAt != null ? Math.max(0, Math.ceil((lastSyncedAt + POLL_INTERVAL_MS - nowMs) / 1000)) : null;
+  const updatedAtMs = data.updatedAt ? Date.parse(data.updatedAt) : null;
 
   const sortedPools = [...pools].sort(
     (a, b) => capacityToBytes(b.total) - capacityToBytes(a.total)
   );
-  const vmItems = data.vms.items ?? [];
+  // VMs that aren't running come first, so a short list never hides a problem.
+  const vmItems = [...(data.vms.items ?? [])].sort(
+    (a, b) => Number(statusTone(a.status) === "ok") - Number(statusTone(b.status) === "ok")
+  );
 
   return (
     <DataCard
@@ -391,53 +326,34 @@ export function HomelabCard() {
             schema
           </Badge>
         ) : pollFailing ? (
-          <span className="flex items-center gap-inline font-mono text-3xs uppercase text-muted-foreground">
-            <span aria-hidden className="size-1.5 rounded-full bg-[oklch(0.78_0.15_80)]" />
-            retrying
+          <span className="font-mono text-3xs uppercase text-muted-foreground">
+            <Status tone="warn">retrying</Status>
           </span>
         ) : (
           <LiveDot />
         )
       }
     >
-      <DataCardSection className="flex flex-col gap-inline">
-        <div className="flex flex-wrap items-end gap-stack">
-          <div className="flex min-w-0 items-center gap-control">
-            <StatusDot status={status} />
-            <span className="truncate font-display text-2xl leading-none">{data.system.name}</span>
-          </div>
-          <div className="flex gap-inline pb-compact">
-            <Badge variant="secondary" className="font-mono text-xs uppercase">
-              {status}
-            </Badge>
+      <DataCardHeadline
+        detail={
+          <Status tone={statusTone(status)} pulse={status.toLowerCase() === "online"}>
+            <span className="capitalize">{status}</span>
+            {isStale(updatedAtMs) ? ` · synced ${timeAgo(updatedAtMs)}` : null}
+          </Status>
+        }
+        aside={
+          <>
+            {data.system.uptime ? <span>Up {data.system.uptime}</span> : null}
             {data.system.nodes ? (
-              <Badge variant="outline" className="font-mono text-xs">
+              <span>
                 {data.system.nodes} node{data.system.nodes === 1 ? "" : "s"}
-              </Badge>
+              </span>
             ) : null}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-baseline gap-x-stack gap-y-compact font-mono text-2xs text-muted-foreground">
-          <span>
-            UPTIME <span className="text-foreground/80 tabular-nums">{data.system.uptime ?? "n/a"}</span>
-          </span>
-          <span aria-hidden>·</span>
-          <span>
-            SYNCED{" "}
-            <span className="text-foreground/80 tabular-nums">
-              {isPlaceholder ? "standby" : timeAgo(data.updatedAt)}
-            </span>
-          </span>
-          <span aria-hidden>·</span>
-          <span>
-            NEXT SYNC{" "}
-            <span className="text-foreground/80 tabular-nums">
-              {nextSyncInSec == null ? "…" : `${nextSyncInSec}s`}
-            </span>
-          </span>
-        </div>
-      </DataCardSection>
+          </>
+        }
+      >
+        <div className="truncate font-display text-2xl leading-none">{data.system.name}</div>
+      </DataCardHeadline>
 
       <DataCardSection priority={1} divided className="grid grid-cols-2 gap-x-section gap-y-cluster">
         {metricRows.map(({ key, label }) => (
@@ -446,38 +362,60 @@ export function HomelabCard() {
       </DataCardSection>
 
       <DataCardColumns>
-        <DataCardSection priority={2} divided className="flex min-w-0 flex-col gap-compact">
-          <div className="flex items-baseline justify-between gap-cluster font-mono text-2xs text-muted-foreground">
-            <span className="uppercase tracking-widest">Storage</span>
-            {sortedPools.length > 0 && (
-              <span className="tabular-nums">
-                {sortedPools.length} pool{sortedPools.length === 1 ? "" : "s"}
-              </span>
-            )}
-          </div>
-          {sortedPools.length === 0 && (
+        <DataCardSection priority={2} divided className="flex min-w-0 flex-col gap-inline">
+          <DataCardLabel>Storage</DataCardLabel>
+          {sortedPools.length === 0 ? (
             <p className="font-mono text-xs text-muted-foreground">pool data n/a</p>
+          ) : (
+            <DataCardFacts>
+              {sortedPools.map((pool, i) => (
+                <DataCardFact
+                  key={pool.name}
+                  label={pool.name}
+                  priority={i === 0 ? 2 : 4}
+                  extra={i >= DEFAULT_ROWS}
+                >
+                  <StoragePoolValue pool={pool} />
+                </DataCardFact>
+              ))}
+            </DataCardFacts>
           )}
-          {sortedPools.map((pool, i) => (
-            <DataCardSection key={pool.name} priority={i === 0 ? 2 : 4} extra={i >= DEFAULT_ROWS}>
-              <StoragePoolRow pool={pool} />
-            </DataCardSection>
-          ))}
         </DataCardSection>
 
-        <DataCardSection priority={3} divided className="flex min-w-0 flex-col gap-compact">
-          <div className="flex items-baseline justify-between gap-cluster font-mono text-2xs">
-            <span className="uppercase tracking-widest text-muted-foreground">VMs</span>
-            <span className="tabular-nums text-muted-foreground">
-              {vmRunning}/{vmTotal} up · {vmStopped} down
-            </span>
-          </div>
-          <VmRail running={vmRunning} total={vmTotal} />
-          {vmItems.map((vm, i) => (
-            <DataCardSection key={`${vm.name}-${vm.node ?? "node"}`} priority={5} extra={i >= DEFAULT_ROWS}>
-              <VmRow vm={vm} />
-            </DataCardSection>
-          ))}
+        <DataCardSection priority={3} divided className="flex min-w-0 flex-col gap-inline">
+          <DataCardLabel
+            summary={
+              <span className="flex items-center gap-cluster tabular-nums">
+                <VmRail running={vmRunning} total={vmTotal} />
+                <span className="text-foreground">
+                  {vmRunning}/{vmTotal} up
+                </span>
+              </span>
+            }
+          >
+            VMs
+          </DataCardLabel>
+          {vmItems.length > 0 ? (
+            <DataCardFacts>
+              {vmItems.map((vm, i) => {
+                const tone = statusTone(vm.status);
+                return (
+                  <DataCardFact
+                    key={`${vm.name}-${vm.node ?? "node"}`}
+                    label={vm.name}
+                    priority={5}
+                    extra={i >= DEFAULT_ROWS}
+                  >
+                    {tone === "ok" ? (
+                      (vm.type ?? vm.status)
+                    ) : (
+                      <Status tone={tone}>{vm.status}</Status>
+                    )}
+                  </DataCardFact>
+                );
+              })}
+            </DataCardFacts>
+          ) : null}
         </DataCardSection>
       </DataCardColumns>
     </DataCard>

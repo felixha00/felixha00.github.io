@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
@@ -11,7 +10,13 @@ import {
 } from "@/components/ui/tooltip";
 import { Clock } from "@/components/Clock";
 import { LiveDot } from "@/components/cards/LiveDot";
-import { DataCard, DataCardColumns, DataCardSection } from "@/components/cards/DataCard";
+import {
+  DataCard,
+  DataCardFact,
+  DataCardFacts,
+  DataCardHeadline,
+  DataCardSection,
+} from "@/components/cards/DataCard";
 import { ClockIcon } from "@phosphor-icons/react";
 
 const SYNODIC_DAYS = 29.53058867;
@@ -24,7 +29,6 @@ const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
 
 type TimeExtra = {
-  dayOfWeek: string;
   dateStr: string;
   epoch: number;
   utcOffset: string;
@@ -247,14 +251,14 @@ function MoonGlyph({ fraction }: { fraction: number }) {
 
   if (isNew) {
     return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0" aria-hidden>
+      <svg viewBox={`0 0 ${size} ${size}`} className="size-4 shrink-0" aria-hidden>
         <circle cx={cx} cy={cy} r={r} fill="none" stroke="currentColor" strokeOpacity={0.4} strokeWidth={1} />
       </svg>
     );
   }
   if (isFull) {
     return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0" aria-hidden>
+      <svg viewBox={`0 0 ${size} ${size}`} className="size-4 shrink-0" aria-hidden>
         <circle cx={cx} cy={cy} r={r} fill="currentColor" fillOpacity={0.85} />
       </svg>
     );
@@ -272,7 +276,7 @@ function MoonGlyph({ fraction }: { fraction: number }) {
   }
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0" aria-hidden>
+    <svg viewBox={`0 0 ${size} ${size}`} className="size-4 shrink-0" aria-hidden>
       <circle cx={cx} cy={cy} r={r} fill="currentColor" fillOpacity={0.08} stroke="currentColor" strokeOpacity={0.22} strokeWidth={0.75} />
       <path d={d} fill="currentColor" fillOpacity={0.82} />
     </svg>
@@ -295,10 +299,10 @@ function DaylightBar({
   const bandPct = 2.2; // ~30min sliver approximating golden/blue hour, rendered as a gradient fade
 
   return (
-    <div className="select-none">
-      <div className="relative h-2.5 w-full overflow-hidden rounded-2xs bg-muted">
+    <div className="flex flex-1 flex-col select-none">
+      <div className="relative min-h-2.5 w-full flex-1 overflow-hidden rounded-xs bg-muted">
         <div
-          className="absolute inset-y-0 bg-foreground/18"
+          className="absolute inset-y-0 bg-foreground/12"
           style={{ left: `${sunrisePct}%`, right: `${100 - sunsetPct}%` }}
         />
         <div
@@ -326,7 +330,7 @@ function DaylightBar({
           style={{ left: `${Math.min(99.5, nowPct)}%` }}
         />
       </div>
-      <div className="relative mt-compact h-3 font-mono text-4xs text-muted-foreground tabular-nums">
+      <div className="relative mt-compact h-3 shrink-0 font-mono text-3xs leading-3 text-muted-foreground tabular-nums">
         <span
           className="absolute"
           style={{ left: `${sunrisePct}%`, transform: "translateX(-50%)" }}
@@ -346,20 +350,15 @@ function DaylightBar({
 
 // ── main ─────────────────────────────────────────────────────────────────────
 
-function initExtra(): TimeExtra {
-  const now = new Date();
+function readExtra(now: Date): TimeExtra {
   return {
-    dayOfWeek: new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" })
-      .format(now)
-      .toUpperCase(),
     dateStr: new Intl.DateTimeFormat("en-US", {
       timeZone: TZ,
-      day: "2-digit",
+      weekday: "short",
+      day: "numeric",
       month: "short",
       year: "numeric",
-    })
-      .format(now)
-      .toUpperCase(),
+    }).format(now),
     epoch: Math.floor(now.getTime() / 1000),
     utcOffset: computeUtcOffset(TZ),
     tzAbbr: computeTzAbbr(TZ),
@@ -367,7 +366,7 @@ function initExtra(): TimeExtra {
 }
 
 export function TimeCard() {
-  const [extra, setExtra] = useState<TimeExtra>(initExtra);
+  const [extra, setExtra] = useState<TimeExtra>(() => readExtra(new Date()));
   const [sunTimes, setSunTimes] = useState<SunTimes | null>(null);
   const [solarLive, setSolarLive] = useState<SolarLive | null>(null);
   const [moon, setMoon] = useState<MoonData>(() => getMoonPhase(new Date()));
@@ -416,25 +415,7 @@ export function TimeCard() {
   useEffect(() => {
     const slowTick = () => {
       const now = new Date();
-      setExtra((prev) => ({
-        ...prev,
-        dayOfWeek: new Intl.DateTimeFormat("en-US", {
-          timeZone: TZ,
-          weekday: "short",
-        })
-          .format(now)
-          .toUpperCase(),
-        dateStr: new Intl.DateTimeFormat("en-US", {
-          timeZone: TZ,
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        })
-          .format(now)
-          .toUpperCase(),
-        utcOffset: computeUtcOffset(TZ),
-        tzAbbr: computeTzAbbr(TZ),
-      }));
+      setExtra(readExtra(now));
       setMoon(getMoonPhase(now));
     };
     const id = setInterval(slowTick, 60000);
@@ -496,162 +477,112 @@ export function TimeCard() {
 
   return (
     <DataCard title="Local Time" icon={ClockIcon} action={<LiveDot />}>
-      <DataCardSection className="flex flex-wrap items-end gap-stack">
-        <div className="text-5xl">
+      <DataCardHeadline
+        aside={
+          <>
+            <span>{extra.tzAbbr}</span>
+            <span>{extra.utcOffset}</span>
+          </>
+        }
+      >
+        <div className="text-4xl @min-[17rem]/card-content:text-5xl">
           <Clock />
         </div>
-        <div className="flex gap-inline pb-compact">
-          <Badge variant="secondary" className="font-mono text-xs">
-            {extra.tzAbbr}
-          </Badge>
-          <Badge variant="outline" className="font-mono text-xs">
-            {extra.utcOffset}
-          </Badge>
-        </div>
+      </DataCardHeadline>
+
+      <DataCardSection priority={2} divided className="flex max-h-28 min-h-10 flex-1 flex-col">
+        {showSolar ? (
+          <DaylightBar
+            sunrisePct={sunTimes.sunrisePct}
+            sunsetPct={sunTimes.sunsetPct}
+            nowPct={solarLive.nowPct}
+            sunriseTime={sunTimes.sunrise}
+            sunsetTime={sunTimes.sunset}
+          />
+        ) : sunError ? (
+          <p className="font-mono text-xs text-muted-foreground">Sunrise and sunset unavailable</p>
+        ) : (
+          <Skeleton className="w-full flex-1" />
+        )}
       </DataCardSection>
 
       <DataCardSection priority={1} divided>
-        <dl className="grid grid-cols-1 gap-x-columns gap-y-inline font-mono text-xs @min-[18.75rem]/card-content:grid-cols-2 @sm/card-content:gap-x-columns-wide">
-          <div className="flex justify-between gap-cluster">
-            <dt className="text-muted-foreground">DAY</dt>
-            <dd>{extra.dayOfWeek}</dd>
-          </div>
-          <div className="flex justify-between gap-cluster">
-            <dt className="text-muted-foreground">DATE</dt>
-            <dd>{extra.dateStr}</dd>
-          </div>
-          <div className="flex justify-between gap-cluster">
-            <dt className="text-muted-foreground">EPOCH</dt>
-            <dd>
-              <button
-                type="button"
-                onClick={handleCopyEpoch}
-                aria-label="Copy epoch timestamp"
-                className="tabular-nums underline decoration-dotted decoration-muted-foreground/40 underline-offset-2 cursor-pointer transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              >
-                {epochCopied ? "COPIED" : extra.epoch}
-              </button>
-            </dd>
-          </div>
-          <div className="flex min-w-0 justify-between gap-cluster">
-            <dt className="shrink-0 text-muted-foreground">TZ</dt>
-            <dd className="truncate text-right">{TZ}</dd>
-          </div>
-          {showVisitorTime ? (
-            <div className="flex justify-between gap-cluster @min-[18.75rem]/card-content:col-span-2">
-              <dt className="shrink-0 text-muted-foreground">YOUR TIME</dt>
-              <TooltipProvider>
+        <TooltipProvider>
+          <DataCardFacts>
+            <DataCardFact label="Date" priority={1}>
+              {extra.dateStr}
+            </DataCardFact>
+            {showVisitorTime ? (
+              <DataCardFact label="Your time" priority={1}>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <dd className="cursor-default tabular-nums">
+                    <span className="cursor-default">
                       {formatClockHHMM(visitorTz!, now)}{" "}
                       <span className="text-muted-foreground">{formatOffsetDelta(visitorDeltaMin)}</span>
-                    </dd>
+                    </span>
                   </TooltipTrigger>
                   <TooltipContent className="font-mono text-2xs">
                     {describeOffsetDelta(visitorDeltaMin)}
                   </TooltipContent>
                 </Tooltip>
-              </TooltipProvider>
-            </div>
-          ) : null}
-        </dl>
+              </DataCardFact>
+            ) : null}
+            {showSolar ? (
+              <>
+                <DataCardFact label="Daylight" priority={3}>
+                  {sunTimes.dayLengthStr}
+                </DataCardFact>
+                <DataCardFact label="Sun elevation" priority={6}>
+                  {solarLive.elevation > 0 ? "+" : ""}
+                  {solarLive.elevation}°
+                </DataCardFact>
+              </>
+            ) : null}
+            <DataCardFact label="Moon" priority={4}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="flex cursor-default items-center gap-inline">
+                    <MoonGlyph fraction={moon.fraction} />
+                    <span className="truncate">{moon.phaseName}</span>
+                    <span className="text-muted-foreground">{moon.illumination}%</span>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent className="font-mono text-2xs">
+                  {daysUntilPhase(moon.fraction, 0.5) === 0
+                    ? "Full moon tonight"
+                    : `Full moon in ${daysUntilPhase(moon.fraction, 0.5)}d`}
+                  {" · "}
+                  {daysUntilPhase(moon.fraction, 0) === 0
+                    ? "new moon tonight"
+                    : `new moon in ${daysUntilPhase(moon.fraction, 0)}d`}
+                </TooltipContent>
+              </Tooltip>
+            </DataCardFact>
+            <DataCardFact label="Solstice" priority={5}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="cursor-default">
+                    {daysUntilSolstice === 0 ? "Today" : `in ${daysUntilSolstice}d`}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent className="font-mono text-2xs">
+                  {solstice.name} · {solsticeDateStr}
+                </TooltipContent>
+              </Tooltip>
+            </DataCardFact>
+            <DataCardFact label="Epoch" priority={7}>
+              <button
+                type="button"
+                onClick={handleCopyEpoch}
+                aria-label="Copy epoch timestamp"
+                className="cursor-pointer underline decoration-muted-foreground/40 decoration-dotted underline-offset-2 transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+              >
+                {epochCopied ? "Copied" : extra.epoch}
+              </button>
+            </DataCardFact>
+          </DataCardFacts>
+        </TooltipProvider>
       </DataCardSection>
-
-      {showSolar ? (
-        <>
-          <DataCardSection priority={2} divided className="mt-auto">
-            <DaylightBar
-              sunrisePct={sunTimes.sunrisePct}
-              sunsetPct={sunTimes.sunsetPct}
-              nowPct={solarLive.nowPct}
-              sunriseTime={sunTimes.sunrise}
-              sunsetTime={sunTimes.sunset}
-            />
-          </DataCardSection>
-          <DataCardColumns>
-            <DataCardSection priority={3}>
-              <dl className="flex flex-col gap-inline font-mono text-xs">
-                <div className="flex justify-between gap-cluster">
-                  <dt className="text-muted-foreground">SUNRISE</dt>
-                  <dd className="tabular-nums">{sunTimes.sunrise}</dd>
-                </div>
-                <div className="flex justify-between gap-cluster">
-                  <dt className="text-muted-foreground">SUNSET</dt>
-                  <dd className="tabular-nums">{sunTimes.sunset}</dd>
-                </div>
-                <div className="flex justify-between gap-cluster">
-                  <dt className="text-muted-foreground">DAY LEN</dt>
-                  <dd className="tabular-nums">{sunTimes.dayLengthStr}</dd>
-                </div>
-                <div className="flex justify-between gap-cluster">
-                  <dt className="text-muted-foreground">SOLAR ELEV</dt>
-                  <dd className="tabular-nums">
-                    {solarLive.elevation > 0 ? "+" : ""}
-                    {solarLive.elevation}°
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-cluster">
-                  <dt className="text-muted-foreground">SOLSTICE</dt>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <dd className="cursor-default tabular-nums">
-                          {daysUntilSolstice === 0 ? "TODAY" : `${daysUntilSolstice}D`}
-                        </dd>
-                      </TooltipTrigger>
-                      <TooltipContent className="font-mono text-2xs">
-                        {solstice.name} · {solsticeDateStr}
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
-              </dl>
-            </DataCardSection>
-            <DataCardSection priority={4}>
-              <dl className="flex flex-col gap-inline font-mono text-xs">
-                <div className="flex justify-between items-center gap-cluster min-w-0">
-                  <dt className="shrink-0 text-muted-foreground">PHASE</dt>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <dd className="flex min-w-0 cursor-default items-center gap-inline">
-                          <MoonGlyph fraction={moon.fraction} />
-                          <span className="truncate">{moon.phaseName}</span>
-                        </dd>
-                      </TooltipTrigger>
-                      <TooltipContent className="font-mono text-2xs">
-                        {daysUntilPhase(moon.fraction, 0.5) === 0
-                          ? "Full moon tonight"
-                          : `Full moon in ${daysUntilPhase(moon.fraction, 0.5)}d`}
-                        {" · "}
-                        {daysUntilPhase(moon.fraction, 0) === 0
-                          ? "new moon tonight"
-                          : `new moon in ${daysUntilPhase(moon.fraction, 0)}d`}
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
-                <div className="flex justify-between gap-cluster">
-                  <dt className="text-muted-foreground">LIT</dt>
-                  <dd className="tabular-nums">{moon.illumination}%</dd>
-                </div>
-              </dl>
-            </DataCardSection>
-          </DataCardColumns>
-        </>
-      ) : (
-        <DataCardSection priority={2} divided className="flex flex-col gap-cluster">
-          {sunError ? (
-            <p className="font-mono text-xs text-muted-foreground">SOLAR_ERR — data unavailable</p>
-          ) : (
-            <>
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-3/4" />
-            </>
-          )}
-        </DataCardSection>
-      )}
     </DataCard>
   );
 }
