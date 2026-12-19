@@ -2,7 +2,6 @@
 
 import { motion } from 'motion/react';
 import { useEffect } from 'react';
-import { useLenis } from 'lenis/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -55,7 +54,6 @@ interface NavSheetProps {
 }
 
 export function NavSheet({ open, onOpenChange }: NavSheetProps) {
-    const lenis = useLenis();
     const pathname = usePathname();
 
     useEffect(() => {
@@ -66,16 +64,14 @@ export function NavSheet({ open, onOpenChange }: NavSheetProps) {
         const previousBodyOverflow = document.body.style.overflow;
         const previousHtmlOverflow = document.documentElement.style.overflow;
 
-        lenis?.stop();
         document.body.style.overflow = 'hidden';
         document.documentElement.style.overflow = 'hidden';
 
         return () => {
             document.body.style.overflow = previousBodyOverflow;
             document.documentElement.style.overflow = previousHtmlOverflow;
-            lenis?.start();
         };
-    }, [lenis, open]);
+    }, [open]);
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
