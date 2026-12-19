@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createGlobalState } from "react-use";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GitBranchIcon, RocketIcon, TimerIcon } from "@phosphor-icons/react";
 import {
@@ -56,8 +57,11 @@ function splitMessage(message: string): { subject: string; body: string } {
   return { subject, body: rest.join("\n").trim() };
 }
 
+// Outlives the card, so a visitor who returns sees the last data at once and not the skeleton.
+const useLastDeployData = createGlobalState<DeployData | null>(null);
+
 export function LastDeployCard() {
-  const [data, setData] = useState<DeployData | null>(null);
+  const [data, setData] = useLastDeployData();
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -68,9 +72,9 @@ export function LastDeployCard() {
       })
       .then(setData)
       .catch(() => setError(true));
-  }, []);
+  }, [setData]);
 
-  if (error) {
+  if (error && !data) {
     return (
       <DataCard title="Last Deploy">
         <DataCardError>FETCH_ERROR: deploy data unavailable</DataCardError>

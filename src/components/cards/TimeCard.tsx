@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { createGlobalState } from "react-use";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
@@ -365,18 +366,27 @@ function readExtra(now: Date): TimeExtra {
   };
 }
 
+function readSolar(now: Date): SolarLive {
+  return {
+    elevation: calcSolarElevation(LAT, LNG, now),
+    nowPct: localTimeFraction(TZ, now) * 100,
+  };
+}
+
+// Outlives the card, so a visitor who returns sees the last data at once and not the skeleton.
+const useLastSunTimes = createGlobalState<SunTimes | null>(null);
+
 export function TimeCard() {
   const [extra, setExtra] = useState<TimeExtra>(() => readExtra(new Date()));
-  const [sunTimes, setSunTimes] = useState<SunTimes | null>(null);
-  const [solarLive, setSolarLive] = useState<SolarLive | null>(null);
+  const [sunTimes, setSunTimes] = useLastSunTimes();
+  const [solarLive, setSolarLive] = useState<SolarLive>(() => readSolar(new Date()));
   const [moon, setMoon] = useState<MoonData>(() => getMoonPhase(new Date()));
   const [sunError, setSunError] = useState(false);
   const [epochCopied, setEpochCopied] = useState(false);
   const [visitorTz, setVisitorTz] = useState<string | null>(null);
-  const sunTimesRef = useRef<SunTimes | null>(null);
 
   // Detect the visitor's timezone once on mount (client-only, avoids hydration mismatch)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const detectVisitorTz = () => {
       try {
         setVisitorTz(Intl.DateTimeFormat().resolvedOptions().timeZone || null);
@@ -399,12 +409,7 @@ export function TimeCard() {
     const fastTick = () => {
       const now = new Date();
       setExtra((prev) => ({ ...prev, epoch: Math.floor(now.getTime() / 1000) }));
-      if (sunTimesRef.current) {
-        setSolarLive({
-          elevation: calcSolarElevation(LAT, LNG, now),
-          nowPct: localTimeFraction(TZ, now) * 100,
-        });
-      }
+      setSolarLive(readSolar(now));
     };
     fastTick();
     const id = setInterval(fastTick, 1000);
@@ -442,26 +447,16 @@ export function TimeCard() {
         const daylightSec = data.daily.daylight_duration[0] as number;
         const h = Math.floor(daylightSec / 3600);
         const m = String(Math.round((daylightSec % 3600) / 60)).padStart(2, "0");
-        const st: SunTimes = {
+        setSunTimes({
           sunrise: extractHHMM(sunrise),
           sunset: extractHHMM(sunset),
           dayLengthStr: `${h}h ${m}m`,
           sunrisePct: timeStrToPct(sunrise),
           sunsetPct: timeStrToPct(sunset),
-        };
-        sunTimesRef.current = st;
-        setSunTimes(st);
-        // Seed the live values immediately
-        const now = new Date();
-        setSolarLive({
-          elevation: calcSolarElevation(LAT, LNG, now),
-          nowPct: localTimeFraction(TZ, now) * 100,
         });
       })
       .catch(() => setSunError(true));
-  }, []);
-
-  const showSolar = sunTimes && solarLive;
+  }, [setSunTimes]);
 
   const now = new Date(extra.epoch * 1000);
   const visitorDeltaMin = visitorTz ? computeOffsetMinutes(TZ, now) - computeOffsetMinutes(visitorTz, now) : 0;
@@ -491,7 +486,7 @@ export function TimeCard() {
       </DataCardHeadline>
 
       <DataCardSection priority={2} divided className="flex max-h-28 min-h-10 flex-1 flex-col">
-        {showSolar ? (
+        {sunTimes ? (
           <DaylightBar
             sunrisePct={sunTimes.sunrisePct}
             sunsetPct={sunTimes.sunsetPct}
@@ -527,7 +522,7 @@ export function TimeCard() {
                 </Tooltip>
               </DataCardFact>
             ) : null}
-            {showSolar ? (
+            {sunTimes ? (
               <>
                 <DataCardFact label="Daylight" priority={3}>
                   {sunTimes.dayLengthStr}

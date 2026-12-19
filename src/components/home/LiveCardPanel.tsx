@@ -1,8 +1,9 @@
 "use client";
 
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
+import { createGlobalState } from "react-use";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { DataCardBounds } from "@/components/cards/DataCard";
 import { TimeCard } from "@/components/cards/TimeCard";
@@ -10,6 +11,7 @@ import { WeatherCard } from "@/components/cards/WeatherCard";
 import { LastDeployCard } from "@/components/cards/LastDeployCard";
 import { HomelabCard, HomelabStatusProvider } from "@/components/cards/HomelabCard";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useRestoredPage } from "@/components/common/RestoredPage";
 import { cn } from "@/lib/utils";
 import { AFTER_CATEGORIES_DELAY } from "@/components/home/entrance";
 import { Button } from "@/components/ui/button";
@@ -59,22 +61,25 @@ function computeLayout(width: number, height: number, bounded: boolean): Layout 
 function usePanelLayout(ref: React.RefObject<HTMLElement | null>): PanelLayout | null {
     const [layout, setLayout] = useState<PanelLayout | null>(null);
 
-    useEffect(() => {
+    // Measured before the first paint, so the cards are never missing from a frame.
+    useLayoutEffect(() => {
         const el = ref.current;
         if (!el) return;
 
         // Tailwind's md breakpoint, where the hero becomes a fixed-height row.
         // Crossing it resizes the panel, so the observer re-reads it.
         const fixedHeight = window.matchMedia("(min-width: 48rem)");
-        const observer = new ResizeObserver(([entry]) => {
-            const { width, height } = entry.contentRect;
+        const measure = () => {
+            const { width, height } = el.getBoundingClientRect();
             const next = computeLayout(width, height, fixedHeight.matches);
             setLayout((prev) =>
                 prev?.arrangement === next.arrangement && prev.bounded === next.bounded
                     ? prev
                     : { ...next, initial: prev === null }
             );
-        });
+        };
+        measure();
+        const observer = new ResizeObserver(measure);
         observer.observe(el);
         return () => observer.disconnect();
     }, [ref]);
@@ -162,6 +167,9 @@ function CardPager({
     );
 }
 
+/** The page each arrangement was last on. Outlives the panel. */
+const useLastPages = createGlobalState<Partial<Record<PagedArrangement, number>>>({});
+
 function PagedCards({
     arrangement,
     delay,
@@ -171,13 +179,21 @@ function PagedCards({
     delay: number;
 }) {
     const [api, setApi] = useState<CarouselApi>();
-    const [activeIndex, setActiveIndex] = useState(0);
+    const restored = useRestoredPage();
+    const [lastPages, setLastPages] = useLastPages();
+    // A restored page opens on the cards that the visitor left it on.
+    const [startIndex] = useState(restored ? (lastPages[arrangement] ?? 0) : 0);
+    const [activeIndex, setActiveIndex] = useState(startIndex);
     const reduceMotion = useReducedMotion();
     const pages = toPages(CARDS, CARDS_PER_PAGE[arrangement]);
 
     useEffect(() => {
         if (!api) return;
-        const onSelect = () => setActiveIndex(api.selectedScrollSnap());
+        const onSelect = () => {
+            const index = api.selectedScrollSnap();
+            setActiveIndex(index);
+            setLastPages((pages) => ({ ...pages, [arrangement]: index }));
+        };
         onSelect();
         api.on("select", onSelect);
         api.on("reInit", onSelect);
@@ -185,18 +201,18 @@ function PagedCards({
             api.off("select", onSelect);
             api.off("reInit", onSelect);
         };
-    }, [api]);
+    }, [api, arrangement, setLastPages]);
 
     return (
         <motion.div
             className={cn(PANEL_CLASS, "flex flex-col gap-section")}
-            initial={{ opacity: 0 }}
+            initial={restored ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1], delay }}
         >
             <Carousel
                 orientation="horizontal"
-                opts={{ duration: reduceMotion ? 0 : 20 }}
+                opts={{ duration: reduceMotion ? 0 : 20, startIndex }}
                 setApi={setApi}
                 aria-label="Live status cards"
                 className="min-h-0 flex-1"
@@ -231,12 +247,13 @@ function PagedCards({
 }
 
 function CardGrid() {
+    const restored = useRestoredPage();
     return (
         <motion.div
             role="region"
             aria-label="Live status cards"
             className={cn(PANEL_CLASS, "grid grid-cols-2 grid-rows-2 gap-section")}
-            initial="hidden"
+            initial={restored ? false : "hidden"}
             animate="visible"
             variants={{
                 hidden: {},

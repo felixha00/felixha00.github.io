@@ -13,6 +13,7 @@ import {
     EmptyTitle,
 } from "@/components/ui/empty";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useRestoredPage } from "@/components/common/RestoredPage";
 import { StateIcon } from "@/components/common/StateIcon";
 import ProjectCard from "./ProjectCard";
 import { Project } from "../../sanity.types";
@@ -22,6 +23,20 @@ import { SquaresFourIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 // Both follow the gallery grid below: 1, 2 or 3 columns.
 const CARD_IMAGE_SIZES = "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw";
 const FIRST_ROW_COUNT = 3;
+
+/** Brings a card in from just below, in the order of the grid. */
+function CardEntrance({ index, children }: { index: number; children: React.ReactNode }) {
+    const restored = useRestoredPage();
+    return (
+        <motion.div
+            initial={restored ? false : { y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.4, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+        >
+            {children}
+        </motion.div>
+    );
+}
 
 interface ProjectGalleryProps {
     projects: Project[];
@@ -154,22 +169,13 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                 ) : (
                     <div className="grid grid-cols-1 gap-section md:grid-cols-2 lg:grid-cols-3">
                         {filteredProjects.map((project, index) => (
-                            <motion.div
-                                key={project._id}
-                                initial={{ y: 20, opacity: 0 }}
-                                animate={{ y: 0, opacity: 1 }}
-                                transition={{
-                                    duration: 0.4,
-                                    delay: index * 0.05,
-                                    ease: [0.16, 1, 0.3, 1],
-                                }}
-                            >
+                            <CardEntrance key={project._id} index={index}>
                                 <ProjectCard
                                     project={project}
                                     imageSizes={CARD_IMAGE_SIZES}
                                     imageLoading={index < FIRST_ROW_COUNT ? "eager" : "lazy"}
                                 />
-                            </motion.div>
+                            </CardEntrance>
                         ))}
                     </div>
                 )}

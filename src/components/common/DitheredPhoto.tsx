@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
+import { useRestoredPage } from "@/components/common/RestoredPage";
 import { ditherStep } from "@/lib/dither";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +14,9 @@ const MEAN_COVERAGE = 0.36;
 const MAX_COVERAGE = 0.9;
 // Ignores the darkest and lightest few pixels when stretching a photo to the full tonal range.
 const CLIPPED_SHARE = 0.02;
+
+// Photos that have loaded, by `src`, so a restored page can draw them before it is first shown.
+const loadedPhotos = new Map<string, HTMLImageElement>();
 
 /** Ink strength at a point of the photo, where x and y run from 0 (top left) to 1. */
 export type PhotoShade = (x: number, y: number) => number;
@@ -114,7 +118,7 @@ function toCoverage(tones: Float32Array, opacity: Float32Array, lightInk: boolea
 
 /**
  * A photo drawn as a one-bit Bayer dither in `currentColor`. It fills the box its classes give it
- * and draws nothing if the photo can't load. It fades in once.
+ * and draws nothing if the photo can't load. It fades in once, except on a restored page.
  * The dots keep off siblings marked `data-dither-clear`. Give that a value from 0 to 1 to keep that share of
  * the ink behind them. Pass a `shade` defined outside render, because a new function redraws it.
  */
@@ -137,13 +141,16 @@ export function DitheredPhoto({
     className?: string;
 }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const restored = useRestoredPage();
 
-    useEffect(() => {
+    // A layout effect, so that a restored page never shows without its photos.
+    useLayoutEffect(() => {
         const canvas = canvasRef.current;
         const context = canvas?.getContext("2d");
         if (!canvas || !context) return;
 
-        const photo = new Image();
+        const loaded = loadedPhotos.get(src);
+        const photo = loaded ?? new Image();
 
         /** Draws the photo for the current size. */
         const draw = () => {
@@ -169,8 +176,12 @@ export function DitheredPhoto({
             tones.forEach((tone, i) => {
                 const x = i % columns;
                 const y = Math.floor(i / columns);
-                const ink = shade(x / columns, y / rows) * keepOff(cleared, left + x * cell, top + y * cell);
-                if (ditherStep(tone * ink, x, y, 1) === 0) context.fillRect(x, y, 1, 1);
+                const prints = (ink: number) => ditherStep(ink, x, y, 1) === 0;
+                const ink = tone * shade(x / columns, y / rows);
+                // Keeping off only takes ink away, so the slow part is left to the few cells that have enough.
+                if (prints(ink) && prints(ink * keepOff(cleared, left + x * cell, top + y * cell))) {
+                    context.fillRect(x, y, 1, 1);
+                }
             });
         };
 
@@ -181,13 +192,18 @@ export function DitheredPhoto({
             if (!unchanged) draw();
         });
 
-        photo.onload = () => {
+        const show = () => {
             draw();
-            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            if (!restored && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
                 // Up to the opacity its classes give it.
                 canvas.animate({ opacity: ["0", getComputedStyle(canvas).opacity] }, FADE_IN);
             }
             resize.observe(canvas);
+        };
+
+        photo.onload = () => {
+            loadedPhotos.set(src, photo);
+            show();
         };
 
         // Loads once it comes near the screen, so a long list of photos doesn't load and draw at once.
@@ -195,18 +211,23 @@ export function DitheredPhoto({
             ([entry]) => {
                 if (!entry.isIntersecting) return;
                 approach.disconnect();
+                if (loaded) {
+                    show();
+                    return;
+                }
                 photo.src = src;
             },
             { rootMargin: "100px" }
         );
-        approach.observe(canvas);
+        if (loaded && restored) show();
+        else approach.observe(canvas);
 
         return () => {
             approach.disconnect();
             photo.onload = null;
             resize.disconnect();
         };
-    }, [src, lightInk, shade, focusX, focusY, cell]);
+    }, [src, lightInk, shade, focusX, focusY, cell, restored]);
 
     return (
         <canvas

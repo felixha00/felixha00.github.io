@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { SlidingNumber } from './motion-primitives/SlidingNumber';
 
 export function Clock() {
@@ -10,7 +10,8 @@ export function Clock() {
     // 'America/New_York' covers EST/EDT automatically
     const targetTimeZone = process.env.NEXT_PUBLIC_MY_TIMEZONE || 'America/New_York';
 
-    useEffect(() => {
+    // Before the first paint, so the placeholder never shows when the clock mounts in the browser.
+    useLayoutEffect(() => {
         const updateTime = () => {
             const now = new Date();
             // Convert current time to the target timezone

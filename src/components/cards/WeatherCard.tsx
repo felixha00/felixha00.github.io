@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { createGlobalState } from "react-use";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
@@ -179,12 +180,15 @@ function TempGraph({
   );
 }
 
+// Outlives the card, so a visitor who returns sees the last data at once and not the skeleton.
+const useLastWeather = createGlobalState<WeatherData | null>(null);
+
 export function WeatherCard() {
-  const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [weather, setWeather] = useLastWeather();
   const [error, setError] = useState(false);
   const [currentHour, setCurrentHour] = useState(0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const updateHour = () => {
       try {
         const parts = new Intl.DateTimeFormat("en-US", {
@@ -213,9 +217,9 @@ export function WeatherCard() {
       })
       .then((data: WeatherData) => setWeather(data))
       .catch(() => setError(true));
-  }, []);
+  }, [setWeather]);
 
-  if (error) {
+  if (error && !weather) {
     return (
       <DataCard title="Weather">
         <DataCardError>FETCH_ERROR — weather data unavailable</DataCardError>

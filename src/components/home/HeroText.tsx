@@ -9,6 +9,7 @@ import { CogIcon, type CogIconHandle } from "@/components/common/EngineerIcon";
 import { BoxesIcon, type BoxesIconHandle } from "@/components/common/MakerIcon";
 
 import type { ConfettiRole } from "@/components/home/ConfettiCanvas";
+import { useRestoredPage } from "@/components/common/RestoredPage";
 
 type IconHandle = { startAnimation: () => void; stopAnimation: () => void };
 type Role = ConfettiRole;
@@ -49,6 +50,14 @@ function useKeycapPress(role: Role) {
 const ART_BEHIND_TEXT = 0.08;
 
 export default function HeroText() {
+    const restored = useRestoredPage();
+    /** Brings a phrase in from just below. Times are in seconds. */
+    const rise = (delay: number, duration: number) => ({
+        initial: restored ? (false as const) : { y: 10, opacity: 0 },
+        animate: { y: 0, opacity: 1 },
+        transition: { delay, duration, ease: [0.16, 1, 0.3, 1] as const },
+    });
+
     const designerRef = useRef<FrameIconHandle>(null);
     const engineerRef = useRef<CogIconHandle>(null);
     const makerRef = useRef<BoxesIconHandle>(null);
@@ -78,6 +87,8 @@ export default function HeroText() {
     };
 
     const playOnce = (ref: React.RefObject<IconHandle | null>) => {
+        // NOTE: motion reports an entrance as complete even when it was skipped.
+        if (restored) return;
         ref.current?.startAnimation();
         setTimeout(() => ref.current?.stopAnimation(), 800);
     };
@@ -88,9 +99,7 @@ export default function HeroText() {
                 <motion.span
                     data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.05, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                    {...rise(0.05, 0.4)}
                 >
                     Hi,
                 </motion.span>
@@ -98,9 +107,7 @@ export default function HeroText() {
                 <motion.span
                     data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.14, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                    {...rise(0.14, 0.4)}
                 >
                     I&apos;m Felix.
                 </motion.span>
@@ -110,9 +117,7 @@ export default function HeroText() {
                 <motion.span
                     data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.26, duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                    {...rise(0.26, 0.38)}
                 >
                     I&apos;m a multidisciplinary
                 </motion.span>
@@ -120,9 +125,7 @@ export default function HeroText() {
                 <motion.span
                     data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.36, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    {...rise(0.36, 0.35)}
                     onAnimationComplete={() => playOnce(designerRef)}
                 >
                     <motion.span className="relative inline-block" style={{ y: designer.y }}>
@@ -146,9 +149,7 @@ export default function HeroText() {
                 <motion.span
                     data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.44, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    {...rise(0.44, 0.35)}
                     onAnimationComplete={() => playOnce(engineerRef)}
                 >
                     <motion.span className="relative inline-block" style={{ y: engineer.y }}>
@@ -172,9 +173,7 @@ export default function HeroText() {
                 <motion.span
                     data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.51, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    {...rise(0.51, 0.35)}
                     onAnimationComplete={() => playOnce(makerRef)}
                 >
                     and{" "}
@@ -199,9 +198,7 @@ export default function HeroText() {
                 <motion.span
                     data-dither-clear={ART_BEHIND_TEXT}
                     className="inline-block"
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.58, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    {...rise(0.58, 0.35)}
                 >
                     based in <span>Toronto, Canada.</span>
                 </motion.span>

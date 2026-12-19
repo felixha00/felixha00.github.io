@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { createGlobalState } from "react-use";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -224,11 +225,12 @@ type HomelabStatusState = {
 
 const HomelabStatusContext = createContext<HomelabStatusState | null>(null);
 
+// Outlives the card, so a visitor who returns sees the last data at once and not the skeleton.
+const useLastHomelabStatus = createGlobalState<HomelabStatus | null>(null);
+
 function usePolledHomelabStatus(): HomelabStatusState {
-  const [data, setData] = useState<HomelabStatus | null>(null);
-  const [error, setError] = useState(false);
-  const [pollFailing, setPollFailing] = useState(false);
-  const hasLoadedRef = useRef(false);
+  const [data, setData] = useLastHomelabStatus();
+  const [failing, setFailing] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -241,20 +243,11 @@ function usePolledHomelabStatus(): HomelabStatusState {
         })
         .then((nextData: HomelabStatus) => {
           if (cancelled) return;
-          hasLoadedRef.current = true;
           setData(nextData);
-          setError(false);
-          setPollFailing(false);
+          setFailing(false);
         })
         .catch(() => {
-          if (cancelled) return;
-          // A transient poll failure shouldn't nuke telemetry that's already on screen —
-          // only the very first load can fall through to the hard error state.
-          if (!hasLoadedRef.current) {
-            setError(true);
-          } else {
-            setPollFailing(true);
-          }
+          if (!cancelled) setFailing(true);
         });
     }
 
@@ -264,9 +257,11 @@ function usePolledHomelabStatus(): HomelabStatusState {
       cancelled = true;
       clearInterval(id);
     };
-  }, []);
+  }, [setData]);
 
-  return { data, error, pollFailing };
+  // A transient poll failure shouldn't nuke telemetry that's already on screen, so it is
+  // only a hard error while there is nothing to show.
+  return { data, error: failing && !data, pollFailing: failing && data !== null };
 }
 
 // Owns the poll loop above LiveCardPanel's layout switch, so the 15s fetch

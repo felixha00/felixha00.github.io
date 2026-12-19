@@ -7,6 +7,7 @@ import { CardWatermark } from "@/components/cards/CardWatermark";
 import { PROJECT_CATEGORIES } from "@/config/const";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { CARD_STAGGER, FIRST_CARD_DELAY } from "@/components/home/entrance";
+import { useRestoredPage } from "@/components/common/RestoredPage";
 
 const DESCRIPTIONS: Record<string, string> = {
   sfw: "Web apps, digital tools, and interactive experiences",
@@ -26,11 +27,13 @@ const itemVariants = {
 };
 
 export default function CategoryShortcuts() {
+  const restored = useRestoredPage();
+
   return (
     <motion.div
       className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-cluster sm:gap-section"
       variants={containerVariants}
-      initial="hidden"
+      initial={restored ? false : "hidden"}
       animate="visible"
     >
       {/* Runs down the side of the cards, because the hero clips on short windows and has no height

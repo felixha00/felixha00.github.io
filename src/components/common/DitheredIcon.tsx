@@ -2,6 +2,7 @@
 
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import { useRestoredPage } from "@/components/common/RestoredPage";
 import { densityToGamma, ditherToPaths } from "@/lib/dither";
 import type { DitherMotion } from "@/lib/ditherMotions";
 
@@ -16,6 +17,8 @@ const DUOTONE_FILL_COVERAGE = 0.4;
 // Few enough steps that dots land in visible batches, like a plotter, and not as a smooth fade.
 const REVEAL_STEPS = 24;
 const REVEAL_SECONDS = 0.9;
+// Starts the reveal so far back that it is over. The dots still reprint on hover.
+const ALREADY_REVEALED = -2 * REVEAL_SECONDS;
 // Quicker than the first reveal, because it answers the pointer.
 const REPRINT_SECONDS = 0.45;
 
@@ -112,7 +115,8 @@ function rasterizeIcon(icon: SVGSVGElement, cells: number) {
 /**
  * A Phosphor icon drawn as a one-bit Bayer dither. It inks in `currentColor`, so colour it with
  * text utilities. Pass a `shade` defined outside render, because a new function redraws the icon.
- * With `revealDelay` the dots land one after another, and again when a parent `group` is hovered.
+ * With `revealDelay` the dots land one after another, and again when a parent `group` is hovered. On a
+ * restored page they are there from the start.
  * With `motion` the icon also moves for as long as that `group` is hovered.
  */
 export function DitheredIcon({
@@ -143,6 +147,7 @@ export function DitheredIcon({
 }) {
   const sourceRef = useRef<SVGSVGElement>(null);
   const [paths, setPaths] = useState<string[]>([]);
+  const restored = useRestoredPage();
   const reveals = revealDelay !== undefined;
   const cells = Math.max(1, Math.round(size / cell));
 
@@ -201,7 +206,7 @@ export function DitheredIcon({
           key={step}
           d={path}
           className={reveals ? "dither-dots" : undefined}
-          style={reveals ? { animationDelay: dotDelays(step, revealDelay) } : undefined}
+          style={reveals ? { animationDelay: dotDelays(step, restored ? ALREADY_REVEALED : revealDelay) } : undefined}
         />
       ))}
     </svg>
