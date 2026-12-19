@@ -4,6 +4,10 @@ import path from "path";
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
+  experimental: {
+    // Keeps `next dev` from adding instructions to AGENTS.md that tell coding agents to act on upgrade reminders.
+    agentUpgrade: false,
+  },
   outputFileTracingIncludes: {
     '/studio/**': ['./node_modules/geist/dist/**'],
   },
