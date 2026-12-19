@@ -32,7 +32,7 @@ export default function HomePage({ profile }: HomePageProps) {
                 className="hero-div flex items-start justify-center relative md:grow md:h-screen gap-columns overflow-hidden p-0 md:p-gutter pt-lead-in md:pt-navbar"
             >
                 <GridBackground className="mask-[linear-gradient(to_bottom,black_50%,transparent)] md:mask-none md:mt-navbar md:border-muted md:border md:m-gutter md:bg-background" />
-                <div className="grid md:h-full w-full grid-cols-1 md:grid-cols-2 gap-0">
+                <div className="grid md:h-full w-full grid-cols-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] gap-0">
                     <div className="flex flex-col w-full md:h-full p-gutter gap-section">
                         <HeroText />
                         <div className="flex-1" />
