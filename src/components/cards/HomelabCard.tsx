@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CardWatermark } from "@/components/cards/CardWatermark";
 import { LiveDot } from "@/components/cards/LiveDot";
 import { cn } from "@/lib/utils";
-import { ServerCog } from "lucide-react";
+import { HardDrivesIcon } from "@phosphor-icons/react";
 
 const POLL_INTERVAL_MS = 15000;
 const HIGH_LOAD_THRESHOLD = 88;
@@ -407,8 +407,8 @@ export function HomelabCard() {
   const vmItemsMoreCount = Math.max(0, vmItems.length - visibleVmItems.length);
 
   return (
-    <Card className="relative h-full flex flex-col">
-      <CardWatermark icon={ServerCog} />
+    <Card className="relative isolate h-full flex flex-col">
+      <CardWatermark icon={HardDrivesIcon} />
       <CardHeader className="pb-2">
         <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Homelab

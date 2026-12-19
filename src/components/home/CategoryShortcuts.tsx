@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PROJECT_CATEGORIES } from "@/config/const";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 
 const DESCRIPTIONS: Record<string, string> = {
@@ -52,7 +52,7 @@ export default function CategoryShortcuts() {
                     <div className="flex size-10 items-center justify-center rounded-md bg-muted transition-colors duration-200 group-hover:bg-background/10">
                       <Icon className="size-5 transition-colors duration-200 group-hover:text-background" />
                     </div>
-                    <ArrowUpRight className="size-4 text-muted-foreground transition-colors duration-200 group-hover:text-background/70" />
+                    <ArrowUpRightIcon className="size-4 text-muted-foreground transition-colors duration-200 group-hover:text-background/70" />
                   </div>
                   <div>
                     <CardTitle className="font-display text-lg transition-colors duration-200 group-hover:text-background">
@@ -69,7 +69,7 @@ export default function CategoryShortcuts() {
         );
       })}
       {/* <motion.div variants={itemVariants} className="col-span-full lg:col-span-1">
-        <Button size={"lg"} className="w-full h-12" variant={"outline"}>View All Projects<ArrowRight data-icon="inline-end" /></Button>
+        <Button size={"lg"} className="w-full h-12" variant={"outline"}>View All Projects<ArrowRightIcon data-icon="inline-end" /></Button>
       </motion.div> */}
     </motion.div>
   );

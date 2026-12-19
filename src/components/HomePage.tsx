@@ -7,7 +7,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Project } from "../../sanity.types";
 import CategoryShortcuts from "@/components/home/CategoryShortcuts";
-import { ArrowRight } from "lucide-react";
+import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import HeroText from "@/components/home/HeroText";
 import LiveCardPanel from "@/components/home/LiveCardPanel";
 import ConfettiCanvas from "@/components/home/ConfettiCanvas";
@@ -61,7 +61,7 @@ export default function HomePage({ profile }: HomePageProps) {
                 </InfoCard>
                 <InfoCard title="Featured Projects" scrollingText="featured projects" className="col-span-1" action={
                     <Button asChild size="lg">
-                        <Link href="/projects">View All Projects <ArrowRight data-icon="inline-end" /></Link>
+                        <Link href="/projects">View All Projects <ArrowRightIcon data-icon="inline-end" /></Link>
                     </Button>
                 }>
                     <div className="p-4 flex-col gap-4 flex bg-muted/50 rounded-lg">

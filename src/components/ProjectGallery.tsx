@@ -16,7 +16,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import ProjectCard from "./ProjectCard";
 import { Project } from "../../sanity.types";
 import { PROJECT_CATEGORIES } from "@/config/const";
-import { LayoutGridIcon, SearchXIcon } from "lucide-react";
+import { SquaresFourIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 
 interface ProjectGalleryProps {
     projects: Project[];
@@ -98,7 +98,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                     className="flex-wrap justify-start"
                 >
                     <ToggleGroupItem value="all">
-                        <LayoutGridIcon data-icon="inline-start" />
+                        <SquaresFourIcon data-icon="inline-start" />
                         All
                         <span className="ml-1.5 font-mono text-[10px] tabular-nums opacity-45">
                             {categoryCounts.all ?? 0}
@@ -125,7 +125,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                     <Empty>
                         <EmptyHeader>
                             <EmptyMedia variant="icon">
-                                <SearchXIcon />
+                                <MagnifyingGlassIcon />
                             </EmptyMedia>
                             <EmptyTitle className="font-display text-3xl">No projects found</EmptyTitle>
                             <EmptyDescription>

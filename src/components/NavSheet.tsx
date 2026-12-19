@@ -13,7 +13,7 @@ import {
     SheetFooter,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { MenuIcon } from 'lucide-react';
+import { ListIcon } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 
 
@@ -78,7 +78,7 @@ export function NavSheet({ open, onOpenChange }: NavSheetProps) {
             <SheetTrigger asChild>
                 <Button className='font-mono'>
                     MENU
-                    <MenuIcon data-icon="inline-end" />
+                    <ListIcon data-icon="inline-end" />
                 </Button>
             </SheetTrigger>
 

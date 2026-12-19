@@ -1,28 +1,28 @@
-import { CodeSquare, Globe2, Pointer, ScanEye } from "lucide-react";
+import { CodeIcon, GlobeHemisphereWestIcon, HandPointingIcon, EyeIcon } from "@phosphor-icons/react/ssr";
 
 export const PROJECT_CATEGORIES = [
     {
         slug: "sfw",
         title: "Software & Web",
-        icon: CodeSquare,
+        icon: CodeIcon,
         theme: "blue" as const
     },
     {
         slug: "hdw",
         title: "Hardware & Tangibles",
-        icon: Pointer,
+        icon: HandPointingIcon,
         theme: "red" as const
     },
     {
         slug: "viz",
         title: "Visuals & Branding",
-        icon: ScanEye,
+        icon: EyeIcon,
         theme: "green" as const
     },
     {
         slug: "biz",
         title: "Business & Ventures",
-        icon: Globe2,
+        icon: GlobeHemisphereWestIcon,
         theme: "gold" as const
     },
 ];

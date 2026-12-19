@@ -14,7 +14,7 @@ import {
 import { Clock } from "@/components/Clock";
 import { LiveDot } from "@/components/cards/LiveDot";
 import { CardWatermark } from "@/components/cards/CardWatermark";
-import { Clock as ClockIcon } from "lucide-react";
+import { ClockIcon } from "@phosphor-icons/react";
 
 const SYNODIC_DAYS = 29.53058867;
 
@@ -497,7 +497,7 @@ export function TimeCard() {
   }).format(solstice.date);
 
   return (
-    <Card className=" h-full flex flex-col relative">
+    <Card className=" h-full flex flex-col relative isolate">
       <CardWatermark icon={ClockIcon} />
       <CardHeader className="pb-2">
         <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">

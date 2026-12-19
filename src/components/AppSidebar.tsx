@@ -1,4 +1,4 @@
-import { Calendar, Home, Inbox, Search, Settings } from "lucide-react"
+import { CalendarBlankIcon, HouseIcon, TrayIcon, MagnifyingGlassIcon, GearIcon } from "@phosphor-icons/react/ssr"
 
 import {
     Sidebar,
@@ -16,27 +16,27 @@ const items = [
     {
         title: "Home",
         url: "#",
-        icon: Home,
+        icon: HouseIcon,
     },
     {
         title: "Inbox",
         url: "#",
-        icon: Inbox,
+        icon: TrayIcon,
     },
     {
         title: "Calendar",
         url: "#",
-        icon: Calendar,
+        icon: CalendarBlankIcon,
     },
     {
         title: "Search",
         url: "#",
-        icon: Search,
+        icon: MagnifyingGlassIcon,
     },
     {
         title: "Settings",
         url: "#",
-        icon: Settings,
+        icon: GearIcon,
     },
 ]
 

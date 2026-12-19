@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -115,7 +115,7 @@ export function HobbiesCard() {
                   {hobby.href && (
                     <Button asChild size="sm" variant="outline" className="mt-1 h-7 text-xs font-mono">
                       <Link href={hobby.href}>
-                        View work <ArrowRight className="ml-1 size-3" />
+                        View work <ArrowRightIcon className="ml-1 size-3" />
                       </Link>
                     </Button>
                   )}

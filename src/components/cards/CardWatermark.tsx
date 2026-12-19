@@ -1,19 +1,24 @@
-import type { LucideIcon } from "lucide-react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 export function CardWatermark({
   icon: Icon,
   className,
 }: {
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   className?: string;
 }) {
   return (
     <Icon
       aria-hidden
-      strokeWidth={1}
+      weight="duotone"
       className={cn(
-        "pointer-events-none absolute -top-10 -right-10 size-64 text-foreground/2",
+        "pointer-events-none absolute -z-10 -top-10 -right-10 size-64",
+        // NOTE: both layers are opaque mixes of the card colour, because
+        // translucent layers stack where they overlap and muddy the tones.
+        // [opacity] matches Phosphor's duotone fill path, drawn at 20%.
+        "text-[color-mix(in_oklab,var(--foreground)_6%,var(--card))]",
+        "[&_[opacity]]:fill-[color-mix(in_oklab,var(--foreground)_3%,var(--card))] [&_[opacity]]:opacity-100",
         className
       )}
     />

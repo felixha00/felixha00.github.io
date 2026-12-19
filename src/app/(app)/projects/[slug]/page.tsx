@@ -16,7 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { getProjectCategoryConfig } from "@/config/const";
 import GridBackground from "@/components/fluff/GridBackground";
 import ProjectContentTabs from "@/components/ProjectContentTabs";
-import { Layers } from "lucide-react";
+import { StackIcon } from "@phosphor-icons/react/ssr";
 
 const getRawGithubUrl = (url: string) => {
     if (!url) return null;
@@ -76,7 +76,7 @@ export default async function ProjectPage(props: PageProps) {
     const catConfig = getProjectCategoryConfig(project.category);
     let readmeContent: string | null = null;
 
-    const CategoryIcon = catConfig?.icon ?? Layers;
+    const CategoryIcon = catConfig?.icon ?? StackIcon;
     const dateLabel = formatProjectDate(project.date, project.isCurrent);
 
     if (project.readmeUrl) {

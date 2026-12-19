@@ -20,7 +20,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon, Layers, Trophy } from "lucide-react";
+import { CalendarBlankIcon, StackIcon, TrophyIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Project } from "../../sanity.types";
@@ -150,7 +150,7 @@ function ProjectOutcomeItem({
         <div className="absolute left-4 top-4 z-10 max-w-[calc(100%-2rem)]">
             <Item variant="default" className="shadow-md bg-card overflow-hidden">
                 <ItemMedia variant="icon" className="text-muted-foreground shrink-0">
-                    <Trophy />
+                    <TrophyIcon />
                 </ItemMedia>
                 <ItemContent className="min-w-0 overflow-hidden">
                     <motion.div
@@ -213,7 +213,7 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
         () => getProjectCategoryConfig(project.category ?? ""),
         [project.category]
     );
-    const CategoryIcon = category?.icon ?? Layers;
+    const CategoryIcon = category?.icon ?? StackIcon;
     const slug = getSlugValue(project.slug);
     const projectHref = slug ? `/projects/${slug}` : "/projects";
     const roles = useMemo(() => project.roles ?? [], [project.roles]);
@@ -250,7 +250,7 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
                             />
                         ) : (
                             <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground">
-                                <Layers className="size-12" />
+                                <StackIcon className="size-12" />
                             </div>
                         )}
                         {project.title && (
@@ -294,7 +294,7 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
                     </div>
                     {dateLabel && (
                         <CardAction className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <CalendarIcon className="size-3" />
+                            <CalendarBlankIcon className="size-3" />
                             {dateLabel}
                         </CardAction>
                     )}

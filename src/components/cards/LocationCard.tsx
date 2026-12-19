@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { MapPin } from "lucide-react";
+import { MapPinIcon } from "@phosphor-icons/react/ssr";
 
 const TZ = process.env.NEXT_PUBLIC_MY_TIMEZONE || "America/Toronto";
 const LAT = parseFloat(process.env.NEXT_PUBLIC_MY_LAT || "43.6532");
@@ -83,7 +83,7 @@ export function LocationCard() {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
-          <MapPin className="size-4 shrink-0 text-muted-foreground" />
+          <MapPinIcon className="size-4 shrink-0 text-muted-foreground" />
           <span className="truncate text-sm font-medium">
             {CITY}, {REGION}
           </span>
