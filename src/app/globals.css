@@ -285,6 +285,11 @@
 
   /* Filled buttons are light in dark mode, where the usual light would not show. */
   .dark .group\/button[data-variant="default"] {
+
+    /* These run from edge to edge, so only their top catches the light. */
+    &.lit-edge::after {
+      box-shadow: inset 0 var(--rim-width) #fff;
+    }
     --rim: #fff;
   }
 
