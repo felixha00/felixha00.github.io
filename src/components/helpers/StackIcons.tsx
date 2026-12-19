@@ -1,4 +1,6 @@
 import { ReactNode } from "react";
+import { DiIllustrator, DiPhotoshop } from "react-icons/di";
+import { FaAws } from "react-icons/fa6";
 import {
     SiElectron,
     SiJavascript,
@@ -8,8 +10,6 @@ import {
     SiTailwindcss,
     SiTypescript,
     SiBlender,
-    SiAdobephotoshop,
-    SiAdobeillustrator,
     SiRust,
     SiCplusplus,
     SiArduino,
@@ -19,13 +19,12 @@ import {
     SiDocker,
     SiKubernetes,
     SiHtml5,
-    SiCss3,
+    SiCss,
     SiGit,
     SiGithub,
     SiPostgresql,
     SiMysql,
     SiGraphql,
-    SiAmazonwebservices,
     SiMongodb,
     SiFirebase,
     SiRemix,
@@ -78,12 +77,12 @@ const STACK_ICONS: Record<string, { icon: ReactNode; link: string; name: string 
         name: "Blender",
     },
     photoshop: {
-        icon: <SiAdobephotoshop color="#31A8FF" />,
+        icon: <DiPhotoshop color="#31A8FF" />,
         link: "https://www.adobe.com/products/photoshop.html",
         name: "Adobe Photoshop",
     },
     illustrator: {
-        icon: <SiAdobeillustrator color="#FF9A00" />,
+        icon: <DiIllustrator color="#FF9A00" />,
         link: "https://www.adobe.com/products/illustrator.html",
         name: "Adobe Illustrator",
     },
@@ -134,7 +133,7 @@ const STACK_ICONS: Record<string, { icon: ReactNode; link: string; name: string 
         name: "HTML5",
     },
     css3: {
-        icon: <SiCss3 color="#1572B6" />,
+        icon: <SiCss color="#1572B6" />,
         link: "https://developer.mozilla.org/docs/Web/CSS",
         name: "CSS3",
     },
@@ -164,7 +163,7 @@ const STACK_ICONS: Record<string, { icon: ReactNode; link: string; name: string 
         name: "GraphQL",
     },
     aws: {
-        icon: <SiAmazonwebservices color="#FF9900" />,
+        icon: <FaAws color="#FF9900" />,
         link: "https://aws.amazon.com/",
         name: "AWS",
     },

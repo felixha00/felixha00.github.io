@@ -1,5 +1,5 @@
 'use client';
-import { type JSX, useEffect, useState } from 'react';
+import { type JSX, useEffect, useRef, useState } from 'react';
 import { motion, MotionProps } from 'motion/react';
 
 export type TextScrambleProps = {
@@ -7,7 +7,7 @@ export type TextScrambleProps = {
     duration?: number;
     speed?: number;
     characterSet?: string;
-    as?: React.ElementType;
+    as?: keyof JSX.IntrinsicElements;
     className?: string;
     trigger?: boolean;
     onScrambleComplete?: () => void;
@@ -27,16 +27,14 @@ export function TextScramble({
     onScrambleComplete,
     ...props
 }: TextScrambleProps) {
-    const MotionComponent = motion.create(
-        Component as keyof JSX.IntrinsicElements
-    );
+    const MotionComponent = motion[Component as 'p'];
     const [displayText, setDisplayText] = useState(children);
-    const [isAnimating, setIsAnimating] = useState(false);
+    const isAnimating = useRef(false);
     const text = children;
 
     const scramble = async () => {
-        if (isAnimating) return;
-        setIsAnimating(true);
+        if (isAnimating.current) return;
+        isAnimating.current = true;
 
         const steps = duration / speed;
         let step = 0;
@@ -65,7 +63,7 @@ export function TextScramble({
             if (step > steps) {
                 clearInterval(interval);
                 setDisplayText(text);
-                setIsAnimating(false);
+                isAnimating.current = false;
                 onScrambleComplete?.();
             }
         }, speed * 1000);
