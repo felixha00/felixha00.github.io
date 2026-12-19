@@ -23,7 +23,7 @@ export function SheetSection({
                 <h2 id={id} className="min-w-0 font-display text-3xl leading-none md:text-4xl">
                     {section.title}
                 </h2>
-                {action}
+                {action && <div className="ml-auto shrink-0">{action}</div>}
                 <SectionIcon type={section._type} />
             </div>
             {children}

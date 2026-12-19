@@ -11,7 +11,7 @@ type SectionDefinition<Section> = {
     Content: ComponentType<{ section: Section }>;
     /** Sections without content are left out, name included. */
     hasContent: (section: Section) => boolean;
-    /** Shown beside the section's name. */
+    /** Shown at the right end of the section's name band. */
     action?: ReactNode;
 };
 
