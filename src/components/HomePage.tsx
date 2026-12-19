@@ -66,7 +66,11 @@ export default function HomePage({ profile }: HomePageProps) {
                 }>
                     <div className="p-card flex-col gap-section flex bg-muted/50 rounded-lg">
                         {profile.featuredProjects?.map((project) => (
-                            <ProjectCard key={project._id} project={project} />
+                            <ProjectCard
+                                key={project._id}
+                                project={project}
+                                imageSizes="(min-width: 1024px) 50vw, 100vw"
+                            />
                         ))}
                     </div>
                 </InfoCard>

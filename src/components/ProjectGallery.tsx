@@ -18,6 +18,10 @@ import { Project } from "../../sanity.types";
 import { PROJECT_CATEGORIES } from "@/config/const";
 import { SquaresFourIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 
+// Both follow the gallery grid below: 1, 2 or 3 columns.
+const CARD_IMAGE_SIZES = "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw";
+const FIRST_ROW_COUNT = 3;
+
 interface ProjectGalleryProps {
     projects: Project[];
 }
@@ -151,7 +155,11 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                                     ease: [0.16, 1, 0.3, 1],
                                 }}
                             >
-                                <ProjectCard project={project} />
+                                <ProjectCard
+                                    project={project}
+                                    imageSizes={CARD_IMAGE_SIZES}
+                                    imageLoading={index < FIRST_ROW_COUNT ? "eager" : "lazy"}
+                                />
                             </motion.div>
                         ))}
                     </div>

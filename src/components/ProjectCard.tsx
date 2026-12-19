@@ -25,7 +25,7 @@ import { CalendarBlankIcon, StackIcon, TrophyIcon } from "@phosphor-icons/react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Project } from "../../sanity.types";
-import Image from "next/image";
+import Image, { type ImageProps } from "next/image";
 import Link from "next/link";
 import { InfiniteSlider } from "./motion-primitives/InfiniteSlider";
 import GridBackground from "./fluff/GridBackground";
@@ -203,7 +203,15 @@ function ProjectTitleMarquee({ title, show }: { title: string; show: boolean }) 
     );
 }
 
-export default function ProjectCard({ project }: { project: ProjectCardProject }) {
+type ProjectCardProps = {
+    project: ProjectCardProject;
+    /** `sizes` of the card's image, which depends on the grid the card sits in. */
+    imageSizes: string;
+    /** Pass "eager" for cards that are above the fold. */
+    imageLoading?: ImageProps["loading"];
+};
+
+export default function ProjectCard({ project, imageSizes, imageLoading }: ProjectCardProps) {
     const category = useMemo(
         () => getProjectCategoryConfig(project.category ?? ""),
         [project.category]
@@ -241,6 +249,8 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
                                 src={urlFor(project.image).width(768).height(432).fit("crop").url()}
                                 alt={project.image.alt || project.title || "Project image"}
                                 fill
+                                sizes={imageSizes}
+                                loading={imageLoading}
                                 className="object-cover duration-500 group-hover:scale-105"
                             />
                         ) : (
