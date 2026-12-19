@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardWatermark } from "@/components/cards/CardWatermark";
 import { PROJECT_CATEGORIES } from "@/config/const";
+import {
+  type DitherMotion,
+  lookAround,
+  spinGlobe,
+  squeezeBrackets,
+  tap,
+} from "@/lib/ditherMotions";
 import { ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 
@@ -14,9 +22,20 @@ const DESCRIPTIONS: Record<string, string> = {
   biz: "Ventures, products, and entrepreneurial projects",
 };
 
+const ICON_MOTIONS: Record<string, DitherMotion> = {
+  sfw: squeezeBrackets,
+  hdw: tap,
+  viz: lookAround,
+  biz: spinGlobe,
+};
+
+// Seconds
+const FIRST_CARD_DELAY = 0.72;
+const CARD_STAGGER = 0.07;
+
 const containerVariants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.72 } },
+  visible: { transition: { staggerChildren: CARD_STAGGER, delayChildren: FIRST_CARD_DELAY } },
 };
 
 const itemVariants = {
@@ -32,7 +51,7 @@ export default function CategoryShortcuts() {
       initial="hidden"
       animate="visible"
     >
-      {PROJECT_CATEGORIES.map((category) => {
+      {PROJECT_CATEGORIES.map((category, index) => {
         const Icon = category.icon;
 
         return (
@@ -46,6 +65,15 @@ export default function CategoryShortcuts() {
                 <div
                   className="absolute inset-0 bg-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                   aria-hidden="true"
+                />
+                {/* Above the hover ink, so the dots invert with the rest of the card. */}
+                <CardWatermark
+                  icon={Icon}
+                  size={160}
+                  density={0.4}
+                  revealDelay={FIRST_CARD_DELAY + index * CARD_STAGGER}
+                  motion={ICON_MOTIONS[category.slug]}
+                  className="z-0 transition-colors duration-200 group-hover:text-background/15"
                 />
                 <CardHeader className="relative gap-section">
                   <div className="flex items-start justify-between">

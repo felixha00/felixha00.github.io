@@ -14,28 +14,34 @@ const BAYER_THRESHOLDS = (() => {
 
 /**
  * Turns ink coverage (0 to 1) into SVG path data with one unit square per inked cell.
- * Cells in a row are merged into runs to keep the path short.
+ * Cells in a row are merged into runs to keep the paths short.
+ *
+ * The cells are split over `steps` paths. Showing the paths in order looks like the coverage rising
+ * from nothing to its full value, with about the same number of cells landing in each step.
  */
-export function ditherToPath(
+export function ditherToPaths(
   coverage: (x: number, y: number) => number,
   columns: number,
-  rows: number
-): string {
-  let path = "";
+  rows: number,
+  steps = 1
+): string[] {
+  const paths = Array<string>(steps).fill("");
   for (let y = 0; y < rows; y++) {
     const thresholds = BAYER_THRESHOLDS[y % BAYER_SIZE];
-    let runStart = -1;
+    let runStart = 0;
+    let runStep = -1; // -1 is a run of blank cells
     for (let x = 0; x <= columns; x++) {
-      const inked = x < columns && coverage(x, y) > thresholds[x % BAYER_SIZE];
-      if (inked && runStart < 0) {
-        runStart = x;
-      } else if (!inked && runStart >= 0) {
-        path += `M${runStart} ${y}h${x - runStart}v1H${runStart}z`;
-        runStart = -1;
-      }
+      const ink = x < columns ? coverage(x, y) : 0;
+      const threshold = thresholds[x % BAYER_SIZE];
+      // A cell inks once the rising coverage passes its threshold.
+      const step = ink > threshold ? Math.floor((threshold / ink) * steps) : -1;
+      if (step === runStep) continue;
+      if (runStep >= 0) paths[runStep] += `M${runStart} ${y}h${x - runStart}v1H${runStart}z`;
+      runStart = x;
+      runStep = step;
     }
   }
-  return path;
+  return paths;
 }
 
 /** Tone curve exponent for a density from 0 (sparse) to 1 (heavy). 0.5 leaves tones unchanged. */

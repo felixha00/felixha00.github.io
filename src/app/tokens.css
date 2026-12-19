@@ -21,7 +21,6 @@
   --spacing-page-end: --spacing(16); /* space below the last block of a page */
   --spacing-rail: --spacing(8); /* fixed desktop side rail width, and the offset for it */
   --spacing-lead-in: --spacing(12); /* clearance where content starts under a fade */
-  --spacing-bleed: --spacing(10); /* decoration pushed past its container's edge */
 
   /* Surfaces */
   --spacing-panel: --spacing(8); /* roomy panels and full-page messages */

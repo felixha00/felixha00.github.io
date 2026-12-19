@@ -314,12 +314,36 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    /* Dots are on or off, so they switch on after their delay and never fade. */
+    .dither-dots {
+      animation: dither-dots-land 1ms backwards;
+    }
+
+    /*
+     * Hovering the surrounding `group` prints the dots again. The first animation stays listed so it
+     * doesn't restart on leave, when the dots are simply all there.
+     */
+    @media (hover: hover) {
+      .group:hover .dither-dots {
+        animation-name: dither-dots-land, dither-dots-reprint;
+      }
+    }
+
     .project-card:hover .project-outcome::after,
     .project-card:focus-within .project-outcome::after {
       animation: project-outcome-glint 1100ms cubic-bezier(0.16, 1, 0.3, 1);
       opacity: 1;
     }
   }
+}
+
+@keyframes dither-dots-land {
+  from, to { visibility: hidden; }
+}
+
+/* NOTE: same as above under its own name, because a new name is what starts an animation. */
+@keyframes dither-dots-reprint {
+  from, to { visibility: hidden; }
 }
 
 @keyframes project-outcome-glint {

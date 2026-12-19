@@ -169,16 +169,17 @@ The hero's three roles, as pressable keys. Small round versions mark roles on pr
 ### Dithered icons (signature)
 A Bayer dither is the site's texture: a machine faking tones with pixels that are only on or off. It is the digital counterpart of a risograph print.
 
-- **Where:** large watermarks behind live cards, through `CardWatermark`. `DitheredIcon` is the reusable part and `src/lib/dither.ts` holds the pattern.
-- **Look:** one ink in the foreground colour, with 2px cells and low density. Those are `DitheredIcon`'s defaults.
+- **Where:** watermarks behind live cards and category cards, through `CardWatermark`. `DitheredIcon` is the reusable part and `src/lib/dither.ts` holds the pattern.
+- **Look:** one ink in the foreground colour, with 2px cells and low density. Those are `DitheredIcon`'s defaults. Category cards are short, so their icons are smaller and denser to stay recognisable.
 - **Placement:** cropped by the card's top right corner, densest there and fading out in every direction. No area turns solid and no outline stays hard.
 - **Strength:** it reads as texture first and icon second, and text on top stays easy to read.
+- **Motion:** on category cards the dots land in Bayer order, once, starting as the card fades in (`revealDelay`). Hovering the card prints them again, faster, as it inverts; leaving shows them all at once and dissolves the icon back to rest. While hovered, the icon loops a small movement of its own (`src/lib/ditherMotions.ts`): the eye looks around, the globe turns. The pattern stays in place and the icon moves under it, at a low frame rate. Each dot is on or off and never fades. With reduced motion the icon is there from the start.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** use `DitheredIcon` for any new dithered icon, coloured with a text utility.
-- **Do** keep the dither still. It is drawn once and doesn't animate.
+- **Do** keep the dither still once it is drawn. It moves only when it is first revealed or while its card is hovered, and never loops on its own.
 - **Do** check small muted text wherever it crosses the dither, in both themes.
 - **Do** add new cards through `Card` or `DataCard` so they pick up the lighting.
 
