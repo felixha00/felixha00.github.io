@@ -1,6 +1,8 @@
 "use client";
 
+import { PlugsIcon } from "@phosphor-icons/react";
 import { useEffect } from "react";
+import { StateIcon } from "@/components/common/StateIcon";
 import { Button } from "@/components/ui/button";
 
 export default function Error({
@@ -16,6 +18,7 @@ export default function Error({
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-section p-panel font-mono">
+      <StateIcon icon={PlugsIcon} />
       <p className="text-xs uppercase tracking-widest text-muted-foreground">
         Something went wrong
       </p>

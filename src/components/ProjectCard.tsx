@@ -28,6 +28,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Project } from "../../sanity.types";
 import Image, { type ImageProps } from "next/image";
 import Link from "next/link";
+import { CardPhotoAccent } from "./project/CardPhotoAccent";
 import { InfiniteSlider } from "./motion-primitives/InfiniteSlider";
 import GridBackground from "./fluff/GridBackground";
 import { TextShimmer } from "./motion-primitives/TextShimmer";
@@ -267,9 +268,11 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
             </Link>
             <Link
                 href={projectHref}
-                className="relative block no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                // Grows down to the footer, so the photo accent always reaches it.
+                className="relative block grow no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 aria-label={`View ${project.title ?? "project"}`}
             >
+                <CardPhotoAccent image={project.image} />
                 <CardHeader className="relative">
                     <div className="flex flex-wrap items-center gap-compact">
                         {roles.length > 0 && (

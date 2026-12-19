@@ -12,6 +12,7 @@ import {
     SheetTitle,
     SheetFooter,
 } from '@/components/ui/sheet';
+import { DitherHover } from '@/components/common/DitherHover';
 import { Button } from '@/components/ui/button';
 import { ListIcon } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
@@ -107,12 +108,11 @@ export function NavSheet({ open, onOpenChange }: NavSheetProps) {
                                     delay: 0.12 + i * 0.09,
                                 }}
                                 className={cn(
-                                    'group px-card py-cluster transition-colors',
-                                    active
-                                        ? 'bg-foreground'
-                                        : 'hover:bg-muted'
+                                    'group relative isolate px-card py-cluster',
+                                    active && 'bg-foreground'
                                 )}
                             >
+                                {!active && <DitherHover />}
                                 <Link
                                     href={item.href}
                                     onClick={() => onOpenChange(false)}

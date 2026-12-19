@@ -13,9 +13,10 @@ import {
     EmptyTitle,
 } from "@/components/ui/empty";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { StateIcon } from "@/components/common/StateIcon";
 import ProjectCard from "./ProjectCard";
 import { Project } from "../../sanity.types";
-import { PROJECT_CATEGORIES } from "@/config/const";
+import { getProjectCategoryConfig, PROJECT_CATEGORIES } from "@/config/const";
 import { SquaresFourIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 
 // Both follow the gallery grid below: 1, 2 or 3 columns.
@@ -63,6 +64,9 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
         }
         return counts;
     }, [projects, searchQuery]);
+
+    // A search can miss in any category, so only an empty category shows its own icon.
+    const emptyCategory = searchQuery ? undefined : getProjectCategoryConfig(activeCategory);
 
     const updateUrl = (key: string, value: string | null) => {
         const params = new URLSearchParams(searchParams.toString());
@@ -126,10 +130,15 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
 
             <div className="flex flex-1 flex-col">
                 {filteredProjects.length === 0 ? (
-                    <Empty>
+                    <Empty className="group">
                         <EmptyHeader>
-                            <EmptyMedia variant="icon">
-                                <MagnifyingGlassIcon />
+                            <EmptyMedia>
+                                {/* Keyed, so each category prints its icon anew. */}
+                                <StateIcon
+                                    key={activeCategory}
+                                    icon={emptyCategory?.icon ?? MagnifyingGlassIcon}
+                                    motion={emptyCategory?.motion}
+                                />
                             </EmptyMedia>
                             <EmptyTitle className="font-display text-3xl tracking-normal">No projects found</EmptyTitle>
                             <EmptyDescription>

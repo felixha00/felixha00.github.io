@@ -5,13 +5,6 @@ import { motion } from "motion/react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardWatermark } from "@/components/cards/CardWatermark";
 import { PROJECT_CATEGORIES } from "@/config/const";
-import {
-  type DitherMotion,
-  lookAround,
-  spinGlobe,
-  squeezeBrackets,
-  tap,
-} from "@/lib/ditherMotions";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { CARD_STAGGER, FIRST_CARD_DELAY } from "@/components/home/entrance";
 
@@ -20,13 +13,6 @@ const DESCRIPTIONS: Record<string, string> = {
   hdw: "Physical prototypes, electronics, and tangible interfaces",
   viz: "Logos, identities, motion, and graphic systems",
   biz: "Ventures, products, and entrepreneurial projects",
-};
-
-const ICON_MOTIONS: Record<string, DitherMotion> = {
-  sfw: squeezeBrackets,
-  hdw: tap,
-  viz: lookAround,
-  biz: spinGlobe,
 };
 
 const containerVariants = {
@@ -81,7 +67,7 @@ export default function CategoryShortcuts() {
                   density={0.4}
                   // The "All projects" card takes the first step of the stagger.
                   revealDelay={FIRST_CARD_DELAY + (index + 1) * CARD_STAGGER}
-                  motion={ICON_MOTIONS[category.slug]}
+                  motion={category.motion}
                   className="z-0 transition-colors duration-200 group-hover:text-background/15"
                 />
                 <CardHeader className="relative gap-section">
