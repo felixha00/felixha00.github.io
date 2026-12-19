@@ -1,6 +1,7 @@
 'use client';
 import React, { useMemo } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cn } from '@/lib/utils';
 
 const motionComponents = {

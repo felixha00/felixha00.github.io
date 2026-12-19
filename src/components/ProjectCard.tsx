@@ -1,6 +1,7 @@
 "use client";
 
 import { getProjectCategoryConfig } from "@/config/const";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { formatProjectDate } from "@/lib/project-date";
 import { urlFor } from "@/sanity/lib/image";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
@@ -22,7 +23,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover";
 import { CalendarBlankIcon, StackIcon, TrophyIcon } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Project } from "../../sanity.types";
 import Image, { type ImageProps } from "next/image";

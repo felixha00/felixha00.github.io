@@ -9,6 +9,7 @@ import { TimeCard } from "@/components/cards/TimeCard";
 import { WeatherCard } from "@/components/cards/WeatherCard";
 import { LastDeployCard } from "@/components/cards/LastDeployCard";
 import { HomelabCard, HomelabStatusProvider } from "@/components/cards/HomelabCard";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -74,20 +75,6 @@ function usePanelLayout(ref: React.RefObject<HTMLElement | null>): Layout | null
     }, [ref]);
 
     return layout;
-}
-
-function usePrefersReducedMotion() {
-    const [reduced, setReduced] = useState(false);
-
-    useEffect(() => {
-        const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-        const update = () => setReduced(query.matches);
-        update();
-        query.addEventListener("change", update);
-        return () => query.removeEventListener("change", update);
-    }, []);
-
-    return reduced;
 }
 
 // From md up the panel is a framed half of the hero and its cards are denser.
@@ -173,7 +160,7 @@ function CardPager({
 function PagedCards({ arrangement }: { arrangement: PagedArrangement }) {
     const [api, setApi] = useState<CarouselApi>();
     const [activeIndex, setActiveIndex] = useState(0);
-    const reduceMotion = usePrefersReducedMotion();
+    const reduceMotion = useReducedMotion();
     const pages = toPages(CARDS, CARDS_PER_PAGE[arrangement]);
 
     useEffect(() => {
