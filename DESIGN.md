@@ -1,0 +1,190 @@
+---
+name: Felix Ha portfolio
+description: A bench instrument that happens to be a portfolio. Near-monochrome, gridded, lit from above.
+colors:
+  background: "oklch(0.998 0.004 295)"
+  background-dark: "oklch(0.142 0.008 295)"
+  foreground: "oklch(0.145 0.008 295)"
+  foreground-dark: "oklch(0.985 0.004 295)"
+  card: "oklch(0.998 0.004 295)"
+  card-dark: "oklch(0.202 0.009 295)"
+  muted: "oklch(0.97 0 0)"
+  muted-dark: "oklch(0.267 0.010 295)"
+  muted-foreground: "oklch(0.556 0 0)"
+  muted-foreground-dark: "oklch(0.708 0.008 295)"
+  primary: "oklch(0.205 0 0)"
+  primary-dark: "oklch(0.922 0 0)"
+  primary-foreground: "oklch(0.985 0 0)"
+  role-designer: "oklch(0.88 0.14 22)"
+  role-designer-dark: "oklch(0.76 0.24 22)"
+  role-engineer: "oklch(0.88 0.15 142)"
+  role-engineer-dark: "oklch(0.76 0.25 142)"
+  role-maker: "oklch(0.85 0.17 250)"
+  role-maker-dark: "oklch(0.74 0.26 250)"
+  role-text: "oklch(0.12 0.005 0)"
+typography:
+  display:
+    fontFamily: "Allo"
+    fontSize: "3.75rem"
+    fontWeight: 400
+  title:
+    fontFamily: "Allo"
+    fontSize: "1.125rem"
+  body:
+    fontFamily: "Geist Sans"
+    fontSize: "0.875rem"
+  label:
+    fontFamily: "Geist Mono"
+    fontSize: "0.75rem"
+    letterSpacing: "0.1em"
+  readout:
+    fontFamily: "Geist Pixel Square"
+    fontSize: "2.25rem"
+    lineHeight: 1
+rounded:
+  sm: "0.375rem"
+  md: "0.5rem"
+  lg: "0.625rem"
+  xl: "0.875rem"
+spacing:
+  gutter: "1rem"
+  navbar: "4rem"
+  rail: "2rem"
+  card: "1rem"
+  section: "1rem"
+  stack: "0.75rem"
+  cluster: "0.5rem"
+  inline: "0.375rem"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.lg}"
+    height: "2rem"
+  card:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.xl}"
+    padding: "{spacing.card}"
+  role-keycap-designer:
+    backgroundColor: "{colors.role-designer}"
+    textColor: "{colors.role-text}"
+  role-keycap-engineer:
+    backgroundColor: "{colors.role-engineer}"
+    textColor: "{colors.role-text}"
+  role-keycap-maker:
+    backgroundColor: "{colors.role-maker}"
+    textColor: "{colors.role-text}"
+---
+
+# Design System: Felix Ha portfolio
+
+The code holds the values: `src/app/globals.css` for colour, card lighting and radii, `src/app/tokens.css` for spacing and small type. If this file disagrees with them, they win and this file needs the fix. Audience, tone and product limits are in `PRODUCT.md`.
+
+## Overview
+
+**Creative North Star: "The Bench Instrument"**
+
+The site reads as a piece of equipment someone built: a ruled frame, live readouts, labelled panels and keys that press. The surface is almost monochrome, so the work and three role colours carry the hue.
+
+Two things make it physical and digital at once. Objects are lit from above and cast small shadows. Decoration is made of visible pixels: pixel type for readouts and a one-bit dither behind the live data.
+
+**Key Characteristics:**
+- Near-monochrome in both themes, with colour reserved for roles, status and project images
+- Visible structure: a ruler rail, grid lines and hairline borders
+- One light source, above, for every raised object
+- One texture: Bayer dither
+- Dense, real data, set in mono
+
+## Colors
+
+Neutrals with a trace of violet, and three saturated role colours.
+
+### Primary
+- **Ink** (`primary`): buttons and the highest-contrast actions. It inverts with the theme.
+
+### Secondary
+- **Designer red, Engineer green, Maker blue** (`role-*`): one colour per role, following R, G, B. Each has a matching `-shadow` for the keycap's side and an `-icon` tone.
+
+### Neutral
+- **Background, card, muted**: close steps. In dark mode the card is lighter than the page; in light mode they match, and the outline and shadow separate them.
+- **Muted foreground**: labels and secondary values.
+
+### Named Rules
+**The Role Colour Rule.** Red, green and blue from this set always mean Designer, Engineer and Maker. Never use them as general accents.
+
+## Typography
+
+**Display Font:** Allo (`font-display`)
+**Body Font:** Geist Sans (`font-sans`)
+**Label Font:** Geist Mono (`font-mono`, also the default for bare headings)
+**Readout Font:** Geist Pixel Square (`font-pixel`)
+
+### Hierarchy
+- **Display**: Allo at regular weight for the hero, page titles and menu links.
+- **Title**: Allo for project, category and section names.
+- **Body**: Geist Sans for prose and descriptions.
+- **Label**: Geist Mono, uppercase and widely tracked, for live card titles and field names. Values use tabular figures. Buttons are mono and uppercase at normal tracking.
+- **Readout**: Geist Pixel for the clock, the temperature and the project title marquee.
+
+### Named Rules
+**The Readout Rule.** Pixel type is for a live number or a moving display, not for headings or copy.
+
+## Layout
+
+- The home page fills one screen from `md` up: introduction and categories on the left, live cards on the right. Below `md` it stacks and the live cards become a swipeable row.
+- A fixed ruler rail runs down the left edge from `lg` up and follows the scroll position.
+- Spacing uses the role-named tokens in `tokens.css`, enforced by the `local/design-tokens` lint rule. Pick by role, not by value.
+- Live cards are `DataCard`s: they show sections by priority until the space runs out. Set priorities rather than adding height breakpoints.
+
+## Elevation & Depth
+
+Objects sit on the page; they don't float above it. Everything raised is lit from above.
+
+### Shadow Vocabulary
+- **Card**: a highlight along the top edge, brightest left of centre, plus a faint sheen and a tight contact shadow. Set on `[data-slot="card"]` from the `--card-rim`, `--card-sheen` and `--card-shadow` tokens, so every card has it. The highlight is a 0.5px hairline on high-density screens and 1px elsewhere. On white cards the shadow does most of the work.
+- **Keycap**: a top highlight and a hard, role-coloured side. The key travels down as the side shortens when pressed.
+
+### Named Rules
+**The One Light Rule.** Highlights go on top edges and shadows fall below. Never light an object from another side or give it a glow.
+
+## Shapes
+
+- Softly rounded cards, buttons and fields, all derived from `--radius`. Badges are pills.
+- Hairline rings and borders at low opacity.
+- Straight grid lines and diagonals in the background (`GridBackground`).
+- Icons are Phosphor; regular weight in the interface, duotone as the source for dithered watermarks.
+
+## Components
+
+### Buttons
+Compact and mechanical: mono uppercase labels that move down 1px when pressed. Use the shadcn variants for hover, focus and disabled states.
+
+### Cards
+Slabs with the lighting above. Category cards invert to ink on hover; project cards start with the image, and the highlight is drawn over it.
+
+### Role keycaps
+The hero's three roles, as pressable keys. Small round versions mark roles on project cards.
+
+### Dithered icons (signature)
+A Bayer dither is the site's texture: a machine faking tones with pixels that are only on or off. It is the digital counterpart of a risograph print.
+
+- **Where:** large watermarks behind live cards, through `CardWatermark`. `DitheredIcon` is the reusable part and `src/lib/dither.ts` holds the pattern.
+- **Look:** one ink in the foreground colour, with 2px cells and low density. Those are `DitheredIcon`'s defaults.
+- **Placement:** cropped by the card's top right corner, densest there and fading out in every direction. No area turns solid and no outline stays hard.
+- **Strength:** it reads as texture first and icon second, and text on top stays easy to read.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** use `DitheredIcon` for any new dithered icon, coloured with a text utility.
+- **Do** keep the dither still. It is drawn once and doesn't animate.
+- **Do** check small muted text wherever it crosses the dither, in both themes.
+- **Do** add new cards through `Card` or `DataCard` so they pick up the lighting.
+
+### Don't:
+- **Don't** put a second texture on the site: no grain, halftone, scanlines or glyph rasters.
+- **Don't** use RGB splits, CRT curvature or falling code. They are digital as a costume.
+- **Don't** tint the dither. It is black and white; role-coloured ink is an open idea, so ask before trying it.
+- **Don't** add blur or translucency to cards for a glass look. The highlight does that job.
+- **Don't** give a single card its own highlight, sheen or shadow values.
