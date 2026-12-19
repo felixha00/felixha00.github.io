@@ -122,7 +122,7 @@ export default async function ProjectPage(props: PageProps) {
                     )}
                 </div>
 
-                <h1 className="font-display text-5xl font-normal tracking-tight md:text-7xl">
+                <h1 className="font-display text-5xl font-normal md:text-7xl">
                     {project.title}
                 </h1>
 

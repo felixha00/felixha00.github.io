@@ -229,7 +229,7 @@ export default function ProjectCard({ project }: { project: ProjectCardProject }
                                 style={{ containerType: "size", lineHeight: 1 }}
                             >
                                 <InfiniteSlider speed={24}>
-                                    <span className="font-display text-[100cqh] font-bold uppercase tracking-tighter">
+                                    <span className="font-pixel text-[100cqh] font-bold uppercase tracking-tighter">
                                         {project.title.replaceAll(" ", "")}
                                     </span>
                                 </InfiniteSlider>

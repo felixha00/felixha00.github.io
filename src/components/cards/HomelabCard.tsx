@@ -434,7 +434,7 @@ export function HomelabCard() {
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <StatusDot status={status} />
-              <span className="truncate font-display text-2xl leading-none tracking-tight">
+              <span className="truncate font-display text-2xl leading-none">
                 {data.system.name}
               </span>
             </div>

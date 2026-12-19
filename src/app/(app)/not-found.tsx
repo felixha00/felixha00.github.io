@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="text-xs uppercase tracking-widest text-muted-foreground">
         404
       </p>
-      <h1 className="font-display text-5xl tracking-tight">Not found</h1>
+      <h1 className="font-display text-5xl">Not found</h1>
       <p className="text-sm text-muted-foreground">
         This page does not exist.
       </p>

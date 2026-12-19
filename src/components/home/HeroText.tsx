@@ -80,7 +80,7 @@ export default function HeroText() {
 
     return (
         <div className="flex flex-col gap-4">
-            <h1 className="text-5xl md:text-6xl font-normal font-display tracking-tight">
+            <h1 className="text-5xl md:text-6xl font-normal font-display">
                 <motion.span
                     className="inline-block"
                     initial={{ y: 10, opacity: 0 }}

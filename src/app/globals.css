@@ -15,7 +15,8 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-heading: var(--font-geist-mono);
-  --font-display: var(--font-geist-pixel-square);
+  --font-display: var(--font-allo);
+  --font-pixel: var(--font-geist-pixel-square);
   --font-mono: var(--font-geist-mono);
 
   --color-sidebar-ring: var(--sidebar-ring);

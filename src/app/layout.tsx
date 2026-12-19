@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { GeistPixelSquare } from "geist/font/pixel";
 import "./root.css";
 
@@ -13,6 +14,17 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// NOTE: the weight range keeps `wght` variable; a single value would make browsers fake bold.
+// `opsz` (9–32) follows font-size through the default `font-optical-sizing: auto`, so don't
+// set it in `font-variation-settings`: that would pin one cut at every size.
+// Roundness is fixed at 0 in the file, which has no ROND axis. Rebuild it from `allo-font`'s full font:
+// uvx --from fonttools --with brotli fonttools varLib.instancer AlloVariable.woff2 ROND=0 -o AlloVariableSharp.woff2
+const allo = localFont({
+  src: "./fonts/allo/AlloVariableSharp.woff2",
+  variable: "--font-allo",
+  weight: "100 900",
 });
 
 export const viewport: Viewport = {
@@ -67,7 +79,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${GeistPixelSquare.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${allo.variable} ${GeistPixelSquare.variable} antialiased`}
       >
         {children}
       </body>
