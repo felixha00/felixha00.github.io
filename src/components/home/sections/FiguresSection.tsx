@@ -7,11 +7,15 @@ import type { SectionOf } from "./types";
 type FigureGroup = NonNullable<SectionOf<"figuresSection">["groups"]>[number];
 type FigureValue = NonNullable<FigureGroup["figures"]>[number];
 
+/**
+ * The value is trimmed to its baseline, so that labels keep one distance from it at every size and
+ * line up wherever the values do.
+ */
 function Figure({ figure, className }: { figure: FigureValue; className: string }) {
     return (
-        <div className="flex min-w-0 flex-col-reverse justify-end gap-cluster">
+        <div className="flex min-w-0 flex-col gap-gutter">
             <dt className="text-sm text-muted-foreground">{figure.label}</dt>
-            <dd className={cn("font-display tracking-tight wrap-anywhere tabular-nums", className, "leading-none")}>{figure.value}</dd>
+            <dd className={cn("order-first font-display tracking-tight wrap-anywhere tabular-nums [text-box:trim-end_cap_alphabetic]", className, "leading-none")}>{figure.value}</dd>
         </div>
     );
 }
@@ -38,7 +42,8 @@ function Sources({ links }: { links: FigureGroup["links"] }) {
 
 /**
  * What each project achieved. A project's first figure leads its row and the others support it. The
- * first project is the headline, so its lead figure is the largest thing on the sheet.
+ * first project is the headline, so its lead figure is the largest thing on the sheet. Everything
+ * beside a lead figure sits on its baseline.
  */
 export function FiguresSection({ section }: { section: SectionOf<"figuresSection"> }) {
     return (
@@ -59,7 +64,7 @@ export function FiguresSection({ section }: { section: SectionOf<"figuresSection
                         </div>
                         <div
                             className={cn(
-                                "grid gap-x-section gap-y-columns p-gutter lg:col-span-4 lg:grid-cols-2",
+                                "grid gap-x-section gap-y-columns p-gutter lg:col-span-4 lg:grid-cols-2 lg:items-baseline",
                                 headline && "lg:pb-panel"
                             )}
                         >
@@ -75,7 +80,7 @@ export function FiguresSection({ section }: { section: SectionOf<"figuresSection
                                     />
                                 )}
                             </dl>
-                            <div className="flex flex-col justify-between gap-columns">
+                            <div className="flex flex-col gap-columns">
                                 {others.length > 0 && (
                                     <dl className="grid grid-cols-2 gap-section">
                                         {others.map((figure) => (

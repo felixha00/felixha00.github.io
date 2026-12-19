@@ -177,7 +177,7 @@ Slabs with the lighting above. Category cards invert to ink on hover; project ca
 The main image sits in a card. Everything in the column keeps the page's `gutter` from its edges, so it lines up with the menu button. Below it: the outcome in a full-width card with display type, then role, client and stack as smaller cards that share the row and wrap when it gets narrow. Facts without a value are left out.
 
 ### Figures
-One figure per project leads, on the same column edge in every row, and the others are smaller beside it. Only the first project's lead figure is at display size, so the section has one headline. Sources are plain text links, quieter than the figures.
+One figure per project leads, on the same column edge in every row, and the others are smaller beside it, on its baseline. Only the first project's lead figure is at display size, so the section has one headline. Sources are plain text links, quieter than the figures.
 
 ### Timeline
 Work and education on one ruler: a tall mark per year, a short one per quarter and a square-ended bar per period, to scale. Ongoing periods are in ink and reach today; past ones are grey. Entries at the same company share a heading, and periods in the same role share a row with a gap between them. The dates are always written out beside the bars. The ruler stays below the navbar while the entries scroll past. Below `lg` the year lines fade out before they reach the text between the bars. Scrolling draws each bar from its start date; with reduced motion they are there at once.
