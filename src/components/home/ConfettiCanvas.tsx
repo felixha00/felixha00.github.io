@@ -65,6 +65,7 @@ const MAX_BODIES = 140;
 const SPAWN_COUNT = 22;
 const BASE_GRAVITY = 2.8;
 const PUSHER_R = 30;
+const WALL_THICKNESS = 50;
 // Fade begins at this fraction of canvas height, pieces are fully gone at bottom edge
 const FADE_START = 0.72;
 
@@ -123,6 +124,7 @@ export default function ConfettiCanvas() {
   const wallsRef = useRef<{ left: Matter.Body; right: Matter.Body } | null>(null);
   const pusherRef = useRef<Matter.Body | null>(null);
   const rafRef = useRef<number>(0);
+  const startLoopRef = useRef<(() => void) | null>(null);
   const bodyCountRef = useRef(0);
   const curMouseRef = useRef({ x: -2000, y: -2000 });
   const prevMouseRef = useRef({ x: -2000, y: -2000 });
@@ -149,8 +151,8 @@ export default function ConfettiCanvas() {
     const h = window.innerHeight;
 
     // No ground — pieces fall through the viewport and are culled in the render tick
-    const leftWall = Matter.Bodies.rectangle(-25, h / 2, 50, h * 2, { isStatic: true, label: "wall" });
-    const rightWall = Matter.Bodies.rectangle(w + 25, h / 2, 50, h * 2, { isStatic: true, label: "wall" });
+    const leftWall = Matter.Bodies.rectangle(-WALL_THICKNESS / 2, h / 2, WALL_THICKNESS, h * 2, { isStatic: true, label: "wall" });
+    const rightWall = Matter.Bodies.rectangle(w + WALL_THICKNESS / 2, h / 2, WALL_THICKNESS, h * 2, { isStatic: true, label: "wall" });
     wallsRef.current = { left: leftWall, right: rightWall };
 
     // Kinematic mouse pusher (static, but we drive position + velocity manually)
@@ -181,23 +183,42 @@ export default function ConfettiCanvas() {
       prevMouseRef.current = { ...cur };
     });
 
-    Matter.Runner.run(runner, engine);
-
     const canvas = canvasRef.current!;
     canvas.width = w;
     canvas.height = h;
 
+    // Physics and drawing run only while there are pieces on screen, so an
+    // idle page doesn't redraw a full-viewport canvas every frame.
+    function startLoop() {
+      if (rafRef.current) return;
+      // Nothing syncs the pusher while stopped; start it at rest so its stale
+      // velocity doesn't launch the new pieces off-screen.
+      prevMouseRef.current = { ...curMouseRef.current };
+      Matter.Runner.run(runner, engine);
+      rafRef.current = requestAnimationFrame(tick);
+    }
+
+    function stopLoop() {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+      Matter.Runner.stop(runner);
+    }
+
     function tick() {
-      if (document.hidden) { rafRef.current = requestAnimationFrame(tick); return; }
       const ctx = canvas.getContext("2d");
       if (!ctx || !engineRef.current || !imagesRef.current) {
-        rafRef.current = requestAnimationFrame(tick);
+        stopLoop();
         return;
       }
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const bodies = Matter.Composite.allBodies(engineRef.current.world).filter(b => !b.isStatic);
+      if (bodies.length === 0) {
+        stopLoop();
+        return;
+      }
+
       const fadeZone = canvas.height * FADE_START;
       const fadeRange = canvas.height * (1 - FADE_START) + PIECE_SIZE;
 
@@ -205,8 +226,13 @@ export default function ConfettiCanvas() {
         const role = bodyRolesRef.current.get(body.id);
         if (!role) continue;
 
-        // Cull once fully past the bottom edge
-        if (body.position.y > canvas.height + PIECE_SIZE) {
+        // Cull once it can't come back into view: below the bottom edge or outside the walls
+        const { x, y } = body.position;
+        if (
+          y > canvas.height + PIECE_SIZE ||
+          x < -WALL_THICKNESS - PIECE_SIZE ||
+          x > canvas.width + WALL_THICKNESS + PIECE_SIZE
+        ) {
           bodyRolesRef.current.delete(body.id);
           bodyVariantRef.current.delete(body.id);
           Matter.Composite.remove(engineRef.current.world, body);
@@ -232,7 +258,7 @@ export default function ConfettiCanvas() {
 
       rafRef.current = requestAnimationFrame(tick);
     }
-    rafRef.current = requestAnimationFrame(tick);
+    startLoopRef.current = startLoop;
 
     function handleResize() {
       const nw = window.innerWidth;
@@ -240,15 +266,15 @@ export default function ConfettiCanvas() {
       canvas.width = nw;
       canvas.height = nh;
       if (!wallsRef.current) return;
-      Matter.Body.setPosition(wallsRef.current.left, { x: -25, y: nh / 2 });
-      Matter.Body.setPosition(wallsRef.current.right, { x: nw + 25, y: nh / 2 });
+      Matter.Body.setPosition(wallsRef.current.left, { x: -WALL_THICKNESS / 2, y: nh / 2 });
+      Matter.Body.setPosition(wallsRef.current.right, { x: nw + WALL_THICKNESS / 2, y: nh / 2 });
     }
     window.addEventListener("resize", handleResize);
 
     return () => {
-      cancelAnimationFrame(rafRef.current);
+      stopLoop();
+      startLoopRef.current = null;
       window.removeEventListener("resize", handleResize);
-      Matter.Runner.stop(runner);
       Matter.Engine.clear(engine);
       engineRef.current = null;
       bodyRolesRef.current = new Map();
@@ -260,7 +286,9 @@ export default function ConfettiCanvas() {
 
   // Mouse tracking (reads through pointer-events:none canvas)
   useEffect(() => {
-    const move = (e: MouseEvent) => {
+    const move = (e: PointerEvent) => {
+      // A tap teleports the pointer, which would hit the pieces at extreme speed.
+      if (e.pointerType === "touch") return;
       prevMouseRef.current = { ...curMouseRef.current };
       curMouseRef.current = { x: e.clientX, y: e.clientY };
     };
@@ -268,10 +296,10 @@ export default function ConfettiCanvas() {
       curMouseRef.current = { x: -2000, y: -2000 };
       prevMouseRef.current = { x: -2000, y: -2000 };
     };
-    window.addEventListener("mousemove", move);
+    window.addEventListener("pointermove", move);
     window.addEventListener("mouseleave", leave);
     return () => {
-      window.removeEventListener("mousemove", move);
+      window.removeEventListener("pointermove", move);
       window.removeEventListener("mouseleave", leave);
     };
   }, []);
@@ -322,6 +350,7 @@ export default function ConfettiCanvas() {
       }
 
       Matter.World.add(engineRef.current.world, toAdd);
+      startLoopRef.current?.();
       bodyCountRef.current = Math.min(existing.length - Math.max(0, excess) + toAdd.length, MAX_BODIES);
     }
 
