@@ -113,6 +113,7 @@ export type Profile = {
         links?: Array<{
           label?: string;
           url?: string;
+          isProfile?: boolean;
           _type: "link";
           _key: string;
         }>;
@@ -852,6 +853,7 @@ export type PROFILE_QUERY_RESULT = {
         links?: Array<{
           label?: string;
           url?: string;
+          isProfile?: boolean;
           _type: "link";
           _key: string;
         }>;

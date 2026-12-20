@@ -138,6 +138,22 @@ const projects = defineArrayMember({
     preview: { select: { title: "title" } },
 });
 
+// NOTE: keeps the `link` type name so existing links stay valid; only this section's links get the flag,
+// because a figure's sources are never Felix's own accounts.
+const ownedLink = defineArrayMember({
+    ...link,
+    fields: [
+        ...link.fields,
+        defineField({
+            name: "isProfile",
+            title: "One of my profiles",
+            description: "On for my own accounts, such as GitHub or LinkedIn. Search engines and AI answers use these to tell that the accounts and this site are the same person. Off for products and stores.",
+            type: "boolean",
+            initialValue: false,
+        }),
+    ],
+});
+
 const links = defineArrayMember({
     name: "linksSection",
     title: "Links",
@@ -149,7 +165,7 @@ const links = defineArrayMember({
             name: "links",
             title: "Links",
             type: "array",
-            of: [link],
+            of: [ownedLink],
             validation: (rule) => rule.required().min(1),
         }),
     ],
