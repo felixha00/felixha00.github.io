@@ -1,18 +1,21 @@
 import { groq } from "next-sanity";
 
 // ---- PROJECT QUERIES ----
-// The project list, in order. Shared, so "next project" follows the list.
-// NOTE: without the groq tag, because typegen would emit a type for it.
-const PROJECT_LIST = `*[_type == "project" && coalesce(hidden, false) == false] | order(date desc)`;
+// NOTE: fragments go without the groq tag, because typegen would emit a type for each.
+// The projects the site shows: every one that isn't hidden.
+const VISIBLE_PROJECTS = `*[_type == "project" && coalesce(hidden, false) == false]`;
 
-export const PROJECT_SLUGS_QUERY = groq`*[_type == "project" && defined(slug.current) && coalesce(hidden, false) == false]{
+// The project list, in order. Shared, so "next project" follows the list.
+const PROJECT_LIST = `${VISIBLE_PROJECTS} | order(date desc)`;
+
+export const PROJECT_SLUGS_QUERY = groq`${VISIBLE_PROJECTS}[defined(slug.current)]{
   "slug": slug.current
 }`;
 
 // When each page's content last changed, for the sitemap.
 export const SITEMAP_QUERY = groq`{
   "profile": *[_type == "profile"][0]._updatedAt,
-  "projects": *[_type == "project" && defined(slug.current) && coalesce(hidden, false) == false]{
+  "projects": ${VISIBLE_PROJECTS}[defined(slug.current)]{
     "slug": slug.current,
     _updatedAt
   }

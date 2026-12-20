@@ -1,19 +1,27 @@
 import { getProjectDateYear } from "./project-date";
 import { siteDescription, siteName, siteOwner, siteUrl } from "./site";
+import { hasEnded } from "./timeline";
 
 // Schema.org data for search engines and AI answers. Google reads the home page as a
 // ProfilePage (https://developers.google.com/search/docs/appearance/structured-data/profile-page)
 // and a project page's trail as breadcrumbs (https://developers.google.com/search/docs/appearance/structured-data/breadcrumb).
 
+type Link = { url?: string | null; isProfile?: boolean | null };
+type Entry = { kind: "work" | "education" | null; company: string | null; endDate: string | null; isCurrent: boolean | null };
+
 /** The parts of a home page section this module reads: a links section's links and a timeline's entries. */
-type Section = {
-    _type: string;
-    links?: { url?: string | null; isProfile?: boolean | null }[] | null;
-    entries?: { kind: "work" | "education" | null; company: string | null; isCurrent: boolean | null }[] | null;
-};
+type Section = { _type: string; links?: Link[] | null; entries?: Entry[] | null };
 
 const personId = `${siteUrl}/#person`;
 const websiteId = `${siteUrl}/#website`;
+
+const unique = <T,>(values: T[]) => [...new Set(values)];
+
+const linksOf = (sections: Section[]) =>
+    sections.flatMap((section) => (section._type === "linksSection" ? (section.links ?? []) : []));
+
+const entriesOf = (sections: Section[]) =>
+    sections.flatMap((section) => (section._type === "timelineSection" ? (section.entries ?? []) : []));
 
 /**
  * The links marked in Sanity as Felix's own accounts, in order and without repeats.
@@ -21,25 +29,23 @@ const websiteId = `${siteUrl}/#website`;
  * relative paths and mailto: links, which are not accounts.
  */
 function profileUrls(sections: Section[]): string[] {
-    const urls = sections
-        .flatMap((section) => (section._type === "linksSection" ? (section.links ?? []) : []))
-        .flatMap(({ url, isProfile }) => (isProfile && url && /^https?:\/\//.test(url) ? [url] : []));
-    return [...new Set(urls)];
+    return unique(
+        linksOf(sections).flatMap(({ url, isProfile }) => (isProfile && url && /^https?:\/\//.test(url) ? [url] : [])),
+    );
 }
 
 /** The organisations of the home timeline's entries that match, by name and without repeats. */
-function organizations(sections: Section[], matches: (entry: NonNullable<Section["entries"]>[number]) => boolean) {
-    const names = sections
-        .flatMap((section) => (section._type === "timelineSection" ? (section.entries ?? []) : []))
-        .flatMap((entry) => (entry.company && matches(entry) ? [entry.company] : []));
-    return [...new Set(names)].map((name) => ({ "@type": "Organization", name }));
+function organizations(sections: Section[], matches: (entry: Entry) => boolean) {
+    const names = entriesOf(sections).flatMap((entry) => (entry.company && matches(entry) ? [entry.company] : []));
+    return unique(names).map((name) => ({ "@type": "Organization", name }));
 }
 
 /** The home page's graph: the site, the page, and Felix as the person it is about. */
 export function homeJsonLd(sections: Section[]) {
     const sameAs = profileUrls(sections);
-    const worksFor = organizations(sections, (entry) => entry.kind === "work" && Boolean(entry.isCurrent));
-    const alumniOf = organizations(sections, (entry) => entry.kind === "education" && !entry.isCurrent);
+    // Ended or not as the timeline draws it.
+    const worksFor = organizations(sections, (entry) => entry.kind === "work" && !hasEnded(entry));
+    const alumniOf = organizations(sections, (entry) => entry.kind === "education" && hasEnded(entry));
     return {
         "@context": "https://schema.org",
         "@graph": [

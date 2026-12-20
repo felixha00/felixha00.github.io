@@ -4,13 +4,13 @@ import { Metadata } from "next";
 import { Suspense } from "react";
 import { PROJECTS_QUERY } from "@/sanity/lib/queries";
 import { client } from "@/sanity/lib/client";
-import { openGraphBase, siteName } from "@/lib/site";
+import { openGraphBase, pageTitle } from "@/lib/site";
 import { PageTransition } from "@/components/common/PageTransition";
 import ProjectGallery, { ProjectGalleryFallback } from "@/components/ProjectGallery";
 
 
 const title = "Projects";
-const shareTitle = `${title} | ${siteName}`;
+const shareTitle = pageTitle(title);
 const description = "A showcase of Felix Ha's work across software, hardware, visual branding, and ventures.";
 
 export const metadata: Metadata = {

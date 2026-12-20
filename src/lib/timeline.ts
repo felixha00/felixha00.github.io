@@ -15,6 +15,9 @@ function monthPosition(date: string | null, edge: "start" | "end") {
     return Number(match[1]) + month / MONTHS;
 }
 
+/** Whether an entry is over. One without an end date hasn't ended, whether or not it is marked as ongoing. */
+export const hasEnded = (entry: Omit<Dated, "startDate">) => !entry.isCurrent && Boolean(entry.endDate);
+
 /**
  * Places dated entries on one scale that starts with the first year and ends today, or with the last
  * entry when nothing is ongoing. Entries without a start date can't be placed and are left out.
@@ -24,8 +27,7 @@ export function createTimeline<Entry extends Dated>(entries: Entry[], now: Date)
     const spans = entries.flatMap((entry) => {
         const start = monthPosition(entry.startDate, "start");
         if (start === null) return [];
-        // An entry without an end date hasn't ended, whether or not it is marked as ongoing.
-        const ended = entry.isCurrent ? null : monthPosition(entry.endDate, "end");
+        const ended = hasEnded(entry) ? monthPosition(entry.endDate, "end") : null;
         return [{ entry, start, end: Math.max(start, ended ?? today), ongoing: ended === null }];
     });
     if (spans.length === 0) return null;

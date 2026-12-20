@@ -7,6 +7,9 @@ export const siteName = "felix ha";
 
 export const siteOwner = "Felix Ha";
 
+/** A page's title as tabs and share cards show it, after the site's name. */
+export const pageTitle = (title: string) => `${title} | ${siteName}`;
+
 // NOTE: says what the home page's hero says (designer, engineer and maker), so search results, share cards
 // and structured data describe Felix the same way the page does.
 export const siteDescription =

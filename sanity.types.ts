@@ -622,14 +622,14 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROJECT_SLUGS_QUERY
-// Query: *[_type == "project" && defined(slug.current) && coalesce(hidden, false) == false]{  "slug": slug.current}
+// Query: *[_type == "project" && coalesce(hidden, false) == false][defined(slug.current)]{  "slug": slug.current}
 export type PROJECT_SLUGS_QUERY_RESULT = Array<{
   slug: string;
 }>;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: SITEMAP_QUERY
-// Query: {  "profile": *[_type == "profile"][0]._updatedAt,  "projects": *[_type == "project" && defined(slug.current) && coalesce(hidden, false) == false]{    "slug": slug.current,    _updatedAt  }}
+// Query: {  "profile": *[_type == "profile"][0]._updatedAt,  "projects": *[_type == "project" && coalesce(hidden, false) == false][defined(slug.current)]{    "slug": slug.current,    _updatedAt  }}
 export type SITEMAP_QUERY_RESULT = {
   profile: string | null;
   projects: Array<{

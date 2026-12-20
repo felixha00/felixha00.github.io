@@ -6,7 +6,7 @@ import ProjectPage from "@/components/ProjectPage";
 import { renderWriteup } from "@/components/project/ArticleBlocks";
 import { renderReadme } from "@/components/project/ReadmeArticle";
 import { fetchReadme } from "@/lib/readme";
-import { openGraphBase } from "@/lib/site";
+import { openGraphBase, siteCard } from "@/lib/site";
 import { projectJsonLd } from "@/lib/structured-data";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
@@ -26,9 +26,9 @@ const getProject = cache((slug: string) =>
     client.fetch<PROJECT_QUERY_RESULT>(PROJECT_QUERY, { slug })
 );
 
-/** The project's share image, sized for Open Graph cards. */
+/** The project's share image, cropped to the site card's size. */
 const shareImage = (project: NonNullable<PROJECT_QUERY_RESULT>) =>
-    project.image ? urlFor(project.image).width(1200).height(630).url() : undefined;
+    project.image ? urlFor(project.image).width(siteCard.width).height(siteCard.height).url() : undefined;
 
 /** The project after this one in the list, starting over at the end. Null when it is the only one. */
 async function getNextProject(slug: string) {

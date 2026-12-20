@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { GeistPixelSquare } from "geist/font/pixel";
-import { openGraphBase, siteDescription as description, siteName, siteOwner, siteUrl } from "@/lib/site";
+import { openGraphBase, pageTitle, siteDescription as description, siteName, siteOwner, siteUrl } from "@/lib/site";
 import "./root.css";
 
 const geistSans = Geist({
@@ -34,7 +34,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    template: `%s | ${siteName}`,
+    template: pageTitle("%s"),
     default: siteName,
   },
   description,
