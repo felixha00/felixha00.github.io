@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
-import { GeistPixelSquare } from "geist/font/pixel";
+// NOTE: the per-style entry point; `geist/font/pixel` declares all five styles, and Next preloads every one.
+import { GeistPixelSquare } from "geist/font/pixel/square";
 import { openGraphBase, pageTitle, siteDescription as description, siteName, siteOwner, siteUrl } from "@/lib/site";
 import "./root.css";
 
