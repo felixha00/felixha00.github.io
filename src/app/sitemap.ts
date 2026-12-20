@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/site";
 import { client } from "@/sanity/lib/client";
 import { PROJECT_SLUGS_QUERY } from "@/sanity/lib/queries";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://felixha.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs: { slug: string }[] = await client.fetch(PROJECT_SLUGS_QUERY);

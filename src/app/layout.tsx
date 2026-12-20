@@ -2,9 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { GeistPixelSquare } from "geist/font/pixel";
+import { siteDescription as description, siteName, siteOwner, siteUrl } from "@/lib/site";
 import "./root.css";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://felixha.com";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,8 +31,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const description = "Felix Ha is a multidisciplinary designer and developer working across software, hardware, visual branding, and ventures.";
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -42,13 +39,13 @@ export const metadata: Metadata = {
   },
   description,
   keywords: ['Felix Ha', 'portfolio', 'software engineer', 'designer', 'web development', 'UI design', 'hardware'],
-  authors: [{ name: 'Felix Ha', url: siteUrl }],
-  creator: 'Felix Ha',
+  authors: [{ name: siteOwner, url: siteUrl }],
+  creator: siteOwner,
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: siteUrl,
-    siteName: 'felix ha',
+    siteName,
     title: 'felix ha',
     description,
   },

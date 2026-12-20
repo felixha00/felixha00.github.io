@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFileSync } from "fs";
 import path from "path";
+import { siteUrl } from "@/lib/site";
 
 export const alt = "felix ha: designer, engineer, maker";
 export const size = { width: 1200, height: 630 };
@@ -56,9 +57,7 @@ function Pill({ label, bg, shadow }: PillProps) {
 }
 
 export default function Image() {
-  const domain =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/^https?:\/\//, "") ??
-    "felixha.com";
+  const domain = new URL(siteUrl).host;
 
   return new ImageResponse(
     (
