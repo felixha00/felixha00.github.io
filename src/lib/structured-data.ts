@@ -3,8 +3,6 @@ import { siteDescription, siteName, siteOwner, siteUrl } from "./site";
 // Schema.org data for search engines and AI answers. Google reads the home page as a
 // ProfilePage: https://developers.google.com/search/docs/appearance/structured-data/profile-page
 
-type JsonLdNode = Record<string, unknown>;
-
 /** The part of a home page section this module reads: its links, if it is a links section. */
 type Section = { _type: string; links?: { url?: string | null }[] | null };
 
@@ -43,7 +41,7 @@ function profileUrls(sections: Section[]): string[] {
 }
 
 /** The home page's graph: the site, the page, and Felix as the person it is about. */
-export function homeJsonLd(sections: Section[]): JsonLdNode {
+export function homeJsonLd(sections: Section[]) {
     const sameAs = profileUrls(sections);
     return {
         "@context": "https://schema.org",

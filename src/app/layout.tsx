@@ -34,8 +34,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    template: '%s | felix ha',
-    default: 'felix ha',
+    template: `%s | ${siteName}`,
+    default: siteName,
   },
   description,
   keywords: ['Felix Ha', 'portfolio', 'software engineer', 'designer', 'web development', 'UI design', 'hardware'],
@@ -46,12 +46,12 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: siteUrl,
     siteName,
-    title: 'felix ha',
+    title: siteName,
     description,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'felix ha',
+    title: siteName,
     description,
   },
   robots: {

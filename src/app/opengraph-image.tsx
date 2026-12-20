@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
 import { readFileSync } from "fs";
 import path from "path";
-import { siteUrl } from "@/lib/site";
+import { siteName, siteUrl } from "@/lib/site";
 
-export const alt = "felix ha: designer, engineer, maker";
+export const alt = `${siteName}: designer, engineer, maker`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const runtime = "nodejs";
@@ -101,7 +101,7 @@ export default function Image() {
               fontFamily: "GeistMono",
             }}
           >
-            felix ha
+            {siteName}
           </div>
 
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
