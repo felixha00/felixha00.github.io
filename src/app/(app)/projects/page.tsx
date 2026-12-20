@@ -5,8 +5,7 @@ import { Suspense } from "react";
 import { PROJECTS_QUERY } from "@/sanity/lib/queries";
 import { client } from "@/sanity/lib/client";
 import { PageTransition } from "@/components/common/PageTransition";
-import ProjectGallery from "@/components/ProjectGallery";
-import { Skeleton } from "@/components/ui/skeleton";
+import ProjectGallery, { ProjectGalleryFallback } from "@/components/ProjectGallery";
 
 
 export const metadata: Metadata = {
@@ -28,32 +27,17 @@ export const metadata: Metadata = {
 
 export const revalidate = 60; // ISR: Revalidate every 60 seconds
 
-function ProjectGalleryFallback() {
-    return (
-        <div className="flex flex-col gap-section">
-            <div className="flex flex-wrap gap-cluster">
-                {Array.from({ length: 5 }, (_, index) => (
-                    <Skeleton key={index} className="h-7 w-28" />
-                ))}
-            </div>
-            <div className="grid grid-cols-1 gap-section md:grid-cols-2 lg:grid-cols-3">
-                {Array.from({ length: 6 }, (_, index) => (
-                    <Skeleton key={index} className="aspect-[4/3] w-full" />
-                ))}
-            </div>
-        </div>
-    );
-}
-
 export default async function ProjectsPage() {
     const projects = await client.fetch(PROJECTS_QUERY);
 
     return (
         <PageTransition>
             <main className="flex flex-1 flex-col p-gutter pt-navbar">
-                {/* Suspense required: ProjectGallery uses useSearchParams(), which causes a CSR bailout */}
-                <Suspense fallback={<ProjectGalleryFallback />}>
-                    {/* Fades the cards in over the skeletons. */}
+                {/* NOTE: hidden, because the design shows no page title; crawlers and screen readers still need one. */}
+                <h1 className="sr-only">Projects</h1>
+                {/* ProjectGallery reads the filter with useSearchParams(), so the static HTML holds only this fallback. */}
+                <Suspense fallback={<ProjectGalleryFallback projects={projects} />}>
+                    {/* Fades the filtered gallery in over the fallback. */}
                     <PageTransition>
                         <ProjectGallery projects={projects} />
                     </PageTransition>

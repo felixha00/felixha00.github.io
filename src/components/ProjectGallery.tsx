@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
     Empty,
     EmptyContent,
@@ -38,8 +39,56 @@ function CardEntrance({ index, children }: { index: number; children: React.Reac
     );
 }
 
+/** The frame of the gallery and its fallback, so swapping one for the other doesn't move anything. */
+function GalleryLayout({ filters, children }: { filters: React.ReactNode; children: React.ReactNode }) {
+    return (
+        <div className="flex flex-1 grow flex-col gap-section">
+            {filters}
+            <div className="flex flex-1 flex-col">{children}</div>
+        </div>
+    );
+}
+
+function ProjectGrid({ projects }: { projects: Project[] }) {
+    return (
+        <div className="grid grid-cols-1 gap-section md:grid-cols-2 lg:grid-cols-3">
+            {projects.map((project, index) => (
+                <CardEntrance key={project._id} index={index}>
+                    <ProjectCard
+                        project={project}
+                        imageSizes={CARD_IMAGE_SIZES}
+                        imageLoading={index < FIRST_ROW_COUNT ? "eager" : "lazy"}
+                    />
+                </CardEntrance>
+            ))}
+        </div>
+    );
+}
+
 interface ProjectGalleryProps {
     projects: Project[];
+}
+
+/**
+ * The gallery before it reads the URL's filter, and all the static HTML holds: every project, so crawlers can
+ * follow each one. The filters stay skeletons, because they can't work yet and would show "All" while the URL
+ * asks for a category.
+ */
+export function ProjectGalleryFallback({ projects }: ProjectGalleryProps) {
+    return (
+        <GalleryLayout
+            filters={
+                <div className="flex flex-wrap gap-cluster">
+                    {/* One for "All" and one per category. */}
+                    {Array.from({ length: PROJECT_CATEGORIES.length + 1 }, (_, index) => (
+                        <Skeleton key={index} className="h-7 w-28" />
+                    ))}
+                </div>
+            }
+        >
+            <ProjectGrid projects={projects} />
+        </GalleryLayout>
+    );
 }
 
 export default function ProjectGallery({ projects }: ProjectGalleryProps) {
@@ -107,79 +156,69 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
     };
 
     return (
-        <div className="flex flex-1 grow flex-col gap-section">
-            <div className="flex flex-col items-stretch justify-between gap-stack md:flex-row md:items-center">
-                <ToggleGroup
-                    type="single"
-                    value={activeCategory}
-                    onValueChange={(value) => {
-                        if (value) handleCategoryChange(value);
-                    }}
-                    variant="outline"
-                    size="sm"
-                    spacing={1}
-                    className="flex-wrap justify-start"
-                >
-                    <ToggleGroupItem value="all">
-                        <SquaresFourIcon data-icon="inline-start" />
-                        All
-                        <span className="ml-inline font-mono text-3xs tabular-nums opacity-45">
-                            {categoryCounts.all ?? 0}
-                        </span>
-                    </ToggleGroupItem>
-                    {PROJECT_CATEGORIES.map((cat) => {
-                        const Icon = cat.icon;
+        <GalleryLayout
+            filters={
+                <div className="flex flex-col items-stretch justify-between gap-stack md:flex-row md:items-center">
+                    <ToggleGroup
+                        type="single"
+                        value={activeCategory}
+                        onValueChange={(value) => {
+                            if (value) handleCategoryChange(value);
+                        }}
+                        variant="outline"
+                        size="sm"
+                        spacing={1}
+                        className="flex-wrap justify-start"
+                    >
+                        <ToggleGroupItem value="all">
+                            <SquaresFourIcon data-icon="inline-start" />
+                            All
+                            <span className="ml-inline font-mono text-3xs tabular-nums opacity-45">
+                                {categoryCounts.all ?? 0}
+                            </span>
+                        </ToggleGroupItem>
+                        {PROJECT_CATEGORIES.map((cat) => {
+                            const Icon = cat.icon;
 
-                        return (
-                            <ToggleGroupItem key={cat.slug} value={cat.slug}>
-                                <Icon data-icon="inline-start" />
-                                {cat.title}
-                                <span className="ml-inline font-mono text-3xs tabular-nums opacity-45">
-                                    {categoryCounts[cat.slug] ?? 0}
-                                </span>
-                            </ToggleGroupItem>
-                        );
-                    })}
-                </ToggleGroup>
-            </div>
-
-            <div className="flex flex-1 flex-col">
-                {filteredProjects.length === 0 ? (
-                    <Empty className="group">
-                        <EmptyHeader>
-                            <EmptyMedia>
-                                {/* Keyed, so each category prints its icon anew. */}
-                                <StateIcon
-                                    key={activeCategory}
-                                    icon={emptyCategory?.icon ?? MagnifyingGlassIcon}
-                                    motion={emptyCategory?.motion}
-                                />
-                            </EmptyMedia>
-                            <EmptyTitle className="font-display text-3xl tracking-normal">No projects found</EmptyTitle>
-                            <EmptyDescription>
-                                Nothing matches this filter yet.
-                            </EmptyDescription>
-                        </EmptyHeader>
-                        <EmptyContent>
-                            <Button variant="ghost" onClick={clearFilters}>
-                                Show all projects
-                            </Button>
-                        </EmptyContent>
-                    </Empty>
-                ) : (
-                    <div className="grid grid-cols-1 gap-section md:grid-cols-2 lg:grid-cols-3">
-                        {filteredProjects.map((project, index) => (
-                            <CardEntrance key={project._id} index={index}>
-                                <ProjectCard
-                                    project={project}
-                                    imageSizes={CARD_IMAGE_SIZES}
-                                    imageLoading={index < FIRST_ROW_COUNT ? "eager" : "lazy"}
-                                />
-                            </CardEntrance>
-                        ))}
-                    </div>
-                )}
-            </div>
-        </div>
+                            return (
+                                <ToggleGroupItem key={cat.slug} value={cat.slug}>
+                                    <Icon data-icon="inline-start" />
+                                    {cat.title}
+                                    <span className="ml-inline font-mono text-3xs tabular-nums opacity-45">
+                                        {categoryCounts[cat.slug] ?? 0}
+                                    </span>
+                                </ToggleGroupItem>
+                            );
+                        })}
+                    </ToggleGroup>
+                </div>
+            }
+        >
+            {filteredProjects.length === 0 ? (
+                <Empty className="group">
+                    <EmptyHeader>
+                        <EmptyMedia>
+                            {/* Keyed, so each category prints its icon anew. */}
+                            <StateIcon
+                                key={activeCategory}
+                                icon={emptyCategory?.icon ?? MagnifyingGlassIcon}
+                                motion={emptyCategory?.motion}
+                            />
+                        </EmptyMedia>
+                        <EmptyTitle className="font-display text-3xl tracking-normal">No projects found</EmptyTitle>
+                        <EmptyDescription>
+                            Nothing matches this filter yet.
+                        </EmptyDescription>
+                    </EmptyHeader>
+                    <EmptyContent>
+                        <Button variant="ghost" onClick={clearFilters}>
+                            Show all projects
+                        </Button>
+                    </EmptyContent>
+                </Empty>
+            ) : (
+                <ProjectGrid projects={filteredProjects} />
+            )}
+        </GalleryLayout>
     );
 }
