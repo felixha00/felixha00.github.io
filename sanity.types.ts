@@ -627,6 +627,17 @@ export type PROJECT_SLUGS_QUERY_RESULT = Array<{
 }>;
 
 // Source: src/sanity/lib/queries.ts
+// Variable: SITEMAP_QUERY
+// Query: {  "profile": *[_type == "profile"][0]._updatedAt,  "projects": *[_type == "project" && defined(slug.current) && coalesce(hidden, false) == false]{    "slug": slug.current,    _updatedAt  }}
+export type SITEMAP_QUERY_RESULT = {
+  profile: string | null;
+  projects: Array<{
+    slug: string;
+    _updatedAt: string;
+  }>;
+};
+
+// Source: src/sanity/lib/queries.ts
 // Variable: PROJECTS_QUERY
 // Query: *[_type == "project" && coalesce(hidden, false) == false] | order(date desc) {  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  for->{    name,  }}
 export type PROJECTS_QUERY_RESULT = Array<{
@@ -655,9 +666,10 @@ export type PROJECTS_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROJECT_QUERY
-// Query: *[_type == "project" && slug.current == $slug && coalesce(hidden, false) == false][0]{  _id,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  date,  isCurrent,  url,  tags,  roles,  stack,  links,  content[]{    ...,    _type == "video" => {      "fileUrl": file.asset->url    }  },  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
+// Query: *[_type == "project" && slug.current == $slug && coalesce(hidden, false) == false][0]{  _id,  _updatedAt,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  date,  isCurrent,  url,  tags,  roles,  stack,  links,  content[]{    ...,    _type == "video" => {      "fileUrl": file.asset->url    }  },  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
 export type PROJECT_QUERY_RESULT = {
   _id: string;
+  _updatedAt: string;
   title: string | null;
   slug: Slug | null;
   category: "biz" | "hdw" | "sfw" | "viz" | null;

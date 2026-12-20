@@ -9,6 +9,15 @@ export const PROJECT_SLUGS_QUERY = groq`*[_type == "project" && defined(slug.cur
   "slug": slug.current
 }`;
 
+// When each page's content last changed, for the sitemap.
+export const SITEMAP_QUERY = groq`{
+  "profile": *[_type == "profile"][0]._updatedAt,
+  "projects": *[_type == "project" && defined(slug.current) && coalesce(hidden, false) == false]{
+    "slug": slug.current,
+    _updatedAt
+  }
+}`;
+
 // What ProjectCard shows.
 const PROJECT_CARD = `{
   _id,
@@ -32,6 +41,7 @@ export const PROJECTS_QUERY = groq`${PROJECT_LIST} ${PROJECT_CARD}`;
 // get a specific project by slug
 export const PROJECT_QUERY = groq`*[_type == "project" && slug.current == $slug && coalesce(hidden, false) == false][0]{
   _id,
+  _updatedAt,
   title,
   slug,
   category,

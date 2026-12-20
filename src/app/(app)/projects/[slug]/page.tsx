@@ -1,10 +1,13 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 
+import { JsonLd } from "@/components/common/JsonLd";
 import ProjectPage from "@/components/ProjectPage";
 import { renderWriteup } from "@/components/project/ArticleBlocks";
 import { renderReadme } from "@/components/project/ReadmeArticle";
 import { fetchReadme } from "@/lib/readme";
+import { openGraphBase } from "@/lib/site";
+import { projectJsonLd } from "@/lib/structured-data";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import {
@@ -22,6 +25,10 @@ export const revalidate = 60; // Same as the project list, so edits in Sanity sh
 const getProject = cache((slug: string) =>
     client.fetch<PROJECT_QUERY_RESULT>(PROJECT_QUERY, { slug })
 );
+
+/** The project's share image, sized for Open Graph cards. */
+const shareImage = (project: NonNullable<PROJECT_QUERY_RESULT>) =>
+    project.image ? urlFor(project.image).width(1200).height(630).url() : undefined;
 
 /** The project after this one in the list, starting over at the end. Null when it is the only one. */
 async function getNextProject(slug: string) {
@@ -50,7 +57,7 @@ export async function generateMetadata(props: PageProps) {
 
     const title = project.title ?? undefined;
     const description = project.summary ?? undefined;
-    const ogImage = project.image ? urlFor(project.image).width(1200).height(630).url() : undefined;
+    const ogImage = shareImage(project);
 
     return {
         title,
@@ -59,15 +66,17 @@ export async function generateMetadata(props: PageProps) {
             canonical: `/projects/${slug}`,
         },
         openGraph: {
+            ...openGraphBase,
+            url: `/projects/${slug}`,
             title,
             description,
-            images: ogImage ? [ogImage] : [],
+            ...(ogImage && { images: [ogImage] }),
         },
         twitter: {
             card: "summary_large_image",
             title,
             description,
-            images: ogImage ? [ogImage] : [],
+            ...(ogImage && { images: [ogImage] }),
         },
     };
 }
@@ -83,11 +92,14 @@ export default async function Page(props: PageProps) {
     const readme = project.readmeUrl ? await fetchReadme(project.readmeUrl) : null;
 
     return (
-        <ProjectPage
-            project={project}
-            writeup={renderWriteup(project.content)}
-            readme={readme && renderReadme(readme)}
-            next={next}
-        />
+        <>
+            <JsonLd data={projectJsonLd(project, slug, shareImage(project))} />
+            <ProjectPage
+                project={project}
+                writeup={renderWriteup(project.content)}
+                readme={readme && renderReadme(readme)}
+                next={next}
+            />
+        </>
     );
 }

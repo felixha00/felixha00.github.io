@@ -1,7 +1,9 @@
+import { getProjectDateYear } from "./project-date";
 import { siteDescription, siteName, siteOwner, siteUrl } from "./site";
 
 // Schema.org data for search engines and AI answers. Google reads the home page as a
-// ProfilePage: https://developers.google.com/search/docs/appearance/structured-data/profile-page
+// ProfilePage (https://developers.google.com/search/docs/appearance/structured-data/profile-page)
+// and a project page's trail as breadcrumbs (https://developers.google.com/search/docs/appearance/structured-data/breadcrumb).
 
 /** The part of a home page section this module reads: its links, if it is a links section. */
 type Section = { _type: string; links?: { url?: string | null; isProfile?: boolean | null }[] | null };
@@ -49,6 +51,51 @@ export function homeJsonLd(sections: Section[]) {
                 url: siteUrl,
                 description: siteDescription,
                 ...(sameAs.length > 0 && { sameAs }),
+            },
+        ],
+    };
+}
+
+/** The part of a project this module reads. */
+type Project = {
+    title: string | null;
+    summary: string | null;
+    date: string | null;
+    _updatedAt: string;
+};
+
+/**
+ * A project page's graph: the work, Felix, and the home / projects / project trail the page shows.
+ * Felix is a `contributor`, not the `creator`, because some projects were team work.
+ */
+export function projectJsonLd(project: Project, slug: string, image: string | undefined) {
+    const url = `${siteUrl}/projects/${slug}`;
+    const name = project.title ?? slug;
+    const year = getProjectDateYear(project.date);
+    return {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CreativeWork",
+                "@id": `${url}#work`,
+                url,
+                name,
+                ...(project.summary && { description: project.summary }),
+                ...(image && { image }),
+                ...(year && { dateCreated: year }),
+                dateModified: project._updatedAt,
+                contributor: { "@id": personId },
+                isPartOf: { "@id": websiteId },
+            },
+            // Named here too, because the full Person node is only on the home page.
+            { "@type": "Person", "@id": personId, name: siteOwner, url: siteUrl },
+            {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                    { "@type": "ListItem", position: 1, name: "home", item: siteUrl },
+                    { "@type": "ListItem", position: 2, name: "projects", item: `${siteUrl}/projects` },
+                    { "@type": "ListItem", position: 3, name },
+                ],
             },
         ],
     };
