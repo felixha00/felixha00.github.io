@@ -12,13 +12,21 @@ export const siteOwner = "Felix Ha";
 export const siteDescription =
     "Felix Ha is a designer, engineer and maker who takes ideas all the way to shipped products, across software, hardware and ventures.";
 
+/** The site's share card, drawn by `app/opengraph-image.tsx`. */
+export const siteCard = {
+    url: "/opengraph-image",
+    width: 1200,
+    height: 630,
+    alt: `${siteName}: designer, engineer, maker`,
+};
+
 /**
  * Open Graph fields every page shares. Next replaces a parent's `openGraph` whole when a page sets its own,
- * so each page spreads this in. The image is the site card from `app/opengraph-image.tsx`; pages with their own replace it.
+ * so each page spreads this in. Pages with an image of their own replace the site card.
  */
 export const openGraphBase = {
     type: "website",
     locale: "en_US",
     siteName,
-    images: "/opengraph-image",
+    images: siteCard,
 } satisfies Metadata["openGraph"];

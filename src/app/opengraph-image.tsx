@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
 import { readFileSync } from "fs";
 import path from "path";
-import { siteName, siteUrl } from "@/lib/site";
+import { siteCard, siteName, siteUrl } from "@/lib/site";
 
-export const alt = `${siteName}: designer, engineer, maker`;
-export const size = { width: 1200, height: 630 };
+export const alt = siteCard.alt;
+export const size = { width: siteCard.width, height: siteCard.height };
 export const contentType = "image/png";
 export const runtime = "nodejs";
 
