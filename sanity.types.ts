@@ -171,6 +171,7 @@ export type Experience = {
   _updatedAt: string;
   _rev: string;
   company?: string;
+  kind?: "work" | "education";
   role?: string;
   logo?: {
     asset?: SanityImageAssetReference;
@@ -834,7 +835,7 @@ export type PROJECT_SEQUENCE_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROFILE_QUERY
-// Query: *[_type == "profile"][0] {  sections[]{    ...,    _type == "timelineSection" => {      "entries": entries[]->{ _id, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }    },    _type == "projectsSection" => {      "projects": projects[coalesce(@->hidden, false) == false]->{  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  for->{    name,  }}    }  }}
+// Query: *[_type == "profile"][0] {  sections[]{    ...,    _type == "timelineSection" => {      "entries": entries[]->{ _id, kind, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }    },    _type == "projectsSection" => {      "projects": projects[coalesce(@->hidden, false) == false]->{  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  for->{    name,  }}    }  }}
 export type PROFILE_QUERY_RESULT = {
   sections: Array<
     | {
@@ -910,6 +911,7 @@ export type PROFILE_QUERY_RESULT = {
         title?: string;
         entries: Array<{
           _id: string;
+          kind: "education" | "work" | null;
           company: string | null;
           role: string | null;
           startDate: string | null;

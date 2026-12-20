@@ -86,7 +86,7 @@ export const PROFILE_QUERY = groq`*[_type == "profile"][0] {
   sections[]{
     ...,
     _type == "timelineSection" => {
-      "entries": entries[]->{ _id, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }
+      "entries": entries[]->{ _id, kind, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }
     },
     _type == "projectsSection" => {
       "projects": projects[coalesce(@->hidden, false) == false]->${PROJECT_CARD}

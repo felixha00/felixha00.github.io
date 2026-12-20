@@ -12,6 +12,22 @@ export const experienceType = defineType({
             validation: (rule) => rule.required(),
         }),
         defineField({
+            name: 'kind',
+            title: 'Kind',
+            description: 'Search engines and AI answers read work as an employer and education as a school.',
+            type: 'string',
+            options: {
+                list: [
+                    { title: 'Work', value: 'work' },
+                    { title: 'Education', value: 'education' },
+                ],
+                layout: 'radio',
+                direction: 'horizontal',
+            },
+            initialValue: 'work',
+            validation: (rule) => rule.required(),
+        }),
+        defineField({
             name: 'role',
             title: 'Role / Degree',
             type: 'string',

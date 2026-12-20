@@ -5,8 +5,12 @@ import { siteDescription, siteName, siteOwner, siteUrl } from "./site";
 // ProfilePage (https://developers.google.com/search/docs/appearance/structured-data/profile-page)
 // and a project page's trail as breadcrumbs (https://developers.google.com/search/docs/appearance/structured-data/breadcrumb).
 
-/** The part of a home page section this module reads: its links, if it is a links section. */
-type Section = { _type: string; links?: { url?: string | null; isProfile?: boolean | null }[] | null };
+/** The parts of a home page section this module reads: a links section's links and a timeline's entries. */
+type Section = {
+    _type: string;
+    links?: { url?: string | null; isProfile?: boolean | null }[] | null;
+    entries?: { kind: "work" | "education" | null; company: string | null; isCurrent: boolean | null }[] | null;
+};
 
 const personId = `${siteUrl}/#person`;
 const websiteId = `${siteUrl}/#website`;
@@ -23,9 +27,19 @@ function profileUrls(sections: Section[]): string[] {
     return [...new Set(urls)];
 }
 
+/** The organisations of the home timeline's entries that match, by name and without repeats. */
+function organizations(sections: Section[], matches: (entry: NonNullable<Section["entries"]>[number]) => boolean) {
+    const names = sections
+        .flatMap((section) => (section._type === "timelineSection" ? (section.entries ?? []) : []))
+        .flatMap((entry) => (entry.company && matches(entry) ? [entry.company] : []));
+    return [...new Set(names)].map((name) => ({ "@type": "Organization", name }));
+}
+
 /** The home page's graph: the site, the page, and Felix as the person it is about. */
 export function homeJsonLd(sections: Section[]) {
     const sameAs = profileUrls(sections);
+    const worksFor = organizations(sections, (entry) => entry.kind === "work" && Boolean(entry.isCurrent));
+    const alumniOf = organizations(sections, (entry) => entry.kind === "education" && !entry.isCurrent);
     return {
         "@context": "https://schema.org",
         "@graph": [
@@ -51,6 +65,8 @@ export function homeJsonLd(sections: Section[]) {
                 url: siteUrl,
                 description: siteDescription,
                 ...(sameAs.length > 0 && { sameAs }),
+                ...(worksFor.length > 0 && { worksFor }),
+                ...(alumniOf.length > 0 && { alumniOf }),
             },
         ],
     };

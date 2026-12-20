@@ -961,6 +961,23 @@
         },
         "optional": true
       },
+      "kind": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "work"
+            },
+            {
+              "type": "string",
+              "value": "education"
+            }
+          ]
+        },
+        "optional": true
+      },
       "role": {
         "type": "objectAttribute",
         "value": {
