@@ -1,14 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSelectedLayoutSegments } from "next/navigation";
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import { animate, motion } from "motion/react";
 
 const MotionLink = motion.create(Link);
 
 export default function MiniSidebar() {
-    const pathname = usePathname();
+    // NOTE: crumbs come from the matched route tree, not usePathname(). When Vercel regenerates the
+    // ISR home page it renders with the request URL `/index`, so the pathname there is "/index" while
+    // the route tree is still the home page. The segments are those below the layout that renders
+    // this sidebar, `(app)/layout.tsx`.
+    const segments = useSelectedLayoutSegments();
+    // A catch-all route arrives as one joined segment ("a/b"), so the path is rebuilt and split again
+    // to give each part its own crumb. Route groups are folders, not part of the address.
+    const route = segments.filter((segment) => !segment.startsWith("(")).join("/");
     const [docHeight, setDocHeight] = useState(0);
 
     const sidebarRef = useRef<HTMLElement>(null);
@@ -19,13 +26,13 @@ export default function MiniSidebar() {
     const setRulerYRef = useRef<((value: number) => void) | null>(null);
 
     const items = useMemo(() => {
-        const segments = pathname.split("/").filter((item) => item !== "");
-        const breadcrumbs = segments.map((segment, index) => ({
-            name: segment.replace(/-/g, " "),
-            href: "/" + segments.slice(0, index + 1).join("/"),
+        const parts = route.split("/").filter((part) => part !== "");
+        const breadcrumbs = parts.map((part, index) => ({
+            name: part.replace(/-/g, " "),
+            href: "/" + parts.slice(0, index + 1).join("/"),
         }));
         return [{ name: "home", href: "/" }, ...breadcrumbs];
-    }, [pathname]);
+    }, [route]);
 
     // Nav item animation + ruler slide-back on route change
     useEffect(() => {
@@ -43,7 +50,7 @@ export default function MiniSidebar() {
 
             return () => controls.stop();
         }
-    }, [pathname]);
+    }, [route]);
 
     // Direct scroll sync — no lerp, ruler matches scroll position exactly
     useEffect(() => {
