@@ -7,7 +7,7 @@ test("reads a report and counts its VMs", () => {
         system: { name: "pve", status: "online", nodes: 1 },
         metrics: { cpuPct: 8.1, memoryPct: "70.7%", gpuPct: 0 },
         storagePools: [{ name: "local", usedPct: 25.1, usedText: "23.6G", totalText: "93.9G" }],
-        vms: { items: [{ name: "a", status: "running" }, { name: "b", status: "stopped" }] },
+        vms: { items: [{ name: "private-a", status: "running" }, { name: "private-b", status: "stopped" }] },
     });
     expect(status).toMatchObject({
         source: "live",
@@ -15,8 +15,9 @@ test("reads a report and counts its VMs", () => {
         storagePools: [{ name: "local", usedPct: 25.1, used: "23.6G", total: "93.9G" }],
         vms: { running: 1, total: 2 },
     });
+    expect(JSON.stringify(status)).not.toContain("private");
 });
 
 test.each([null, [], "text", {}])("survives a report without data: %j", (raw) => {
-    expect(normalizeHomelab(raw)).toMatchObject({ storagePools: [], vms: { total: 0, items: [] } });
+    expect(normalizeHomelab(raw)).toMatchObject({ storagePools: [], vms: { running: 0, total: 0 } });
 });

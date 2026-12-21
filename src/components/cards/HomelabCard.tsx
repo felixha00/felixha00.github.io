@@ -132,8 +132,8 @@ function StoragePoolValue({ pool }: { pool: HomelabStatus["storagePools"][number
 }
 
 function VmRail({ running, total }: HomelabStatus["vms"]) {
-  const safeTotal = Math.max(0, Math.round(total ?? 0));
-  const safeRunning = Math.max(0, Math.min(safeTotal, Math.round(running ?? 0)));
+  const safeTotal = Math.max(0, Math.round(total));
+  const safeRunning = Math.max(0, Math.min(safeTotal, Math.round(running)));
   const visibleTotal = Math.max(1, Math.min(safeTotal || 10, 16));
   const activeVisible = Math.round((safeRunning / Math.max(safeTotal, 1)) * visibleTotal);
 
@@ -217,18 +217,13 @@ export function HomelabCard() {
   if (!data) return <HomelabSkeleton />;
 
   const status = data.system.status || "unknown";
-  const vmTotal = data.vms.total ?? 0;
-  const vmRunning = data.vms.running ?? 0;
+  const { running: vmRunning, total: vmTotal } = data.vms;
   const isPlaceholder = data.source === "placeholder";
 
   const updatedAtMs = data.updatedAt ? Date.parse(data.updatedAt) : null;
 
   const sortedPools = [...pools].sort(
     (a, b) => capacityToBytes(b.total) - capacityToBytes(a.total)
-  );
-  // VMs that aren't running come first, so a short list never hides a problem.
-  const vmItems = [...(data.vms.items ?? [])].sort(
-    (a, b) => Number(statusTone(a.status) === "ok") - Number(statusTone(b.status) === "ok")
   );
 
   return (
@@ -310,27 +305,6 @@ export function HomelabCard() {
           >
             VMs
           </DataCardLabel>
-          {vmItems.length > 0 ? (
-            <DataCardFacts>
-              {vmItems.map((vm, i) => {
-                const tone = statusTone(vm.status);
-                return (
-                  <DataCardFact
-                    key={`${vm.name}-${vm.node ?? "node"}`}
-                    label={vm.name}
-                    priority={5}
-                    extra={i >= DEFAULT_ROWS}
-                  >
-                    {tone === "ok" ? (
-                      (vm.type ?? vm.status)
-                    ) : (
-                      <Status tone={tone}>{vm.status}</Status>
-                    )}
-                  </DataCardFact>
-                );
-              })}
-            </DataCardFacts>
-          ) : null}
         </DataCardSection>
       </DataCardColumns>
     </DataCard>

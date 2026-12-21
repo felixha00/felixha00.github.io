@@ -21,16 +21,8 @@ export type HomelabStatus = {
     used?: string | null;
     total?: string | null;
   }[];
-  vms: {
-    running?: number | null;
-    total?: number | null;
-    items?: {
-      name: string;
-      status: string;
-      type?: string | null;
-      node?: string | null;
-    }[];
-  };
+  /** Only counts: the answer is public, and names would tell which services run here. */
+  vms: { running: number; total: number };
 };
 
 type RecordLike = Record<string, unknown>;
@@ -56,16 +48,7 @@ export const placeholderStatus: HomelabStatus = {
     { name: "nvme", usedPct: 48, status: "ok", used: "880G", total: "1.8T" },
     { name: "backup", usedPct: 71, status: "sync", used: "5.7T", total: "8T" },
   ],
-  vms: {
-    running: 8,
-    total: 10,
-    items: [
-      { name: "proxy", status: "running", type: "lxc" },
-      { name: "media", status: "running", type: "vm" },
-      { name: "lab-db", status: "running", type: "vm" },
-      { name: "builder", status: "stopped", type: "vm" },
-    ],
-  },
+  vms: { running: 8, total: 10 },
 };
 
 function objectFrom(value: unknown): RecordLike {
@@ -128,14 +111,10 @@ export function normalizeHomelab(raw: unknown): HomelabStatus {
     total: stringFrom(pool.totalText, pool.totalLabel, pool.totalBytesHuman, pool.totalDisplay),
   }));
 
-  const vmItems = arrayFrom(vmItemsSource).map((vm) => ({
-    name: stringFrom(vm.name, vm.id, vm.vmid) ?? "vm",
-    status: stringFrom(vm.status, vm.state) ?? "unknown",
-    type: stringFrom(vm.type, vm.kind),
-    node: stringFrom(vm.node, vm.host),
-  }));
-
-  const runningFromItems = vmItems.filter((vm) => vm.status.toLowerCase() === "running").length;
+  const vmItems = arrayFrom(vmItemsSource);
+  const runningFromItems = vmItems.filter(
+    (vm) => stringFrom(vm.status, vm.state)?.toLowerCase() === "running"
+  ).length;
 
   return {
     source: "live",
@@ -163,7 +142,6 @@ export function normalizeHomelab(raw: unknown): HomelabStatus {
     vms: {
       running: numberFrom(vms.running, vms.runningCount) ?? runningFromItems,
       total: numberFrom(vms.total, vms.totalCount) ?? vmItems.length,
-      items: vmItems,
     },
   };
 }
