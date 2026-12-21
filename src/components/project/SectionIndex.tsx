@@ -7,7 +7,8 @@ import type { ArticleSection } from "@/lib/article-sections";
 // Short articles don't need an index.
 const MIN_SECTIONS = 3;
 
-// A section is current once its heading passes this share of the window height.
+// A section is current once its heading passes this share of the window height. Near the end of the page, where the
+// last headings can't scroll that far up, the line moves down to meet them.
 const READING_LINE = 0.35;
 
 /** The article's table of contents: a bar above the text that stays in view and marks the current section. */
@@ -31,12 +32,16 @@ export function SectionIndex({ sections }: { sections: ArticleSection[] }) {
         let request = 0;
         const update = () => {
             request = 0;
-            const line = window.innerHeight * READING_LINE;
-            const passed = sections.filter(({ id }) => {
-                const heading = document.getElementById(id);
-                return heading && heading.getBoundingClientRect().top <= line;
+            const { innerHeight, scrollY } = window;
+            const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+            const line = Math.max(innerHeight * READING_LINE, innerHeight - left);
+            const passed = sections.flatMap(({ id }) => {
+                const top = document.getElementById(id)?.getBoundingClientRect().top;
+                return top !== undefined && top <= line ? [{ id, top }] : [];
             });
-            setCurrentId(passed.at(-1)?.id ?? null);
+            // Short sections share the screen. The one the visitor picked is current while its heading is in view.
+            const picked = passed.find(({ id, top }) => top >= 0 && `#${encodeURIComponent(id)}` === window.location.hash);
+            setCurrentId((picked ?? passed.at(-1))?.id ?? null);
         };
         const schedule = () => {
             request ||= requestAnimationFrame(update);
@@ -45,10 +50,12 @@ export function SectionIndex({ sections }: { sections: ArticleSection[] }) {
         schedule();
         window.addEventListener("scroll", schedule, { passive: true });
         window.addEventListener("resize", schedule);
+        window.addEventListener("hashchange", schedule);
         return () => {
             cancelAnimationFrame(request);
             window.removeEventListener("scroll", schedule);
             window.removeEventListener("resize", schedule);
+            window.removeEventListener("hashchange", schedule);
         };
     }, [sections, visible]);
 
