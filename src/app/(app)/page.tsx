@@ -21,7 +21,7 @@ export default async function Page() {
   const sections = await getHomeSections();
   return (
     <PageTransition>
-      <JsonLd data={homeJsonLd(sections)} />
+      <JsonLd data={homeJsonLd(sections, new Date())} />
       <HomePage sections={sections} />
     </PageTransition>
   );

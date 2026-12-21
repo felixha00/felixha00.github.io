@@ -41,11 +41,11 @@ function organizations(sections: Section[], matches: (entry: Entry) => boolean) 
 }
 
 /** The home page's graph: the site, the page, and Felix as the person it is about. */
-export function homeJsonLd(sections: Section[]) {
+export function homeJsonLd(sections: Section[], now: Date) {
     const sameAs = profileUrls(sections);
     // Ended or not as the timeline draws it.
-    const worksFor = organizations(sections, (entry) => entry.kind === "work" && !hasEnded(entry));
-    const alumniOf = organizations(sections, (entry) => entry.kind === "education" && hasEnded(entry));
+    const worksFor = organizations(sections, (entry) => entry.kind === "work" && !hasEnded(entry, now));
+    const alumniOf = organizations(sections, (entry) => entry.kind === "education" && hasEnded(entry, now));
     return {
         "@context": "https://schema.org",
         "@graph": [

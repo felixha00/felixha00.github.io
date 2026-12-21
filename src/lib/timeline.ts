@@ -15,8 +15,9 @@ function monthPosition(date: string | null, edge: "start" | "end") {
     return Number(match[1]) + month / MONTHS;
 }
 
-/** Whether an entry is over. One without an end date hasn't ended, whether or not it is marked as ongoing. */
-export const hasEnded = (entry: Omit<Dated, "startDate">) => !entry.isCurrent && Boolean(entry.endDate);
+/** Whether an entry is over: its end date has passed and it isn't marked as ongoing. */
+export const hasEnded = ({ endDate, isCurrent }: Omit<Dated, "startDate">, now: Date) =>
+    !isCurrent && endDate !== null && endDate < now.toISOString().slice(0, 10);
 
 /**
  * Places dated entries on one scale that starts with the first year and ends today, or with the last
@@ -27,8 +28,10 @@ export function createTimeline<Entry extends Dated>(entries: Entry[], now: Date)
     const spans = entries.flatMap((entry) => {
         const start = monthPosition(entry.startDate, "start");
         if (start === null) return [];
-        const ended = hasEnded(entry) ? monthPosition(entry.endDate, "end") : null;
-        return [{ entry, start, end: Math.max(start, ended ?? today), ongoing: ended === null }];
+        const ended = hasEnded(entry, now) ? monthPosition(entry.endDate, "end") : null;
+        // An entry that ended this month would reach past today, to the end of the month.
+        const end = Math.max(start, Math.min(ended ?? today, today));
+        return [{ entry, start, end, ongoing: ended === null }];
     });
     if (spans.length === 0) return null;
 
@@ -60,14 +63,15 @@ export function createTimeline<Entry extends Dated>(entries: Entry[], now: Date)
             ongoing,
             left: percent(start - from),
             width: percent(end - start),
-            period: formatPeriod(entry, ongoing),
+            period: formatPeriod(entry),
         })),
     };
 }
 
-function formatPeriod({ startDate, endDate }: Dated, ongoing: boolean) {
+/** A known end is written out, also when it is still ahead. */
+function formatPeriod({ startDate, endDate, isCurrent }: Dated) {
     const start = startDate?.slice(0, 4);
-    const end = ongoing ? "Now" : endDate?.slice(0, 4);
+    const end = isCurrent || !endDate ? "Now" : endDate.slice(0, 4);
     return start === end ? start : `${start} – ${end}`;
 }
 

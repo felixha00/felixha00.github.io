@@ -17,7 +17,7 @@ test("claims only marked accounts and current employers", () => {
             _type: "timelineSection",
             entries: [job("Old", true), job("New", false), job("New", false), { kind: "education", company: "School", endDate: "2023-04-01", isCurrent: false }],
         },
-    ])["@graph"];
+    ], new Date("2026-07-01"))["@graph"];
     expect(graph.find((node) => node["@type"] === "Person")).toMatchObject({
         sameAs: ["https://github.com/x"],
         worksFor: [{ name: "New" }],
