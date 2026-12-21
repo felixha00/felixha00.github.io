@@ -32,6 +32,7 @@ import {
   visitorTimeZone,
 } from "@/lib/local-time";
 import { calcSolarElevation, daysUntilPhase, getMoonPhase, nextSolstice } from "@/lib/sky";
+import { useCopied } from "@/hooks/use-copied";
 import { useWeather } from "@/live/use-weather";
 import type { Weather } from "@/live/weather";
 import { ClockIcon } from "@phosphor-icons/react";
@@ -213,7 +214,7 @@ export function TimeCard() {
   const moon = getMoonPhase(now);
   const { data: weather, unavailable: sunError } = useWeather();
   const sunTimes = weather && readSunTimes(weather);
-  const [epochCopied, setEpochCopied] = useState(false);
+  const { copied: epochCopied, copy } = useCopied();
   const [visitorTz, setVisitorTz] = useState<string | null>(null);
 
   // After mounting, because the server can't know it.
@@ -221,13 +222,6 @@ export function TimeCard() {
     const detect = () => setVisitorTz(visitorTimeZone());
     detect();
   }, []);
-
-  function handleCopyEpoch() {
-    navigator.clipboard.writeText(String(extra.epoch)).then(() => {
-      setEpochCopied(true);
-      setTimeout(() => setEpochCopied(false), 1200);
-    }).catch(() => { });
-  }
 
   useEffect(() => {
     const tick = () => setNow(new Date());
@@ -345,7 +339,7 @@ export function TimeCard() {
             <DataCardFact label="Epoch" priority={7}>
               <button
                 type="button"
-                onClick={handleCopyEpoch}
+                onClick={() => copy(String(extra.epoch))}
                 aria-label="Copy epoch timestamp"
                 className="cursor-pointer underline decoration-muted-foreground/40 decoration-dotted underline-offset-2 transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
               >

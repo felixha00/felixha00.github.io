@@ -11,6 +11,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { ContactEmail } from '@/components/common/ContactEmail';
 import { DitherHover } from '@/components/common/DitherHover';
 import { Button } from '@/components/ui/button';
 import { ListIcon } from '@phosphor-icons/react';
@@ -127,6 +128,10 @@ export function NavSheet({ open, onOpenChange }: NavSheetProps) {
                         );
                     })}
                 </nav>
+
+                <div className="border-t p-card">
+                    <ContactEmail />
+                </div>
             </SheetContent>
         </Sheet>
     );
