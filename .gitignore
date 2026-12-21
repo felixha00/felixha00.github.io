@@ -20,6 +20,9 @@
 # production
 /build
 
+# recordings, see scripts/previews
+/previews/
+
 # misc
 .DS_Store
 *.pem
