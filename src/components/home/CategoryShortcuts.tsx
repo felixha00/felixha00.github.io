@@ -4,17 +4,10 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardWatermark } from "@/components/cards/CardWatermark";
-import { PROJECT_CATEGORIES } from "@/config/const";
+import { PROJECT_CATEGORIES } from "@/config/project-categories";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { CARD_STAGGER, FIRST_CARD_DELAY } from "@/components/home/entrance";
 import { useRestoredPage } from "@/components/common/RestoredPage";
-
-const DESCRIPTIONS: Record<string, string> = {
-  sfw: "Web apps, digital tools, and interactive experiences",
-  hdw: "Physical prototypes, electronics, and tangible interfaces",
-  viz: "Logos, identities, motion, and graphic systems",
-  biz: "Ventures, products, and entrepreneurial projects",
-};
 
 const containerVariants = {
   hidden: {},
@@ -85,7 +78,7 @@ export default function CategoryShortcuts() {
                       {category.title}
                     </CardTitle>
                     <CardDescription className="transition-colors duration-200 group-hover:text-background/60 hidden xl:block">
-                      {DESCRIPTIONS[category.slug]}
+                      {category.description}
                     </CardDescription>
                   </div>
                 </CardHeader>

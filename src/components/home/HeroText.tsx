@@ -1,18 +1,17 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
-import { useRef } from "react";
 
-import { FrameIcon, type FrameIconHandle } from "@/components/common/DesignerIcon";
-import { CogIcon, type CogIconHandle } from "@/components/common/EngineerIcon";
-import { BoxesIcon, type BoxesIconHandle } from "@/components/common/MakerIcon";
+import { FrameIcon } from "@/components/common/DesignerIcon";
+import { CogIcon } from "@/components/common/EngineerIcon";
+import { BoxesIcon } from "@/components/common/MakerIcon";
 
-import type { ConfettiRole } from "@/components/home/ConfettiCanvas";
+import { roleTitle, type Role } from "@/config/taxonomy";
+import { cn } from "@/lib/utils";
 import { useRestoredPage } from "@/components/common/RestoredPage";
 
 type IconHandle = { startAnimation: () => void; stopAnimation: () => void };
-type Role = ConfettiRole;
 
 function spawnConfetti(role: Role, e: React.MouseEvent | React.PointerEvent) {
   const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -49,6 +48,91 @@ function useKeycapPress(role: Role) {
 // paragraph, so the cleared area follows the lines.
 const ART_BEHIND_TEXT = 0.08;
 
+const ICONS: Record<Role, React.ComponentType<React.ComponentProps<typeof FrameIcon>>> = {
+    designer: FrameIcon,
+    engineer: CogIcon,
+    maker: BoxesIcon,
+};
+
+const KEY_COLORS: Record<Role, { key: string; icon: string }> = {
+    designer: { key: "bg-role-designer", icon: "text-role-designer-icon" },
+    engineer: { key: "bg-role-engineer", icon: "text-role-engineer-icon" },
+    maker: { key: "bg-role-maker", icon: "text-role-maker-icon" },
+};
+
+// How long an icon moves without a hover to end it, in milliseconds.
+const TAP_DURATION = 2000;
+const ENTRANCE_DURATION = 800;
+
+/** A role as a key to press: its icon moves on hover and tap, and pressing it throws confetti. */
+function RolePhrase({
+    role,
+    entrance,
+    before,
+    after,
+}: {
+    role: Role;
+    entrance: React.ComponentProps<typeof motion.span>;
+    before?: string;
+    after?: string;
+}) {
+    const restored = useRestoredPage();
+    const iconRef = useRef<IconHandle>(null);
+    const stopTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    const { y, boxShadow, press, release } = useKeycapPress(role);
+    const RoleIcon = ICONS[role];
+
+    const stop = () => {
+        clearTimeout(stopTimer.current);
+        iconRef.current?.stopAnimation();
+    };
+    const play = () => {
+        clearTimeout(stopTimer.current);
+        iconRef.current?.startAnimation();
+    };
+    const playFor = (duration: number) => {
+        play();
+        stopTimer.current = setTimeout(stop, duration);
+    };
+
+    return (
+        <motion.span
+            data-dither-clear={ART_BEHIND_TEXT}
+            className="inline-block"
+            {...entrance}
+            // NOTE: motion reports an entrance as complete even when it was skipped.
+            onAnimationComplete={() => {
+                if (!restored) playFor(ENTRANCE_DURATION);
+            }}
+        >
+            {before}
+            <motion.span className="relative inline-block" style={{ y }}>
+                <motion.span
+                    className={cn(
+                        "inline-flex items-center gap-inline rounded px-cluster py-nudge text-role-text font-medium cursor-default select-none leading-tight",
+                        KEY_COLORS[role].key
+                    )}
+                    style={{ boxShadow }}
+                    onMouseEnter={play}
+                    onMouseLeave={stop}
+                    onPointerDown={press}
+                    onPointerUp={release}
+                    onPointerLeave={release}
+                    onPointerCancel={release}
+                    onClick={(e) => {
+                        playFor(TAP_DURATION);
+                        spawnConfetti(role, e);
+                    }}
+                >
+                    <RoleIcon ref={iconRef} size={20} className={KEY_COLORS[role].icon} />
+                    {roleTitle(role)}
+                </motion.span>
+            </motion.span>
+            {after}
+        </motion.span>
+    );
+}
+
 export default function HeroText() {
     const restored = useRestoredPage();
     /** Brings a phrase in from just below. Times are in seconds. */
@@ -57,41 +141,6 @@ export default function HeroText() {
         animate: { y: 0, opacity: 1 },
         transition: { delay, duration, ease: [0.16, 1, 0.3, 1] as const },
     });
-
-    const designerRef = useRef<FrameIconHandle>(null);
-    const engineerRef = useRef<CogIconHandle>(null);
-    const makerRef = useRef<BoxesIconHandle>(null);
-    const mobileTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const designer = useKeycapPress("designer");
-    const engineer = useKeycapPress("engineer");
-    const maker = useKeycapPress("maker");
-
-    const onEnter = (ref: React.RefObject<IconHandle | null>) => ref.current?.startAnimation();
-
-    const onLeave = (ref: React.RefObject<IconHandle | null>) => {
-        if (mobileTimerRef.current) {
-            clearTimeout(mobileTimerRef.current);
-            mobileTimerRef.current = null;
-        }
-        ref.current?.stopAnimation();
-    };
-
-    const onTap = (ref: React.RefObject<IconHandle | null>) => {
-        if (mobileTimerRef.current) clearTimeout(mobileTimerRef.current);
-        ref.current?.startAnimation();
-        mobileTimerRef.current = setTimeout(() => {
-            ref.current?.stopAnimation();
-            mobileTimerRef.current = null;
-        }, 2000);
-    };
-
-    const playOnce = (ref: React.RefObject<IconHandle | null>) => {
-        // NOTE: motion reports an entrance as complete even when it was skipped.
-        if (restored) return;
-        ref.current?.startAnimation();
-        setTimeout(() => ref.current?.stopAnimation(), 800);
-    };
 
     return (
         <div className="flex flex-col gap-section">
@@ -122,78 +171,11 @@ export default function HeroText() {
                     I&apos;m a multidisciplinary
                 </motion.span>
                 {" "}
-                <motion.span
-                    data-dither-clear={ART_BEHIND_TEXT}
-                    className="inline-block"
-                    {...rise(0.36, 0.35)}
-                    onAnimationComplete={() => playOnce(designerRef)}
-                >
-                    <motion.span className="relative inline-block" style={{ y: designer.y }}>
-                        <motion.span
-                            className="inline-flex items-center gap-inline rounded px-cluster py-nudge bg-role-designer text-role-text font-medium cursor-default select-none leading-tight"
-                            style={{ boxShadow: designer.boxShadow }}
-                            onMouseEnter={() => onEnter(designerRef)}
-                            onMouseLeave={() => onLeave(designerRef)}
-                            onPointerDown={designer.press}
-                            onPointerUp={designer.release}
-                            onPointerLeave={designer.release}
-                            onPointerCancel={designer.release}
-                            onClick={(e) => { onTap(designerRef); spawnConfetti("designer", e); }}
-                        >
-                            <FrameIcon ref={designerRef} size={20} className="text-role-designer-icon" />
-                            Designer
-                        </motion.span>
-                    </motion.span>,
-                </motion.span>
+                <RolePhrase role="designer" entrance={rise(0.36, 0.35)} after="," />
                 {" "}
-                <motion.span
-                    data-dither-clear={ART_BEHIND_TEXT}
-                    className="inline-block"
-                    {...rise(0.44, 0.35)}
-                    onAnimationComplete={() => playOnce(engineerRef)}
-                >
-                    <motion.span className="relative inline-block" style={{ y: engineer.y }}>
-                        <motion.span
-                            className="inline-flex items-center gap-inline rounded px-cluster py-nudge bg-role-engineer text-role-text font-medium cursor-default select-none leading-tight"
-                            style={{ boxShadow: engineer.boxShadow }}
-                            onMouseEnter={() => onEnter(engineerRef)}
-                            onMouseLeave={() => onLeave(engineerRef)}
-                            onPointerDown={engineer.press}
-                            onPointerUp={engineer.release}
-                            onPointerLeave={engineer.release}
-                            onPointerCancel={engineer.release}
-                            onClick={(e) => { onTap(engineerRef); spawnConfetti("engineer", e); }}
-                        >
-                            <CogIcon ref={engineerRef} size={20} className="text-role-engineer-icon" />
-                            Engineer
-                        </motion.span>
-                    </motion.span>
-                </motion.span>
+                <RolePhrase role="engineer" entrance={rise(0.44, 0.35)} />
                 {" "}
-                <motion.span
-                    data-dither-clear={ART_BEHIND_TEXT}
-                    className="inline-block"
-                    {...rise(0.51, 0.35)}
-                    onAnimationComplete={() => playOnce(makerRef)}
-                >
-                    and{" "}
-                    <motion.span className="relative inline-block" style={{ y: maker.y }}>
-                        <motion.span
-                            className="inline-flex items-center gap-inline rounded px-cluster py-nudge bg-role-maker text-role-text font-medium cursor-default select-none leading-tight"
-                            style={{ boxShadow: maker.boxShadow }}
-                            onMouseEnter={() => onEnter(makerRef)}
-                            onMouseLeave={() => onLeave(makerRef)}
-                            onPointerDown={maker.press}
-                            onPointerUp={maker.release}
-                            onPointerLeave={maker.release}
-                            onPointerCancel={maker.release}
-                            onClick={(e) => { onTap(makerRef); spawnConfetti("maker", e); }}
-                        >
-                            <BoxesIcon ref={makerRef} size={20} className="text-role-maker-icon" />
-                            Maker
-                        </motion.span>
-                    </motion.span>
-                </motion.span>
+                <RolePhrase role="maker" entrance={rise(0.51, 0.35)} before="and " />
                 {" "}
                 <motion.span
                     data-dither-clear={ART_BEHIND_TEXT}

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { isRole, RoleKeycap, roleTitle } from "@/components/common/RoleKeycap";
+import { RoleKeycap } from "@/components/common/RoleKeycap";
+import { isRole, roleTitle } from "@/config/taxonomy";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/sanity/lib/content";
 

@@ -2,7 +2,7 @@
 
 import { StackIcon } from "@phosphor-icons/react";
 import { CardWatermark } from "@/components/cards/CardWatermark";
-import { getProjectCategoryConfig } from "@/config/const";
+import { getProjectCategoryConfig } from "@/config/project-categories";
 
 /** The category's dithered icon in the plate's corner. A client component, because icons can't cross from the server as props. */
 export function PlateIcon({ category }: { category: string | null }) {

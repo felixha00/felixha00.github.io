@@ -1,12 +1,6 @@
 import { defineField, defineType } from 'sanity'
+import { CATEGORIES, ROLES } from '../../config/taxonomy'
 import { projectBlocks } from './projectBlocks'
-
-const PROJECT_CATEGORY_OPTIONS = [
-    { title: "Software & Web", value: "sfw" },
-    { title: "Hardware & Tangibles", value: "hdw" },
-    { title: "Visuals & Branding", value: "viz" },
-    { title: "Business & Ventures", value: "biz" },
-];
 
 export const projectType = defineType({
     name: 'project',
@@ -49,10 +43,7 @@ export const projectType = defineType({
             title: 'Category',
             type: 'string',
             options: {
-                list: PROJECT_CATEGORY_OPTIONS.map((item) => ({
-                    title: item.title,
-                    value: item.value
-                })),
+                list: CATEGORIES.map(({ slug, title }) => ({ title, value: slug })),
                 layout: 'radio'
             },
             validation: (rule) => rule.required(),
@@ -119,11 +110,7 @@ export const projectType = defineType({
             type: 'array',
             of: [{ type: 'string' }],
             options: {
-                list: [
-                    { title: 'Designer', value: 'designer' },
-                    { title: 'Engineer', value: 'engineer' },
-                    { title: 'Maker', value: 'maker' },
-                ],
+                list: ROLES.map(({ id, title }) => ({ title, value: id })),
             },
         }),
         defineField({

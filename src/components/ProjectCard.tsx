@@ -1,11 +1,12 @@
 "use client";
 
-import { getProjectCategoryConfig } from "@/config/const";
+import { getProjectCategoryConfig } from "@/config/project-categories";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { formatProjectDate } from "@/lib/project-date";
 import { urlFor } from "@/sanity/lib/image";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { isRole, RoleKeycap, roleTitle } from "@/components/common/RoleKeycap";
+import { RoleKeycap } from "@/components/common/RoleKeycap";
+import { isRole, roleTitle } from "@/config/taxonomy";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

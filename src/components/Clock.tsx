@@ -1,14 +1,11 @@
 'use client';
 import { useLayoutEffect, useState } from 'react';
+import { place } from '@/config/place';
 import { SlidingNumber } from './motion-primitives/SlidingNumber';
 
 export function Clock() {
     // 1. Initialize with null or 0 to avoid server/client mismatch (Hydration error)
     const [time, setTime] = useState<{ h: number; m: number; s: number } | null>(null);
-
-    // This defines the timezone you want to show
-    // 'America/New_York' covers EST/EDT automatically
-    const targetTimeZone = process.env.NEXT_PUBLIC_MY_TIMEZONE || 'America/New_York';
 
     // Before the first paint, so the placeholder never shows when the clock mounts in the browser.
     useLayoutEffect(() => {
@@ -16,7 +13,7 @@ export function Clock() {
             const now = new Date();
             // Convert current time to the target timezone
             const options: Intl.DateTimeFormatOptions = {
-                timeZone: targetTimeZone,
+                timeZone: place.timeZone,
                 hour12: false, // 24h format to match your original getHours()
                 hour: 'numeric',
                 minute: 'numeric',
@@ -36,7 +33,7 @@ export function Clock() {
         // Set interval
         const interval = setInterval(updateTime, 1000);
         return () => clearInterval(interval);
-    }, [targetTimeZone]);
+    }, []);
 
     // Prevent rendering until the client has calculated the correct time
     if (!time) return <div className="flex font-display text-transparent">00:00:00</div>;

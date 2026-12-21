@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeftIcon, ArrowUpRightIcon, DownloadSimpleIcon } from "@phosphor-icons/react/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getProjectCategoryConfig } from "@/config/const";
+import { getProjectCategoryConfig } from "@/config/project-categories";
 import { formatProjectDate } from "@/lib/project-date";
 import type { NextProject as NextProjectData, Project } from "@/sanity/lib/content";
 import { NextProject } from "./NextProject";

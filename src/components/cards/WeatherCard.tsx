@@ -9,6 +9,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { place } from "@/config/place";
 import { LiveDot } from "@/components/cards/LiveDot";
 import {
   DataCard,
@@ -43,8 +44,6 @@ import {
   WindIcon,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
-
-const TZ = process.env.NEXT_PUBLIC_MY_TIMEZONE || "America/Toronto";
 
 type WeatherData = {
   current: {
@@ -192,7 +191,7 @@ export function WeatherCard() {
     const updateHour = () => {
       try {
         const parts = new Intl.DateTimeFormat("en-US", {
-          timeZone: TZ,
+          timeZone: place.timeZone,
           hour: "numeric",
           minute: "numeric",
           hour12: false,

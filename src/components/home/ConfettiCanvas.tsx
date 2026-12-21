@@ -3,6 +3,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Matter from "matter-js";
+import type { Role } from "@/config/taxonomy";
 
 // ── Icon renderers ───────────────────────────────────────────────────────────
 // Each draws into a square canvas at `size` pixels, matching the SVG icons
@@ -58,7 +59,6 @@ function drawMakerPiece(ctx: CanvasRenderingContext2D, size: number, color: stri
 
 // ── Config ───────────────────────────────────────────────────────────────────
 
-export type ConfettiRole = "designer" | "engineer" | "maker";
 
 const PIECE_SIZE = 46;
 const MAX_BODIES = 140;
@@ -70,7 +70,7 @@ const WALL_THICKNESS = 50;
 const FADE_START = 0.72;
 
 // 5 OKLCH variants per role
-const COLOR_VARIANTS: Record<ConfettiRole, string[]> = {
+const COLOR_VARIANTS: Record<Role, string[]> = {
   designer: [
     "oklch(0.88 0.14 22)",
     "oklch(0.83 0.17 15)",
@@ -97,13 +97,13 @@ const COLOR_VARIANTS: Record<ConfettiRole, string[]> = {
 const VARIANT_COUNT = COLOR_VARIANTS.designer.length;
 
 type DrawFn = (ctx: CanvasRenderingContext2D, size: number, color: string) => void;
-const DRAWERS: Record<ConfettiRole, DrawFn> = {
+const DRAWERS: Record<Role, DrawFn> = {
   designer: drawDesignerPiece,
   engineer: drawEngineerPiece,
   maker: drawMakerPiece,
 };
 
-function makePieceImage(role: ConfettiRole, color: string): HTMLCanvasElement {
+function makePieceImage(role: Role, color: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = PIECE_SIZE;
   c.height = PIECE_SIZE;
@@ -118,9 +118,9 @@ export default function ConfettiCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<Matter.Engine | null>(null);
   const runnerRef = useRef<Matter.Runner | null>(null);
-  const bodyRolesRef = useRef<Map<number, ConfettiRole>>(new Map());
+  const bodyRolesRef = useRef<Map<number, Role>>(new Map());
   const bodyVariantRef = useRef<Map<number, number>>(new Map());
-  const imagesRef = useRef<Record<ConfettiRole, HTMLCanvasElement[]> | null>(null);
+  const imagesRef = useRef<Record<Role, HTMLCanvasElement[]> | null>(null);
   const wallsRef = useRef<{ left: Matter.Body; right: Matter.Body } | null>(null);
   const pusherRef = useRef<Matter.Body | null>(null);
   const rafRef = useRef<number>(0);
@@ -307,7 +307,7 @@ export default function ConfettiCanvas() {
   // Confetti spawn
   useEffect(() => {
     function handleSpawn(e: Event) {
-      const { role, x, y } = (e as CustomEvent<{ role: ConfettiRole; x: number; y: number }>).detail;
+      const { role, x, y } = (e as CustomEvent<{ role: Role; x: number; y: number }>).detail;
       if (!engineRef.current) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 

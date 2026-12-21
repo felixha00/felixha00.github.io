@@ -18,7 +18,7 @@ import { useRestoredPage } from "@/components/common/RestoredPage";
 import { StateIcon } from "@/components/common/StateIcon";
 import ProjectCard from "./ProjectCard";
 import type { ProjectSummary } from "@/sanity/lib/content";
-import { getProjectCategoryConfig, PROJECT_CATEGORIES } from "@/config/const";
+import { getProjectCategoryConfig, PROJECT_CATEGORIES } from "@/config/project-categories";
 import { SquaresFourIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 
 // Both follow the gallery grid below: 1, 2 or 3 columns.

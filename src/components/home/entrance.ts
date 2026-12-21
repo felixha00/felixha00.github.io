@@ -1,4 +1,4 @@
-import { PROJECT_CATEGORIES } from "@/config/const";
+import { PROJECT_CATEGORIES } from "@/config/project-categories";
 
 // The order in which the hero's blocks come in after its text, in seconds.
 export const FIRST_CARD_DELAY = 0.72;
