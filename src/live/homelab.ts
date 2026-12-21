@@ -8,10 +8,6 @@ export type HomelabStatus = {
     uptime?: string | null;
     nodes?: number | null;
   };
-  endpoint?: {
-    mode?: string | null;
-    package?: string | null;
-  };
   metrics: {
     cpuPct?: number | null;
     memoryPct?: number | null;
@@ -27,7 +23,6 @@ export type HomelabStatus = {
   }[];
   vms: {
     running?: number | null;
-    stopped?: number | null;
     total?: number | null;
     items?: {
       name: string;
@@ -50,9 +45,6 @@ export const placeholderStatus: HomelabStatus = {
     uptime: "endpoint pending",
     nodes: 1,
   },
-  endpoint: {
-    mode: "read-only json",
-  },
   metrics: {
     cpuPct: 18,
     memoryPct: 43,
@@ -66,7 +58,6 @@ export const placeholderStatus: HomelabStatus = {
   ],
   vms: {
     running: 8,
-    stopped: 2,
     total: 10,
     items: [
       { name: "proxy", status: "running", type: "lxc" },
@@ -113,7 +104,6 @@ export function normalizeHomelab(raw: unknown): HomelabStatus {
   const proxmox = objectFrom(root.proxmox);
   const metrics = objectFrom(root.metrics);
   const system = objectFrom(root.system ?? root.node);
-  const endpoint = objectFrom(root.endpoint ?? root.ingress ?? root.funnel);
   const vms = objectFrom(root.vms ?? proxmox.vms ?? proxmox.vmStatus);
 
   const poolsSource =
@@ -146,7 +136,6 @@ export function normalizeHomelab(raw: unknown): HomelabStatus {
   }));
 
   const runningFromItems = vmItems.filter((vm) => vm.status.toLowerCase() === "running").length;
-  const stoppedFromItems = vmItems.filter((vm) => vm.status.toLowerCase() === "stopped").length;
 
   return {
     source: "live",
@@ -156,10 +145,6 @@ export function normalizeHomelab(raw: unknown): HomelabStatus {
       status: stringFrom(system.status, root.status, proxmox.status) ?? "online",
       uptime: stringFrom(system.uptime, root.uptime, proxmox.uptime),
       nodes: numberFrom(system.nodes, system.nodeCount, proxmox.nodes, proxmox.nodeCount),
-    },
-    endpoint: {
-      mode: stringFrom(endpoint.mode, root.mode) ?? "read-only json",
-      package: stringFrom(endpoint.package, endpoint.npmPackage, root.package),
     },
     metrics: {
       cpuPct: numberFrom(metrics.cpuPct, metrics.cpu, metrics.cpuUtilization, prometheus.cpuPct, prometheus.cpu),
@@ -177,7 +162,6 @@ export function normalizeHomelab(raw: unknown): HomelabStatus {
     storagePools: poolEntries,
     vms: {
       running: numberFrom(vms.running, vms.runningCount) ?? runningFromItems,
-      stopped: numberFrom(vms.stopped, vms.stoppedCount) ?? stoppedFromItems,
       total: numberFrom(vms.total, vms.totalCount) ?? vmItems.length,
       items: vmItems,
     },
