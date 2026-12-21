@@ -72,6 +72,8 @@ export function InfiniteSlider({
         if (paused) controls?.pause();
 
         return controls?.stop;
+        // NOTE: without `paused`, because the effect below handles it and restarting here would jump to the start.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         key,
         translation,

@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useId } from 'react';
+import { useCallback, useEffect } from 'react';
 import {
     MotionValue,
     motion,
@@ -36,7 +36,6 @@ function Digit({ value, place }: { value: number; place: number }) {
 }
 
 function Number({ mv, number }: { mv: MotionValue<number>; number: number }) {
-    const uniqueId = useId();
     const [measureRef, bounds] = useMeasure<HTMLSpanElement>();
     const ref = useCallback(
         (node: HTMLSpanElement | null) => {

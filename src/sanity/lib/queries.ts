@@ -103,6 +103,8 @@ export const PROFILE_QUERY = groq`${PROFILE} {
   }
 }`;
 
+// ---- POST QUERIES ----
+// NOTE: not read yet. They are here for the planned blog.
 export const POSTS_IDX_QUERY = groq`*[_type == "post"] | order(publishedAt desc) {
   title,
   "slug": slug.current,

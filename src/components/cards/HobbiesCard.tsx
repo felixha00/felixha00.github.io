@@ -67,7 +67,7 @@ const HOBBIES: Hobby[] = [
   },
 ];
 
-
+/** NOTE: not shown yet. Its content waits for a place on the site. */
 export function HobbiesCard() {
   const [paused, setPaused] = useState(false);
 

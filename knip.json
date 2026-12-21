@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/components/ui/*.tsx", "src/components/cards/HobbiesCard.tsx"],
+  "project": ["src/**/*.{ts,tsx}", "*.{ts,mjs,mts}", "eslint-rules/**"],
+  "ignore": ["sanity.types.ts"],
+  "ignoreIssues": { "src/sanity/lib/queries.ts": ["exports"] },
+  "ignoreDependencies": ["tailwindcss", "@tailwindcss/typography", "tw-animate-css", "shadcn"]
+}

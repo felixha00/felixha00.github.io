@@ -220,7 +220,7 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
 
     return (
         <Card
-            className="project-card group relative h-full w-full pt-0 px-0 transition-colors hover:ring-foreground/20"
+            className="group relative h-full w-full pt-0 px-0 transition-colors hover:ring-foreground/20"
             // Touch taps have no hover to end, so they would leave the title stuck on.
             onPointerEnter={(e) => setHovered(e.pointerType !== "touch")}
             onPointerLeave={() => setHovered(false)}

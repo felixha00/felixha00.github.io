@@ -10,7 +10,6 @@ import {
     SheetTrigger,
     SheetHeader,
     SheetTitle,
-    SheetFooter,
 } from '@/components/ui/sheet';
 import { DitherHover } from '@/components/common/DitherHover';
 import { Button } from '@/components/ui/button';
@@ -19,9 +18,8 @@ import { cn } from '@/lib/utils';
 
 
 const NAV_ITEMS = [
-    { label: 'Home', href: '/', index: '01' },
-    { label: 'Projects', href: '/projects', index: '02' },
-    // { label: 'Blog', href: '/blog', index: '03' },
+    { label: 'Home', href: '/' },
+    { label: 'Projects', href: '/projects' },
 ];
 
 
@@ -124,11 +122,6 @@ export function NavSheet({ open, onOpenChange }: NavSheetProps) {
                                     >
                                         <NavItemText text={item.label} active={active} />
                                     </span>
-                                    {/* <span
-                                    className="font-mono text-xs tabular-nums shrink-0 transition-[opacity,transform] duration-300 ease-out group-hover:opacity-65 group-hover:-translate-x-1.5 text-muted-foreground"
-                                >
-                                    {item.index}
-                                </span> */}
                                 </Link>
                             </motion.div>
                         );

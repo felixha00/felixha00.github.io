@@ -281,7 +281,6 @@ export default function ConfettiCanvas() {
       bodyVariantRef.current = new Map();
       bodyCountRef.current = 0;
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isClient]);
 
   // Mouse tracking (reads through pointer-events:none canvas)

@@ -86,10 +86,6 @@
 
   --color-background: var(--background);
 
-  --color-purple: oklch(0.62 0.20 295);
-  --color-purple-dim: oklch(0.28 0.14 295);
-  --color-purple-glow: oklch(0.78 0.12 295);
-
   /* Role identity palette — R: Designer, G: Engineer, B: Maker */
   --color-role-designer: var(--role-designer);
   --color-role-engineer: var(--role-engineer);
@@ -348,11 +344,6 @@
   .role-keycap-sm-designer { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.20), 0 3px 0 var(--role-designer-shadow); }
   .role-keycap-sm-engineer { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.20), 0 3px 0 var(--role-engineer-shadow); }
   .role-keycap-sm-maker    { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.20), 0 3px 0 var(--role-maker-shadow); }
-
-  /* Keycap — pill badges (hero text) */
-  .role-keycap-designer { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 4px 0 var(--role-designer-shadow); }
-  .role-keycap-engineer { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 4px 0 var(--role-engineer-shadow); }
-  .role-keycap-maker    { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 4px 0 var(--role-maker-shadow); }
 }
 
 :root {
@@ -374,40 +365,6 @@
     }
   }
 
-  .tl-clipped-corner {
-    clip-path: polygon(1rem 0, 100% 0, 100% 100%, 0 100%, 0 1rem);
-  }
-
-  .tr-clipped-corner {
-    clip-path: polygon(0 0, calc(100% - 1.5rem) 0, 100% 50%, 100% 100%, 0 100%);
-  }
-
-  .hover-outline {
-    @apply border border-border hover:border-muted-foreground transition-colors
-  }
-
-  .project-outcome {
-    isolation: isolate;
-    overflow: hidden;
-    position: relative;
-  }
-
-  .project-outcome::after {
-    background: linear-gradient(
-      100deg,
-      transparent 0%,
-      oklch(0.82 0.03 250 / 0.28) 45%,
-      transparent 72%
-    );
-    content: "";
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    transform: translateX(-120%);
-    z-index: -1;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     /* Dots are on or off, so they switch on after their delay and never fade. */
     .dither-dots {
@@ -422,12 +379,6 @@
       .group:hover .dither-dots {
         animation-name: dither-dots-land, dither-dots-reprint;
       }
-    }
-
-    .project-card:hover .project-outcome::after,
-    .project-card:focus-within .project-outcome::after {
-      animation: project-outcome-glint 1100ms cubic-bezier(0.16, 1, 0.3, 1);
-      opacity: 1;
     }
   }
 }
@@ -444,26 +395,6 @@
 @keyframes timeline-bar-draw {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0); }
-}
-
-@keyframes project-outcome-glint {
-  from {
-    transform: translateX(-120%);
-  }
-
-  to {
-    transform: translateX(120%);
-  }
-}
-
-@keyframes hobby-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-@keyframes hobby-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
 }
 
 /* How pages arrive, see PageTransition.tsx */
