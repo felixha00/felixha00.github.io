@@ -116,12 +116,13 @@ function StoragePoolValue({ pool }: { pool: HomelabStatus["storagePools"][number
   const used = pct(pool.usedPct);
   const capacity = [pool.used, pool.total].filter(Boolean).join(" / ");
   const status = pool.status?.toLowerCase();
+  const tone = status ? statusTone(status) : "ok";
 
   return (
     <>
       {/* A row has no room for both, and a problem matters more than the size. */}
       <span className="text-muted-foreground">
-        {status && status !== "ok" ? <Status tone={statusTone(status)}>{status}</Status> : capacity}
+        {tone === "ok" ? capacity : <Status tone={tone}>{status}</Status>}
       </span>
       {/* As wide as "100%", so the capacities line up between rows. */}
       <span className="inline-block min-w-[4ch] pl-cluster box-content">

@@ -41,10 +41,22 @@ export function DataCardBounds({
 }
 
 function sectionsByPriority(body: HTMLElement): HTMLElement[] {
-  // sort() is stable, so equal priorities keep their document order.
+  // sort() is stable, so equal priorities keep their document order: a parent comes right before its first child.
   return Array.from(body.querySelectorAll<HTMLElement>("[data-priority]")).sort(
     (a, b) => Number(a.dataset.priority) - Number(b.dataset.priority)
   );
+}
+
+// A section and its first nested one are shown together when they have the same priority, because the rest of it
+// is only their heading.
+function sectionGroups(body: HTMLElement): HTMLElement[][] {
+  const groups: HTMLElement[][] = [];
+  for (const section of sectionsByPriority(body)) {
+    const parent = groups.at(-1)?.at(-1);
+    if (parent?.contains(section) && parent.dataset.priority === section.dataset.priority) groups.at(-1)!.push(section);
+    else groups.push([section]);
+  }
+  return groups;
 }
 
 // Layout rounds subpixel heights, which can report 1px of overflow that isn't there.
@@ -55,17 +67,18 @@ const overflows = (el: HTMLElement) => el.scrollHeight > el.clientHeight + 1;
 // starting over: visible sections are never hidden and reshown, which would
 // drop keyboard focus.
 function fitSections(body: HTMLElement) {
-  const sections = sectionsByPriority(body);
-  const firstHidden = sections.findIndex((section) => section.hidden);
-  let shown = firstHidden === -1 ? sections.length : firstHidden;
-  sections.forEach((section, i) => (section.hidden = i >= shown));
+  const groups = sectionGroups(body);
+  const hide = (group: HTMLElement[], hidden: boolean) => group.forEach((section) => (section.hidden = hidden));
+  const firstHidden = groups.findIndex((group) => group.some((section) => section.hidden));
+  let shown = firstHidden === -1 ? groups.length : firstHidden;
+  groups.forEach((group, i) => hide(group, i >= shown));
 
-  while (shown > 1 && overflows(body)) sections[--shown].hidden = true;
+  while (shown > 1 && overflows(body)) hide(groups[--shown], true);
 
-  while (shown < sections.length) {
-    sections[shown].hidden = false;
+  while (shown < groups.length) {
+    hide(groups[shown], false);
     if (overflows(body)) {
-      sections[shown].hidden = true;
+      hide(groups[shown], true);
       break;
     }
     shown++;
@@ -129,7 +142,8 @@ export function DataCard({
 
 /**
  * One block of a DataCard that is shown or dropped as a whole. Sections can be
- * nested: the inner one needs the same number as its parent or a higher one.
+ * nested: the inner one needs the same number as its parent or a higher one. Give
+ * the first the same number when the parent is only a heading without it.
  *
  * - `priority`: lowest number first; the lowest is always shown
  * - `extra`: only for spare room, so left out when the height isn't bounded
