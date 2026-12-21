@@ -1,5 +1,5 @@
 import { getImageProps } from "next/image";
-import type { SanityImageSource } from "./image-size";
+import { cropFocus, type SanityImageSource } from "./image-size";
 import { urlFor } from "./image";
 
 // A dithered photo ends up a few hundred cells wide at most, so a small copy has all the detail it can show.
@@ -16,9 +16,5 @@ export function ditherPhoto(image: SanityImageSource | null | undefined) {
         width: SAMPLE_WIDTH / 2,
         height: SAMPLE_WIDTH / 2,
     });
-    const { hotspot } = image;
-    return {
-        src: props.src,
-        focus: hotspot ? { x: hotspot.x ?? 0.5, y: hotspot.y ?? 0.5 } : undefined,
-    };
+    return { src: props.src, focus: cropFocus(image) };
 }
