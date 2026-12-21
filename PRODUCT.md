@@ -27,7 +27,7 @@ Felix takes ideas all the way to shipped products: designing, building, and sell
 ## Capabilities and Constraints
 
 - Public pages are the home page, the project list, and one page per project. Bio, achievements, and links live on the home page.
-- Planned, not yet available: About, Contact, Blog, written case studies, and Visuals & Branding projects. The Visuals & Branding category stays while it is empty. Don't link to a planned page before it exists.
+- Planned, not yet available: About, Contact, Blog, written case studies, a place for hobbies, and Visuals & Branding projects. The Visuals & Branding category stays while it is empty. Don't link to a planned page before it exists.
 - The published contact routes are LinkedIn and GitHub. No email address, contact form, or resume is published.
 
 ## Brand Personality

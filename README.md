@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# felixha.com
 
-## Getting Started
+Felix Ha's portfolio: a Next.js site with its content in Sanity.
 
-First, run the development server:
+- [PRODUCT.md](PRODUCT.md): who it is for and what is planned
+- [DESIGN.md](DESIGN.md): how it looks and moves
+- [VOICE.md](VOICE.md): how copy written as Felix sounds
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local   # then fill in the Sanity project ID and dataset
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The site is at http://localhost:3000 and Sanity Studio at `/studio`. Everything else in `.env.example` is optional: a live card without its keys shows placeholder data or says it is unavailable.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | Use |
+| --- | --- |
+| `pnpm check` | Lint, types, tests and unused code. Run it before you commit. |
+| `pnpm typegen` | Update `schema.json` and `sanity.types.ts` after changing a schema or a query. |
+| `pnpm build` | What a deploy runs: lint errors, tests, then the build. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Architecture
 
-## Learn More
+```
+src/app          routes: they load data and hand it to components
+src/components   what the site shows
+src/live         live data (weather, homelab, last deploy)
+src/sanity       the Studio's schemas and everything read from Sanity
+src/config       fixed lists and settings
+src/lib          logic without React or data loading
+```
 
-To learn more about Next.js, take a look at the following resources:
+- **Content** comes in through `src/sanity/lib/content.ts` only. A new query goes in `queries.ts` and gets a typed function there. Take a component's types from `content.ts` too. A build without Sanity fails on purpose, so it never publishes empty pages.
+- **Live data** has one answer type per API in `src/live`, shared by the route and its card. Routes are made with `liveRoute` and call other services with `fetchUpstream`, which keeps outages away from deploys. Components read them with a hook from `createLiveData`.
+- **Categories and roles** are defined in `src/config/taxonomy.ts`, for the schemas and the site. Their slugs and ids are saved in Sanity and used in links, so changing one needs a content migration.
+- **The profile** is one fixed document (`profileId` in `src/sanity/env.ts`).
+- **`src/components/ui`** is shadcn's code, kept whole. Restyle it from `globals.css` or with a wrapper.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+ESLint enforces the first two.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Waiting for a page
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The `post` type and its queries are ready for the blog, and `HobbiesCard` holds the hobbies. Posts take the same blocks as project write-ups, so `ArticleBlocks.tsx` can render both.
