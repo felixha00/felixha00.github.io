@@ -8,6 +8,7 @@ import { CogIcon } from "@/components/common/EngineerIcon";
 import type { IconHandle } from "@/components/common/IconHandle";
 import { BoxesIcon } from "@/components/common/MakerIcon";
 
+import { ROLE_COLORS } from "@/config/role-colors";
 import { roleTitle, type Role } from "@/config/taxonomy";
 import { cn } from "@/lib/utils";
 import { useRestoredPage } from "@/components/common/RestoredPage";
@@ -51,12 +52,6 @@ const ICONS: Record<Role, React.ComponentType<React.ComponentProps<typeof FrameI
     designer: FrameIcon,
     engineer: CogIcon,
     maker: BoxesIcon,
-};
-
-const KEY_COLORS: Record<Role, { key: string; icon: string }> = {
-    designer: { key: "bg-role-designer", icon: "text-role-designer-icon" },
-    engineer: { key: "bg-role-engineer", icon: "text-role-engineer-icon" },
-    maker: { key: "bg-role-maker", icon: "text-role-maker-icon" },
 };
 
 // How long an icon moves without a hover to end it, in milliseconds.
@@ -109,7 +104,7 @@ function RolePhrase({
                 <motion.span
                     className={cn(
                         "inline-flex items-center gap-inline rounded px-cluster py-nudge text-role-text font-medium cursor-default select-none leading-tight",
-                        KEY_COLORS[role].key
+                        ROLE_COLORS[role].background
                     )}
                     style={{ boxShadow }}
                     onMouseEnter={play}
@@ -123,7 +118,7 @@ function RolePhrase({
                         spawnConfetti(role, e);
                     }}
                 >
-                    <RoleIcon ref={iconRef} size={20} className={KEY_COLORS[role].icon} />
+                    <RoleIcon ref={iconRef} size={20} className={ROLE_COLORS[role].icon} />
                     {roleTitle(role)}
                 </motion.span>
             </motion.span>
