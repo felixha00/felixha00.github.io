@@ -18,7 +18,7 @@ The site is at http://localhost:3000 and Sanity Studio at `/studio`. Everything 
 
 | Command | Use |
 | --- | --- |
-| `pnpm check` | Lint, types, tests and unused code. Run it before you commit. |
+| `pnpm check` | Refreshes the Sanity types, then checks lint, types, tests and unused code. Run it before you commit. |
 | `pnpm typegen` | Update `schema.json` and `sanity.types.ts` after changing a schema or a query. |
 | `pnpm build` | What a deploy runs: lint errors, tests, then the build. |
 
@@ -33,7 +33,7 @@ src/config       fixed lists and settings
 src/lib          logic without React or data loading
 ```
 
-- **Content** comes in through `src/sanity/lib/content.ts` only. A new query goes in `queries.ts` and gets a typed function there. Take a component's types from `content.ts` too. A build without Sanity fails on purpose, so it never publishes empty pages.
+- **Content** comes in through `src/sanity/lib/content.ts` only. A new query goes in `queries.ts` and gets a typed function there. Take a component's types from `content.ts` too. A build without Sanity or the profile fails on purpose, so it never publishes empty pages.
 - **Live data** has one answer type per API in `src/live`, shared by the route and its card. Routes are made with `liveRoute` and call other services with `fetchUpstream`, which keeps outages away from deploys. Components read them with a hook from `createLiveData`.
 - **Categories and roles** are defined in `src/config/taxonomy.ts`, for the schemas and the site. Their slugs and ids are saved in Sanity and used in links, so changing one needs a content migration.
 - **The profile** is one fixed document (`profileId` in `src/sanity/env.ts`).
