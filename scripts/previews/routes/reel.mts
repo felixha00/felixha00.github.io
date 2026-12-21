@@ -4,7 +4,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Route } from "../recorder.mts";
 
-/** Scrolls down a column of images, resting on each, and ends on the first again so it loops. */
+/** Scrolls down a column of images without gaps, resting on each, and ends on the first again so it loops. */
 export function reel(images: string[]): Route {
     return {
         cursor: false,
@@ -15,7 +15,7 @@ export function reel(images: string[]): Route {
                 .join("");
             await writeFile(
                 file,
-                `<!doctype html><style>body{margin:0;background:#fff}img{display:block;width:100vw;min-height:100vh;object-fit:cover;margin-bottom:3vw}img:last-child{margin:0}</style>${column}`
+                `<!doctype html><style>body{margin:0;background:#fff}img{display:block;width:100vw;min-height:100vh;object-fit:cover}</style>${column}`
             );
             await page.goto(pathToFileURL(file).href);
         },
