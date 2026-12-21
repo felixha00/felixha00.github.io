@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "./use-media-query";
+import { useSavesData } from "./use-saves-data";
 
 // How long the page has to rest before anything plays, in milliseconds. Scrolling past downloads nothing.
 const DWELL = 800;
@@ -6,8 +8,6 @@ const DWELL = 800;
 const MIN_VISIBLE = 0.5;
 // Elements this close to equally far from the middle are in one row, in CSS pixels.
 const SAME_ROW = 1;
-
-const NO_HOVER_QUERY = "(hover: none)";
 
 type SetPlays = (plays: boolean) => void;
 
@@ -21,10 +21,10 @@ function isVisible(element: Element) {
 
 /** Plays the visible row nearest to the middle of the screen, and stops the others. */
 function playMiddleRow() {
-    const visible = Array.from(candidates.keys(), (element) => {
+    const visible = [...candidates.keys()].filter(isVisible).map((element) => {
         const { top, bottom } = element.getBoundingClientRect();
         return { element, distance: Math.abs((top + bottom - window.innerHeight) / 2) };
-    }).filter(({ element }) => isVisible(element));
+    });
     const nearest = Math.min(...visible.map(({ distance }) => distance));
     const playing = new Set(
         visible.filter(({ distance }) => distance - nearest <= SAME_ROW).map(({ element }) => element)
@@ -64,18 +64,6 @@ function addCandidate(element: Element, setPlays: SetPlays) {
     };
 }
 
-function subscribe(onChange: () => void) {
-    const query = window.matchMedia(NO_HOVER_QUERY);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-}
-
-function canAutoplay() {
-    // Only Chromium has `connection`.
-    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-    return window.matchMedia(NO_HOVER_QUERY).matches && !connection?.saveData;
-}
-
 /**
  * Stands in for hovering on screens without it: `plays` turns true once the page has stopped scrolling with `ref`'s
  * element nearest to the middle, and false when it leaves the screen or another one takes over. Always false where
@@ -84,7 +72,9 @@ function canAutoplay() {
 export function useAutoplayInView<T extends Element>(enabled: boolean) {
     const ref = useRef<T>(null);
     const [plays, setPlays] = useState(false);
-    const active = useSyncExternalStore(subscribe, canAutoplay, () => false) && enabled;
+    const noHover = useMediaQuery("(hover: none)");
+    const savesData = useSavesData();
+    const active = enabled && noHover && !savesData;
 
     useEffect(() => {
         if (active && ref.current) return addCandidate(ref.current, setPlays);

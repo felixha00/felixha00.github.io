@@ -1,12 +1,4 @@
-import * as React from "react"
-
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)"
-
-function subscribe(onChange: () => void) {
-  const mql = window.matchMedia(REDUCED_MOTION_QUERY)
-  mql.addEventListener("change", onChange)
-  return () => mql.removeEventListener("change", onChange)
-}
+import { useMediaQuery } from "./use-media-query"
 
 /**
  * Whether the visitor asks for reduced motion. Use this instead of the hook in
@@ -14,9 +6,5 @@ function subscribe(onChange: () => void) {
  * does not follow changes to it.
  */
 export function useReducedMotion() {
-  return React.useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
-    () => false
-  )
+  return useMediaQuery("(prefers-reduced-motion: reduce)")
 }

@@ -2,7 +2,10 @@ import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { Project } from "@/sanity/lib/content";
-import { SanityImage, WORK_SIZES } from "./SanityImage";
+import { SanityImage } from "./SanityImage";
+
+// As wide as the work column (`WORK_SIZES`), up to the picture's `max-w-3xl`.
+const PICTURE_SIZES = "(min-width: 1280px) 48rem, (min-width: 1024px) 60vw, (min-width: 768px) 48rem, 100vw";
 
 /**
  * The page a project was sold on, to scroll through in a frame. It is one long picture, cut into images that
@@ -34,7 +37,7 @@ export function CampaignPage({ campaign }: { campaign: Project["campaign"] }) {
             >
                 <div role="img" aria-label={campaign.alt} className="mx-auto max-w-3xl p-gutter md:p-panel">
                     {images.map((image) => (
-                        <SanityImage key={image._key} image={image} sizes={WORK_SIZES} className="block w-full" />
+                        <SanityImage key={image._key} image={image} sizes={PICTURE_SIZES} className="block w-full" />
                     ))}
                 </div>
             </div>
