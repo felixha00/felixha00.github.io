@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import React, { useMemo } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,6 +24,9 @@ import { SquaresFourIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 // Both follow the gallery grid below: 1, 2 or 3 columns.
 const CARD_IMAGE_SIZES = "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw";
 const FIRST_ROW_COUNT = 3;
+
+/** The filter that shows every category. */
+const ALL = "all";
 
 /** Brings a card in from just below, in the order of the grid. */
 function CardEntrance({ index, children }: { index: number; children: React.ReactNode }) {
@@ -92,67 +95,45 @@ export function ProjectGalleryFallback({ projects }: ProjectGalleryProps) {
 }
 
 export default function ProjectGallery({ projects }: ProjectGalleryProps) {
-    const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
+    // The URL is the only place the filter lives, so links to this page and the filter can't disagree.
     const searchQuery = searchParams.get("q") || "";
-    const [activeCategory, setActiveCategory] = useState(searchParams.get("cat") || "all");
+    const activeCategory = searchParams.get("cat") || ALL;
 
-    const filteredProjects = useMemo(() => {
-        return projects.filter((project) => {
-            const matchesCategory = activeCategory === "all" || project.category === activeCategory;
-            const query = searchQuery.toLowerCase();
-            const matchesSearch =
-                project.title?.toLowerCase().includes(query) ||
-                project.summary?.toLowerCase().includes(query) ||
-                project.stack?.some((stackItem) => stackItem.toLowerCase().includes(query));
-
-            return matchesCategory && matchesSearch;
-        });
-    }, [projects, activeCategory, searchQuery]);
-
-    const categoryCounts = useMemo(() => {
+    const searched = useMemo(() => {
         const query = searchQuery.toLowerCase();
-        const searched = query
-            ? projects.filter(
-                  (p) =>
-                      p.title?.toLowerCase().includes(query) ||
-                      p.summary?.toLowerCase().includes(query) ||
-                      p.stack?.some((s) => s.toLowerCase().includes(query))
-              )
-            : projects;
-        const counts: Record<string, number> = { all: searched.length };
-        for (const p of searched) {
-            if (p.category) counts[p.category] = (counts[p.category] ?? 0) + 1;
-        }
-        return counts;
+        return projects.filter(({ title, summary, stack }) =>
+            [title, summary, ...(stack ?? [])].some((text) => text?.toLowerCase().includes(query))
+        );
     }, [projects, searchQuery]);
+
+    const filteredProjects =
+        activeCategory === ALL ? searched : searched.filter(({ category }) => category === activeCategory);
+
+    const countIn = (slug: string) => searched.filter(({ category }) => category === slug).length;
 
     // A search can miss in any category, so only an empty category shows its own icon.
     const emptyCategory = searchQuery ? undefined : getProjectCategoryConfig(activeCategory);
 
-    const updateUrl = (key: string, value: string | null) => {
-        const params = new URLSearchParams(searchParams.toString());
-        if (value && value !== "all") {
-            params.set(key, value);
-        } else {
-            params.delete(key);
-        }
-        router.replace(params.toString() ? `?${params.toString()}` : pathname, { scroll: false });
-    };
+    // NOTE: the History API and not the router, because the filter needs nothing from the server. Next keeps
+    // useSearchParams() in step with it.
+    const setParams = (params: URLSearchParams) =>
+        window.history.replaceState(null, "", params.size > 0 ? `?${params}` : pathname);
 
     const handleCategoryChange = (value: string) => {
-        setActiveCategory(value);
-        updateUrl("cat", value);
+        const params = new URLSearchParams(searchParams);
+        if (value === ALL) params.delete("cat");
+        else params.set("cat", value);
+        setParams(params);
     };
 
     const clearFilters = () => {
-        setActiveCategory("all");
-        const params = new URLSearchParams(searchParams.toString());
+        const params = new URLSearchParams(searchParams);
         params.delete("q");
         params.delete("cat");
-        router.replace(params.toString() ? `?${params.toString()}` : pathname, { scroll: false });
+        setParams(params);
     };
 
     return (
@@ -170,11 +151,11 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                         spacing={1}
                         className="flex-wrap justify-start"
                     >
-                        <ToggleGroupItem value="all">
+                        <ToggleGroupItem value={ALL}>
                             <SquaresFourIcon data-icon="inline-start" />
                             All
                             <span className="ml-inline font-mono text-3xs tabular-nums opacity-45">
-                                {categoryCounts.all ?? 0}
+                                {searched.length}
                             </span>
                         </ToggleGroupItem>
                         {PROJECT_CATEGORIES.map((cat) => {
@@ -185,7 +166,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                                     <Icon data-icon="inline-start" />
                                     {cat.title}
                                     <span className="ml-inline font-mono text-3xs tabular-nums opacity-45">
-                                        {categoryCounts[cat.slug] ?? 0}
+                                        {countIn(cat.slug)}
                                     </span>
                                 </ToggleGroupItem>
                             );
