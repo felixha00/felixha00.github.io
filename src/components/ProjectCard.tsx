@@ -24,13 +24,13 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarBlankIcon, PlayIcon, StackIcon, TrophyIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, StackIcon, TrophyIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ProjectSummary } from "@/sanity/lib/content";
 import Image, { type ImageProps } from "next/image";
 import Link from "next/link";
-import { CardClip } from "./project/CardClip";
+import { CardClip, CardClipButton, useCardClip } from "./project/CardClip";
 import { canPlay } from "./project/VideoPlayer";
 import { CardPhotoAccent } from "./project/CardPhotoAccent";
 import { InfiniteSlider } from "./motion-primitives/InfiniteSlider";
@@ -221,9 +221,11 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
     const dateLabel = formatProjectDate(project.date, project.isCurrent);
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
-    // With reduced motion the card keeps its still image.
-    const clipUrl = useReducedMotion() ? null : project.demo?.clipUrl;
-    const { ref: clipAreaRef, plays: clipInView } = useAutoplayInView<HTMLDivElement>(Boolean(clipUrl));
+    // With reduced motion the clip waits for its button.
+    const autoplays = !useReducedMotion();
+    const clipUrl = project.demo?.clipUrl;
+    const { ref: clipAreaRef, plays: clipInView } = useAutoplayInView<HTMLDivElement>(autoplays && Boolean(clipUrl));
+    const clip = useCardClip(autoplays && (hovered || focused || clipInView));
 
     return (
         <Card
@@ -236,41 +238,43 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
         >
             <GridBackground />
             <ProjectOutcomeItem outcome={project.outcome} />
-            <Link
-                href={projectHref}
-                className="relative block no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                aria-label={`View ${project.title ?? "project"}`}
-            >
-                <AspectRatio ratio={16 / 9} className="bg-muted">
-                    <div ref={clipAreaRef} className="relative h-full w-full overflow-hidden">
-                        {project.image ? (
-                            <Image
-                                src={urlFor(project.image).width(768).height(432).fit("crop").url()}
-                                alt={project.image.alt || project.title || "Project image"}
-                                fill
-                                sizes={imageSizes}
-                                loading={imageLoading}
-                                className="object-cover duration-500 group-hover:scale-105"
-                            />
-                        ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground">
-                                <StackIcon className="size-12" />
-                            </div>
-                        )}
-                        {clipUrl && <CardClip src={clipUrl} show={hovered || focused || clipInView} />}
-                        {/* The clip takes the marquee's place, because both would move over the same image. */}
-                        {project.title && !clipUrl && (
-                            <ProjectTitleMarquee title={project.title} show={hovered} />
-                        )}
-                        {project.demo && canPlay(project.demo) && (
-                            <Badge variant="secondary" className="absolute right-card bottom-card">
-                                <PlayIcon weight="fill" data-icon="inline-start" />
-                                Demo
-                            </Badge>
-                        )}
-                    </div>
-                </AspectRatio>
-            </Link>
+            <div className="relative">
+                <Link
+                    href={projectHref}
+                    className="relative block no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    aria-label={`View ${project.title ?? "project"}`}
+                >
+                    <AspectRatio ratio={16 / 9} className="bg-muted">
+                        <div ref={clipAreaRef} className="relative h-full w-full overflow-hidden">
+                            {project.image ? (
+                                <Image
+                                    src={urlFor(project.image).width(768).height(432).fit("crop").url()}
+                                    alt={project.image.alt || project.title || "Project image"}
+                                    fill
+                                    sizes={imageSizes}
+                                    loading={imageLoading}
+                                    className="object-cover duration-500 group-hover:scale-105"
+                                />
+                            ) : (
+                                <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground">
+                                    <StackIcon className="size-12" />
+                                </div>
+                            )}
+                            {clipUrl && <CardClip src={clipUrl} clip={clip} />}
+                            {/* The clip takes the marquee's place, because both would move over the same image. */}
+                            {project.title && !clipUrl && (
+                                <ProjectTitleMarquee title={project.title} show={hovered} />
+                            )}
+                            {project.demo && canPlay(project.demo) && (
+                                <Badge variant="secondary" className="absolute right-card bottom-card">
+                                    Demo
+                                </Badge>
+                            )}
+                        </div>
+                    </AspectRatio>
+                </Link>
+                {clipUrl && <CardClipButton clip={clip} title={project.title ?? "project"} />}
+            </div>
             <Link
                 href={projectHref}
                 // Grows down to the footer, so the photo accent always reaches it.
