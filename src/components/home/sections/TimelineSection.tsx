@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { DitherHover } from "@/components/common/DitherHover";
 import { createTimeline, groupNeighbours } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
@@ -30,7 +31,7 @@ function Ruler({ marks, endLabel }: Marks & { endLabel: string }) {
     return (
         <div aria-hidden className={cn(SHEET_ROW, "sticky top-navbar z-10 border-b bg-background before:absolute before:inset-x-0 before:bottom-full before:h-navbar before:bg-background")}>
             <div className={cn(SHEET_NAME, "max-lg:hidden")} />
-            <div className={cn(TRACK, "h-12 font-mono text-3xs tabular-nums")}>
+            <div className={cn(TRACK, "h-12 font-mono text-2xs tabular-nums")}>
                 {/* Tall and bright where a year starts, short and faint for the quarters. */}
                 {marks.map(({ year, left, startsYear }) => (
                     <span
@@ -85,9 +86,14 @@ function Role({ role, periods, marks }: Marks & { role: string | null; periods: 
                 <p className="text-balance">{role}</p>
                 <p className="text-muted-foreground">
                     <span className="font-mono text-xs tabular-nums">
-                        {inOrder.map(({ period }) => period).join(", ")}
+                        {inOrder.map(({ _id, period }, index) => (
+                            <Fragment key={_id}>
+                                {index > 0 && ", "}
+                                <span className="whitespace-nowrap">{period}</span>
+                            </Fragment>
+                        ))}
                     </span>
-                    {notes.length > 0 && ` · ${notes.join(", ")}`}
+                    {notes.length > 0 && <> · <span className="inline-block">{notes.join(", ")}</span></>}
                 </p>
             </div>
             <div aria-hidden className={cn(TRACK, "flex items-center py-section max-lg:my-cluster")}>

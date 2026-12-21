@@ -299,7 +299,7 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
                             {dateLabel}
                         </CardAction>
                     )}
-                    <CardTitle className="font-display text-xl font-bold mt-section">
+                    <CardTitle className="font-display text-xl mt-section">
                         {project.title}
                     </CardTitle>
                     {project.summary && (

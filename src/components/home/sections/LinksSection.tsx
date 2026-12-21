@@ -1,6 +1,7 @@
 import { ContactEmail } from "@/components/common/ContactEmail";
 import { cn } from "@/lib/utils";
-import { LINK_ROW_QUIET, LinkRow, RowName } from "./LinkRow";
+import { LinkRow } from "./LinkRow";
+import { ROW_QUIET, RowName } from "./PressableRow";
 import { SHEET_ROW } from "./sheet";
 import type { SectionOf } from "./types";
 
@@ -20,7 +21,7 @@ export function LinksSection({ section }: { section: SectionOf<"linksSection"> }
             {section.links?.map(({ _key, label, url }) => url && (
                 <li key={_key}>
                     <LinkRow href={url} name={label}>
-                        <span className={cn(LINK_ROW_QUIET, "block truncate font-mono text-sm")}>{shortAddress(url)}</span>
+                        <span className={cn(ROW_QUIET, "block truncate font-mono")}>{shortAddress(url)}</span>
                     </LinkRow>
                 </li>
             ))}

@@ -13,18 +13,21 @@ type FigureValue = NonNullable<FigureGroup["figures"]>[number];
  */
 function Figure({ figure, className }: { figure: FigureValue; className: string }) {
     return (
-        <div className="flex min-w-0 flex-col gap-gutter">
+        <div className="flex min-w-0 flex-col gap-stack">
             <dt className="text-sm text-muted-foreground">{figure.label}</dt>
             <dd className={cn("order-first font-display tracking-tight wrap-anywhere tabular-nums [text-box:trim-end_cap_alphabetic]", className, "leading-none")}>{figure.value}</dd>
         </div>
     );
 }
 
-/** Plain text links, so that the figures stay the strongest thing in the row. */
+/**
+ * Plain text links, so that the figures stay the strongest thing in the row. The padding that makes
+ * them easier to press is taken back from the space around the list.
+ */
 function Sources({ links }: { links: FigureGroup["links"] }) {
     if (!links?.length) return null;
     return (
-        <ul className="flex flex-wrap gap-x-section text-sm">
+        <ul className="-my-inline flex flex-wrap gap-x-section text-sm">
             {links.map(({ _key, label, url }) => url && (
                 <li key={_key}>
                     <SectionLink
@@ -64,7 +67,7 @@ export function FiguresSection({ section }: { section: SectionOf<"figuresSection
                         </div>
                         <div
                             className={cn(
-                                "grid gap-x-section gap-y-columns p-gutter lg:col-span-4 lg:grid-cols-2 lg:items-baseline",
+                                "grid gap-x-section gap-y-columns p-gutter max-lg:pt-columns md:grid-cols-2 md:items-baseline lg:col-span-4",
                                 headline && "lg:pb-panel"
                             )}
                         >
@@ -74,7 +77,7 @@ export function FiguresSection({ section }: { section: SectionOf<"figuresSection
                                         figure={lead}
                                         className={
                                             headline
-                                                ? "text-4xl min-[360px]:text-5xl md:text-7xl lg:text-5xl xl:text-7xl"
+                                                ? "text-4xl min-[360px]:text-5xl xl:text-7xl"
                                                 : "text-4xl"
                                         }
                                     />

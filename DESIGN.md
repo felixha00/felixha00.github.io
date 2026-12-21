@@ -122,8 +122,8 @@ Neutrals with a trace of violet, and three saturated role colours.
 
 ### Hierarchy
 - **Display**: Allo at regular weight for the hero, page titles and menu links.
-- **Title**: Allo for project, category and section names.
-- **Body**: Geist Sans for prose and descriptions.
+- **Title**: Allo for project, category and section names: regular on the sheet, medium on cards.
+- **Body**: Geist Sans for prose and descriptions. In rows of the sheet everything beside or under a name is this size, and `muted-foreground` marks what is secondary.
 - **Label**: Geist Mono, uppercase and widely tracked, for live card titles and field names. Values use tabular figures. Buttons are mono and uppercase at normal tracking.
 - **Readout**: Allo for the headline of every live card, with tabular figures where the number changes.
 - **Accent**: Geist Pixel for the project title marquee.
@@ -180,10 +180,12 @@ Slabs with the lighting above. Category cards invert to ink on hover; project ca
 The main image sits in a card. Everything in the column keeps the page's `gutter` from its edges, so it lines up with the menu button. A project with a demo has a "Play demo" button on that image, which can be pressed anywhere, and the video plays in the same frame. More images become a row of small thumbnails under it and swap into the same frame, so nothing below moves. Below it: the outcome in a full-width card with display type, then role, client and stack as smaller cards that share the row and wrap when it gets narrow. "Seen in" entries come last, as ruled links in one full-width card. Facts without a value are left out.
 
 ### Figures
-One figure per project leads, on the same column edge in every row, and the others are smaller beside it, on its baseline. Only the first project's lead figure is at display size, so the section has one headline. Sources are plain text links, quieter than the figures.
+One figure per project leads, on the same column edge in every row, and the others are smaller beside it, on its baseline, from `md` up. A figure sits closer to its label than to anything else. Only the first project's lead figure is at display size, so the section has one headline. Sources are plain text links, quieter than the figures.
 
 ### Link rows
-A row of the sheet that is one link, through `LinkRow`: its name in Allo in the first column, what it leads to beside it, an arrow at the end. The whole row inverts to ink. "Seen in" and the links use it.
+A row of the sheet that is one link, through `LinkRow`: its name in Allo in the first column, what it leads to beside it, an arrow at the end. The whole row inverts to ink. "Seen in" and the links use it. From `xl` up a "Seen in" entry is one line, with its title, kind and project on the same column lines as the figures; below that the kind and project go under the title.
+
+"Seen in" shows five entries. The rest folds behind a row that looks like the others, "Show 7 more", and names the publications it hides. It opens in place and nothing above it moves. It is not a carousel, because visitors should be able to scan the publications without operating anything. A single extra entry is shown rather than folded.
 
 ### Contact
 The email is an outlined "Show email" button until it is pressed. It then becomes the address as a filled button, with "Copy" beside it, in the same height.
