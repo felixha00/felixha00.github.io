@@ -3,59 +3,8 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Matter from "matter-js";
+import { ROLE_ICON_PATHS } from "@/config/role-icons";
 import type { Role } from "@/config/taxonomy";
-
-// ── Icon renderers ───────────────────────────────────────────────────────────
-// Each draws into a square canvas at `size` pixels, matching the SVG icons
-// in the hero buttons (FrameIcon / CogIcon / BoxesIcon).
-
-function drawDesignerPiece(ctx: CanvasRenderingContext2D, size: number, color: string) {
-  const s = size / 24;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.5 * s;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(22 * s, 6 * s); ctx.lineTo(2 * s, 6 * s); // top
-  ctx.moveTo(22 * s, 18 * s); ctx.lineTo(2 * s, 18 * s); // bottom
-  ctx.moveTo(6 * s, 2 * s); ctx.lineTo(6 * s, 22 * s); // left
-  ctx.moveTo(18 * s, 2 * s); ctx.lineTo(18 * s, 22 * s); // right
-  ctx.stroke();
-}
-
-function drawEngineerPiece(ctx: CanvasRenderingContext2D, size: number, color: string) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.save();
-  ctx.scale(size / 24, size / 24);
-  [
-    "M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z",
-    "M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
-    "M12 2v2", "M12 22v-2",
-    "m17 20.66-1-1.73", "M11 10.27 7 3.34",
-    "m20.66 17-1.73-1", "m3.34 7 1.73 1",
-    "M14 12h8", "M2 12h2",
-    "m20.66 7-1.73 1", "m3.34 17 1.73-1",
-    "m17 3.34-1 1.73", "m11 13.73-4 6.93",
-  ].forEach(d => ctx.stroke(new Path2D(d)));
-  ctx.restore();
-}
-
-function drawMakerPiece(ctx: CanvasRenderingContext2D, size: number, color: string) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.save();
-  ctx.scale(size / 24, size / 24);
-  [
-    "M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z m4.03 3.58 -4.74 -2.85 m4.74 2.85 5-3 m-5 3v5.17",
-    "M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z m5 3-5-3 m5 3 4.74-2.85 M17 16.5v5.17",
-    "M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z M12 8 7.26 5.15 m4.74 2.85 4.74-2.85 M12 13.5V8",
-  ].forEach(d => ctx.stroke(new Path2D(d)));
-  ctx.restore();
-}
 
 // ── Config ───────────────────────────────────────────────────────────────────
 
@@ -96,19 +45,21 @@ const COLOR_VARIANTS: Record<Role, string[]> = {
 
 const VARIANT_COUNT = COLOR_VARIANTS.designer.length;
 
-type DrawFn = (ctx: CanvasRenderingContext2D, size: number, color: string) => void;
-const DRAWERS: Record<Role, DrawFn> = {
-  designer: drawDesignerPiece,
-  engineer: drawEngineerPiece,
-  maker: drawMakerPiece,
-};
+// In the icons' own 24 by 24 units. The designer's has only four lines, so they are bolder.
+const LINE_WIDTHS: Record<Role, number> = { designer: 2.5, engineer: 2, maker: 2 };
 
 function makePieceImage(role: Role, color: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = PIECE_SIZE;
   c.height = PIECE_SIZE;
   const ctx = c.getContext("2d");
-  if (ctx) DRAWERS[role](ctx, PIECE_SIZE, color);
+  if (!ctx) return c;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = LINE_WIDTHS[role];
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.scale(PIECE_SIZE / 24, PIECE_SIZE / 24);
+  ROLE_ICON_PATHS[role].forEach((d) => ctx.stroke(new Path2D(d)));
   return c;
 }
 
