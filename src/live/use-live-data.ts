@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import { createGlobalState } from "react-use";
 
+// Longer than an API may take, which can ask two upstreams in turn. Without it a connection that hangs, such as
+// when a phone changes network, would hold up every later request too.
+const TIMEOUT_MS = 20_000;
+
 export type LiveData<T> = {
     /** The last answer, or null until the first one. */
     data: T | null;
@@ -22,7 +26,7 @@ export function createLiveData<T>(path: `/api/${string}`, { pollEveryMs }: { pol
 
     // Components that ask at the same time share one request.
     const load = () =>
-        (pending ??= fetch(path)
+        (pending ??= fetch(path, { signal: AbortSignal.timeout(TIMEOUT_MS) })
             .then((response) => {
                 if (!response.ok) throw new Error(`${path} answered ${response.status}`);
                 return response.json() as Promise<T>;

@@ -12,11 +12,11 @@ const get = liveRoute(() => fetchUpstream("homelab", "https://upstream.test"), {
 beforeEach(() => vi.spyOn(console, "error").mockImplementation(() => {}));
 afterEach(() => vi.restoreAllMocks());
 
-test("passes the answer on with a cache lifetime", async () => {
+test("lets the CDN keep an answer for its lifetime, and stale for no longer than that again", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ ok: 1 }));
     const response = await get();
     expect(await response.json()).toEqual({ ok: 1 });
-    expect(response.headers.get("cache-control")).toContain("s-maxage=60");
+    expect(response.headers.get("cache-control")).toBe("public, max-age=0, s-maxage=60, stale-while-revalidate=60");
 });
 
 test.each([
