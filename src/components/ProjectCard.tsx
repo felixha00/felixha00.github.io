@@ -1,6 +1,7 @@
 "use client";
 
 import { getProjectCategoryConfig } from "@/config/project-categories";
+import { useAutoplayInView } from "@/hooks/use-autoplay-in-view";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { formatProjectDate } from "@/lib/project-date";
 import { urlFor } from "@/sanity/lib/image";
@@ -222,6 +223,7 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
     const [focused, setFocused] = useState(false);
     // With reduced motion the card keeps its still image.
     const clipUrl = useReducedMotion() ? null : project.demo?.clipUrl;
+    const { ref: clipAreaRef, plays: clipInView } = useAutoplayInView<HTMLDivElement>(Boolean(clipUrl));
 
     return (
         <Card
@@ -240,7 +242,7 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
                 aria-label={`View ${project.title ?? "project"}`}
             >
                 <AspectRatio ratio={16 / 9} className="bg-muted">
-                    <div className="relative h-full w-full overflow-hidden">
+                    <div ref={clipAreaRef} className="relative h-full w-full overflow-hidden">
                         {project.image ? (
                             <Image
                                 src={urlFor(project.image).width(768).height(432).fit("crop").url()}
@@ -255,7 +257,7 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
                                 <StackIcon className="size-12" />
                             </div>
                         )}
-                        {clipUrl && <CardClip src={clipUrl} show={hovered || focused} />}
+                        {clipUrl && <CardClip src={clipUrl} show={hovered || focused || clipInView} />}
                         {/* The clip takes the marquee's place, because both would move over the same image. */}
                         {project.title && !clipUrl && (
                             <ProjectTitleMarquee title={project.title} show={hovered} />
