@@ -3,7 +3,7 @@ import { CATEGORIES, MENTION_KINDS, ROLES } from '../../config/taxonomy'
 import { githubRepo, STARS } from '../../lib/github-repo'
 import { articleBlocks, galleryImage } from './articleBlocks'
 import { slugField } from './slugField'
-import { videoSourceFields } from './videoSource'
+import { videoFileOptions, videoSourceFields } from './videoSource'
 
 export const projectType = defineType({
     name: 'project',
@@ -96,16 +96,16 @@ export const projectType = defineType({
                 defineField({
                     name: 'clip',
                     title: 'Card clip',
-                    description: 'A few silent seconds that loop on the project card while it is hovered. See "Previews" in README.md for how to make one.',
+                    description: 'A few silent seconds that loop on the project card while it is hovered, or in view on a touch screen. See "Previews" in README.md for how to make one.',
                     type: 'file',
-                    options: { accept: 'video/mp4,video/webm' },
+                    options: videoFileOptions,
                 }),
                 defineField({
                     name: 'preview',
                     title: 'Page preview',
                     description: 'A silent loop that plays by itself over the main image on the project page. It has to start on the same picture and have the same proportions.',
                     type: 'file',
-                    options: { accept: 'video/mp4,video/webm' },
+                    options: videoFileOptions,
                 }),
             ],
         }),

@@ -27,9 +27,8 @@ const seconds = await record(route, master);
 
 ffmpeg("-i", master, "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-movflags", "+faststart", file(".mp4"));
 ffmpeg("-i", master, "-frames:v", "1", "-q:v", "2", file(".jpg"));
-const { start, duration } = route.card ?? { start: 0, duration: seconds };
 // make-clip.sh never overwrites a file.
 rmSync(file("-card.mp4"), { force: true });
-execFileSync("sh", ["scripts/make-clip.sh", master, String(start), file("-card.mp4"), String(duration)], { stdio: "inherit" });
+execFileSync("sh", ["scripts/make-clip.sh", master, "0", file("-card.mp4"), String(route.cardSeconds ?? seconds)], { stdio: "inherit" });
 
 console.log(`${file(".mp4")}: ${seconds.toFixed(1)} s, ${Math.round(statSync(file(".mp4")).size / 1024)} KB`);

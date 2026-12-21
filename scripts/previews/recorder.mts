@@ -31,8 +31,8 @@ export interface Route {
     cursor: boolean;
     /** Runs once before the recording, such as closing a cookie banner. */
     prepare?: (page: Page) => Promise<void>;
-    /** The part that loops on the project card, in seconds. The whole video when left out. */
-    card?: { start: number; duration: number };
+    /** How much of the start loops on the project card. The whole video when left out. */
+    cardSeconds?: number;
     /** What the video shows. It runs twice: the first time only fills the caches. */
     play: (take: Take) => Promise<void>;
 }
@@ -43,7 +43,6 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 
 class Take {
     private pointer = POINTER_START;
     private pressed = false;
-    frames = 0;
 
     readonly page: Page;
     readonly isRehearsal: boolean;
@@ -84,9 +83,8 @@ class Take {
             ...this.pointer,
             pressed: this.pressed,
         });
-        if (!this.onFrame) await this.settle();
-        this.frames++;
         if (this.onFrame) await this.onFrame(await this.picture());
+        else await this.settle();
     }
 
     /** Takes the picture again when a page transition started meanwhile, because then it can be blank. */
@@ -105,6 +103,15 @@ class Take {
         for (let i = this.framesIn(ms); i > 0; i--) await this.frame();
     }
 
+    /** Runs `step` once per frame, with a share of the way from 0 to 1 that starts and arrives slowly. */
+    private async ease(ms: number, step: (share: number) => Promise<unknown>) {
+        const count = this.framesIn(ms);
+        for (let i = 1; i <= count; i++) {
+            await step(easeInOut(i / count));
+            await this.frame();
+        }
+    }
+
     /** Moves the pointer to the middle of an element, slowing down as it arrives. */
     async moveTo(target: Locator, ms = 650) {
         const box = await target.boundingBox();
@@ -114,13 +121,10 @@ class Take {
 
     async moveToPoint(to: { x: number; y: number }, ms = 650) {
         const from = this.pointer;
-        const count = this.framesIn(ms);
-        for (let i = 1; i <= count; i++) {
-            const t = easeInOut(i / count);
-            this.pointer = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
-            await this.page.mouse.move(this.pointer.x, this.pointer.y);
-            await this.frame();
-        }
+        await this.ease(ms, (share) => {
+            this.pointer = { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
+            return this.page.mouse.move(this.pointer.x, this.pointer.y);
+        });
     }
 
     async click(target: Locator, ms?: number) {
@@ -136,14 +140,9 @@ class Take {
     /** Scrolls the page to `top`, in pixels. */
     async scrollTo(top: number, ms: number) {
         const from = await this.page.evaluate(() => window.scrollY);
-        const count = this.framesIn(ms);
-        for (let i = 1; i <= count; i++) {
-            await this.page.evaluate(
-                (y) => window.scrollTo({ top: y, behavior: "instant" }),
-                from + (top - from) * easeInOut(i / count)
-            );
-            await this.frame();
-        }
+        await this.ease(ms, (share) =>
+            this.page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), from + (top - from) * share)
+        );
     }
 
     /** Types at an even pace into whatever has the focus. */
@@ -294,14 +293,16 @@ export async function record(route: Route, output: string) {
             { stdio: ["pipe", "inherit", "inherit"] }
         );
         const done = once(encoder, "close");
+        let frames = 0;
         const take = new Take(page, isLoading, async (image) => {
+            frames++;
             if (!encoder.stdin.write(image)) await once(encoder.stdin, "drain");
         });
         await route.play(take);
         encoder.stdin.end();
         const [code] = await done;
         if (code !== 0) throw new Error(`ffmpeg stopped with code ${code}`);
-        return take.frames / VIDEO.fps;
+        return frames / VIDEO.fps;
     } finally {
         await browser.close();
     }

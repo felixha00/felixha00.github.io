@@ -1,5 +1,7 @@
 import { defineField } from "sanity";
 
+export const videoFileOptions = { accept: "video/mp4,video/webm" };
+
 /** Where a video comes from: a player's page or a file. `videoSourceRule` asks for one of the two. */
 export const videoSourceFields = [
     defineField({
@@ -11,7 +13,7 @@ export const videoSourceFields = [
         name: "file",
         title: "Or a video file",
         type: "file",
-        options: { accept: "video/mp4,video/webm" },
+        options: videoFileOptions,
     }),
 ];
 

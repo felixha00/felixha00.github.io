@@ -10,7 +10,7 @@ export const fh5ve: Route = {
         .min-h-hero { min-height: 100svh !important }
     `,
     cursor: true,
-    card: { start: 0, duration: 8 },
+    cardSeconds: 8,
     prepare: (page) => page.getByRole("button", { name: "Decline" }).click(),
     async play(take) {
         const { page } = take;

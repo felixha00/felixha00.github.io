@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import { Logo } from "@/components/common/Logo";
+import { ROLE_ICON_PATHS } from "@/config/role-icons";
 import { type Role, roleTitle } from "@/config/taxonomy";
 import { siteCard, siteOwner, siteUrl } from "@/lib/site";
 
@@ -28,40 +29,17 @@ const FOREGROUND = "#fafafd";
 const MUTED_FOREGROUND = "#a1a0a5";
 const LINE = "rgba(245, 255, 255, 0.14)";
 const ROLE_TEXT = "#060505";
-const ROLES: Record<Role, { key: string; side: string; icon: string; paths: string[] }> = {
-    designer: {
-        key: "#ff5c68",
-        side: "#b10000",
-        icon: "#800000",
-        paths: ["M22 6H2", "M22 18H2", "M6 2v20", "M18 2v20"],
-    },
-    engineer: {
-        key: "#27d515",
-        side: "#006300",
-        icon: "#004200",
-        paths: [
-            "M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z",
-            "M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
-            "M12 2v2M12 22v-2M17 20.66l-1-1.73M11 10.27 7 3.34M20.66 17l-1.73-1M3.34 7l1.73 1M14 12h8M2 12h2M20.66 7l-1.73 1M3.34 17l1.73-1M17 3.34l-1 1.73M11 13.73l-4 6.93",
-        ],
-    },
-    maker: {
-        key: "#00abff",
-        side: "#0020cd",
-        icon: "#000097",
-        paths: [
-            "M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42ZM7 16.5l-4.74-2.85M7 16.5l5-3M7 16.5v5.17",
-            "M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3ZM17 16.5l-5-3M17 16.5l4.74-2.85M17 16.5v5.17",
-            "M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8ZM12 8 7.26 5.15M12 8l4.74-2.85M12 13.5V8",
-        ],
-    },
+const ROLES: Record<Role, { key: string; side: string; icon: string }> = {
+    designer: { key: "#ff5c68", side: "#b10000", icon: "#800000" },
+    engineer: { key: "#27d515", side: "#006300", icon: "#004200" },
+    maker: { key: "#00abff", side: "#0020cd", icon: "#000097" },
 };
 
 const RAIL = 56;
 const TICK_GAP = 14;
 
 function Keycap({ role }: { role: Role }) {
-    const { key, side, icon, paths } = ROLES[role];
+    const { key, side, icon } = ROLES[role];
     return (
         <div
             style={{
@@ -79,7 +57,7 @@ function Keycap({ role }: { role: Role }) {
             }}
         >
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke={icon} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                {paths.map((d) => <path key={d} d={d} />)}
+                {ROLE_ICON_PATHS[role].map((d) => <path key={d} d={d} />)}
             </svg>
             {roleTitle(role)}
         </div>

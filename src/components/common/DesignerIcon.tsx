@@ -5,6 +5,7 @@ import { motion, useAnimation } from "motion/react";
 import type { HTMLAttributes } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 
+import { ROLE_ICON_PATHS } from "@/config/role-icons";
 import { cn } from "@/lib/utils";
 import type { IconHandle } from "./IconHandle";
 
@@ -73,7 +74,7 @@ const FrameIcon = forwardRef<IconHandle, FrameIconProps>(
                     width={size}
                     xmlns="http://www.w3.org/2000/svg"
                 >
-                    <motion.line
+                    <motion.path
                         animate={controls}
                         transition={DEFAULT_TRANSITION}
                         variants={{
@@ -84,12 +85,9 @@ const FrameIcon = forwardRef<IconHandle, FrameIconProps>(
                                 translateY: 0,
                             },
                         }}
-                        x1={22}
-                        x2={2}
-                        y1={6}
-                        y2={6}
+                        d={ROLE_ICON_PATHS.designer[0]}
                     />
-                    <motion.line
+                    <motion.path
                         animate={controls}
                         transition={DEFAULT_TRANSITION}
                         variants={{
@@ -100,12 +98,9 @@ const FrameIcon = forwardRef<IconHandle, FrameIconProps>(
                                 translateY: 0,
                             },
                         }}
-                        x1={22}
-                        x2={2}
-                        y1={18}
-                        y2={18}
+                        d={ROLE_ICON_PATHS.designer[1]}
                     />
-                    <motion.line
+                    <motion.path
                         animate={controls}
                         transition={DEFAULT_TRANSITION}
                         variants={{
@@ -116,12 +111,9 @@ const FrameIcon = forwardRef<IconHandle, FrameIconProps>(
                                 translateY: 0,
                             },
                         }}
-                        x1={6}
-                        x2={6}
-                        y1={2}
-                        y2={22}
+                        d={ROLE_ICON_PATHS.designer[2]}
                     />
-                    <motion.line
+                    <motion.path
                         animate={controls}
                         transition={DEFAULT_TRANSITION}
                         variants={{
@@ -132,10 +124,7 @@ const FrameIcon = forwardRef<IconHandle, FrameIconProps>(
                                 translateY: 0,
                             },
                         }}
-                        x1={18}
-                        x2={18}
-                        y1={2}
-                        y2={22}
+                        d={ROLE_ICON_PATHS.designer[3]}
                     />
                 </svg>
             </div>

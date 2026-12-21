@@ -1,6 +1,6 @@
 #!/bin/sh
-# Cuts the silent loop that a project card plays while it is hovered. Needs ffmpeg.
-# Upload the result in Sanity, on the project under "Demo video" > "Card clip".
+# Cuts the silent loop that a project card plays by itself. Needs ffmpeg.
+# Upload the result in Sanity, on the project under "Videos" > "Card clip".
 set -eu
 
 if [ $# -lt 3 ]; then
