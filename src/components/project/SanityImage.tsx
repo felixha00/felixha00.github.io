@@ -3,8 +3,14 @@ import type { ComponentProps } from "react";
 import { urlFor } from "@/sanity/lib/image";
 import { imageSize, type SanityImageSource } from "@/sanity/lib/image-size";
 
-/** `sizes` of an image as wide as the work column: 3 of 5 parts of the grid in ProjectPage.tsx. */
-export const WORK_SIZES = "(min-width: 1024px) 60vw, 100vw";
+/**
+ * `sizes` of an image as wide as the work column in ProjectPage.tsx. From 100rem up the nameplate stops growing,
+ * and the column is what it (40rem) and the ruler rail (2rem) leave.
+ */
+export const WORK_SIZES = "(min-width: 100rem) calc(100vw - 42rem), (min-width: 1024px) 60vw, 100vw";
+
+/** `sizes` of an image as wide as half the work column. */
+export const HALF_WORK_SIZES = "(min-width: 100rem) calc(50vw - 21rem), (min-width: 1024px) 30vw, 100vw";
 
 // Enough for a full-width image on a large high-density screen.
 const MAX_WIDTH = 2400;

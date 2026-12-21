@@ -6,7 +6,7 @@ import { createSectionList } from "@/lib/article-sections";
 import { imageSize } from "@/sanity/lib/image-size";
 import type { Project } from "@/sanity/lib/content";
 import { BeforeAfter } from "./BeforeAfter";
-import { SanityImage, WORK_SIZES } from "./SanityImage";
+import { HALF_WORK_SIZES, SanityImage, WORK_SIZES } from "./SanityImage";
 import { canPlay, VideoPlayer } from "./VideoPlayer";
 
 type Content = NonNullable<Project["content"]>;
@@ -74,7 +74,7 @@ function Gallery({ value }: BlockProps<"gallery">) {
                         >
                             <SanityImage
                                 image={image}
-                                sizes="(min-width: 1024px) 30vw, 100vw"
+                                sizes={HALF_WORK_SIZES}
                                 className="w-full"
                             />
                         </div>

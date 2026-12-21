@@ -21,7 +21,9 @@ export default function ProjectPage({ project, writeup, readme, next }: ProjectP
         <PageTransition enter="wipe">
             <main
                 data-project-page
-                className="flex-1 bg-background lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+                // The plate goes by the window, not by this element, which gets narrower when a project is long enough
+                // for a scrollbar. That way it keeps its width from one project to the next.
+                className="flex-1 bg-background lg:grid lg:grid-cols-[min(40vw,40rem)_minmax(0,1fr)]"
             >
                 <Nameplate project={project} next={next} />
 
