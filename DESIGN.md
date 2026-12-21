@@ -196,6 +196,9 @@ The email is an outlined "Show email" button until it is pressed. It then become
 ### Timeline
 Work and education on one ruler: a tall mark per year, a short one per quarter and a square-ended bar per period, to scale. Ongoing periods are in ink and reach today; past ones are grey. Entries at the same company share a heading, and periods in the same role share a row with a gap between them. The dates are always written out beside the bars. The ruler stays below the navbar while the entries scroll past. Below `lg` the year lines fade out before they reach the text between the bars. Scrolling draws each bar from its start date; with reduced motion they are there at once.
 
+### Share card
+The picture links to the site show in chats and feeds: the dark hero in short, with the logo, the name in Allo, the three role keys, the ruler and the dithered goldfinch. Everything on it has to be readable at 400px wide. Projects use their main image instead.
+
 ### Role keycaps
 The hero's three roles, as pressable keys. Small round versions mark roles on project cards.
 
