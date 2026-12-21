@@ -26,8 +26,6 @@ export type DeployEntry = {
 export type CommitEntry = {
   sha: string;
   message: string;
-  branch: string | null;
-  author: string | null;
   committedAt: number | null;
 };
 
@@ -36,15 +34,11 @@ export type GitHubCommit = {
   commit: {
     message?: string;
     author?: {
-      name?: string;
       date?: string;
     };
     committer?: {
       date?: string;
     };
-  };
-  author?: {
-    login?: string;
   };
 };
 
@@ -77,7 +71,7 @@ export function shapeDeployment(deployment: VercelDeployment): DeployEntry {
   };
 }
 
-export function shapeCommit(commit: GitHubCommit, branch: string | null): CommitEntry {
+export function shapeCommit(commit: GitHubCommit): CommitEntry {
   const committedAt =
     Date.parse(commit.commit.author?.date ?? commit.commit.committer?.date ?? "") ||
     null;
@@ -85,8 +79,6 @@ export function shapeCommit(commit: GitHubCommit, branch: string | null): Commit
   return {
     sha: commit.sha.slice(0, 7),
     message: commit.commit.message?.split("\n")[0] ?? "n/a",
-    branch,
-    author: commit.author?.login ?? commit.commit.author?.name ?? null,
     committedAt,
   };
 }

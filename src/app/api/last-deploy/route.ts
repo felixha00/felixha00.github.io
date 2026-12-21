@@ -39,7 +39,7 @@ async function fetchCommits(branch: string | null): Promise<CommitEntry[]> {
 
   try {
     const commits = await fetchUpstream<GitHubCommit[]>("GitHub", url, { headers });
-    return commits.map((commit) => shapeCommit(commit, branch));
+    return commits.map(shapeCommit);
   } catch (error) {
     if (!(error instanceof LiveError)) throw error;
     // The deployment is still worth showing without its commits.
@@ -73,4 +73,4 @@ async function readLastDeploy(): Promise<LastDeploy> {
   return describeLastDeploy(current, await fetchCommits(current.branch));
 }
 
-export const GET = liveRoute(readLastDeploy, { cacheSeconds: 0 });
+export const GET = liveRoute(readLastDeploy, { cacheSeconds: 60 });

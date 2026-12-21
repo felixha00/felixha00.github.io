@@ -9,7 +9,7 @@ const deployment: VercelDeployment = {
     meta: { githubCommitSha: "a8f29c4d51", githubCommitMessage: "fix: x", githubCommitRef: "v4" },
 };
 const commit = (sha: string) =>
-    shapeCommit({ sha, commit: { message: `${sha}\n\nbody`, author: { date: "2026-12-20T00:00:00Z" } } }, "v4");
+    shapeCommit({ sha, commit: { message: `${sha}\n\nbody`, author: { date: "2026-12-20T00:00:00Z" } } });
 
 test("never publishes the deployer's email", () => {
     const creator = { email: "someone@example.com" } as VercelDeployment["creator"];

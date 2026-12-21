@@ -40,10 +40,7 @@ export function liveRoute<T>(read: () => Promise<T>, { cacheSeconds }: { cacheSe
             const data = await read();
             return NextResponse.json(data, {
                 headers: {
-                    "Cache-Control":
-                        cacheSeconds > 0
-                            ? `public, max-age=0, s-maxage=${cacheSeconds}, stale-while-revalidate=${STALE_SECONDS}`
-                            : "no-store",
+                    "Cache-Control": `public, max-age=0, s-maxage=${cacheSeconds}, stale-while-revalidate=${STALE_SECONDS}`,
                 },
             });
         } catch (error) {
