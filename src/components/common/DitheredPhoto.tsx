@@ -3,6 +3,8 @@
 import { useLayoutEffect, useRef } from "react";
 import { useRestoredPage } from "@/components/common/RestoredPage";
 import { ditherStep } from "@/lib/dither";
+import { createDotField } from "@/lib/dotField";
+import { useScatteredDots, type DotPainting } from "@/hooks/use-scattered-dots";
 import { cn } from "@/lib/utils";
 
 // Photos fade in whole. Printing dot by dot, like `DitheredIcon`, is too busy over an area this large.
@@ -121,6 +123,7 @@ function toCoverage(tones: Float32Array, opacity: Float32Array, lightInk: boolea
  * and draws nothing if the photo can't load. It fades in once, except on a restored page.
  * The dots keep off siblings marked `data-dither-clear`. Give that a value from 0 to 1 to keep that share of
  * the ink behind them. Pass a `shade` defined outside render, because a new function redraws it.
+ * With `scatters`, a mouse moving over the photo's parent scatters the dots, and they spring back.
  */
 export function DitheredPhoto({
     src,
@@ -128,6 +131,7 @@ export function DitheredPhoto({
     shade,
     focus: { x: focusX, y: focusY } = { x: 0.5, y: 0.5 },
     cell = 2,
+    scatters = false,
     className,
 }: {
     /** Must be on this origin, or the browser won't let the pixels be read. */
@@ -138,10 +142,15 @@ export function DitheredPhoto({
     focus?: Focus;
     /** Width of one dither cell in CSS pixels. */
     cell?: number;
+    /** Whether the mouse scatters the dots. Not with reduced motion. */
+    scatters?: boolean;
     className?: string;
 }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const restored = useRestoredPage();
+    // The photo as it is on the canvas, kept only for a photo that scatters.
+    const paintingRef = useRef<DotPainting | null>(null);
+    useScatteredDots(canvasRef, paintingRef, cell, scatters);
 
     // A layout effect, so that a restored page never shows without its photos.
     useLayoutEffect(() => {
@@ -164,7 +173,10 @@ export function DitheredPhoto({
             toCoverage(tones, opacity, lightInk);
             canvas.width = columns;
             canvas.height = rows;
+            // The ink as a pixel, read back from the canvas, which understands every colour CSS can give.
             context.fillStyle = getComputedStyle(canvas).color;
+            context.fillRect(0, 0, 1, 1);
+            const [ink] = new Uint32Array(context.getImageData(0, 0, 1, 1).data.buffer);
             const { left, top } = canvas.getBoundingClientRect();
             const cleared = Array.from(
                 canvas.parentElement?.querySelectorAll<HTMLElement>("[data-dither-clear]") ?? [],
@@ -173,16 +185,24 @@ export function DitheredPhoto({
                     rest: Number(element.dataset.ditherClear) || 0,
                 })
             );
+            const image = context.createImageData(columns, rows);
+            const pixels = new Uint32Array(image.data.buffer);
+            const dots: number[] = [];
             tones.forEach((tone, i) => {
                 const x = i % columns;
                 const y = Math.floor(i / columns);
-                const prints = (ink: number) => ditherStep(ink, x, y, 1) === 0;
-                const ink = tone * shade(x / columns, y / rows);
+                const prints = (coverage: number) => ditherStep(coverage, x, y, 1) === 0;
+                const coverage = tone * shade(x / columns, y / rows);
                 // Keeping off only takes ink away, so the slow part is left to the few cells that have enough.
-                if (prints(ink) && prints(ink * keepOff(cleared, left + x * cell, top + y * cell))) {
-                    context.fillRect(x, y, 1, 1);
+                if (prints(coverage) && prints(coverage * keepOff(cleared, left + x * cell, top + y * cell))) {
+                    pixels[i] = ink;
+                    dots.push(i);
                 }
             });
+            context.putImageData(image, 0, 0);
+            paintingRef.current = scatters
+                ? { field: createDotField(columns, rows, Uint32Array.from(dots), pixels, ink, cell), image }
+                : null;
         };
 
         const resize = new ResizeObserver(() => {
@@ -226,8 +246,9 @@ export function DitheredPhoto({
             approach.disconnect();
             photo.onload = null;
             resize.disconnect();
+            paintingRef.current = null;
         };
-    }, [src, lightInk, shade, focusX, focusY, cell, restored]);
+    }, [src, lightInk, shade, focusX, focusY, cell, scatters, restored]);
 
     return (
         <canvas

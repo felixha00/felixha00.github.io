@@ -228,7 +228,7 @@ The home page's hero has Carel Fabritius's "The Goldfinch" (1654) behind the int
 
 - **Look:** the foreground colour in 2px cells. In light mode the dots draw the photo's shadows and in dark mode its highlights, so it never looks like a negative. Every photo is levelled to the same average weight.
 - **Placement:** on the nameplate it fades out before the title and keeps off elements marked `data-dither-clear`, following their shape. Behind the hero's introduction the dots thin out to a trace instead.
-- **Motion:** the whole photo fades in once, when it loads, which is as it comes near the screen. Printing dot by dot is for icons. With reduced motion it is there at once.
+- **Motion:** the whole photo fades in once, when it loads, which is as it comes near the screen. Printing dot by dot is for icons. With reduced motion it is there at once. A photo can also let the mouse scatter its dots, which drift back to exactly where they were (`scatters`). No photo does: behind the hero's introduction it pulled the eye off the text.
 
 ## Do's and Don'ts
 

@@ -20,6 +20,8 @@ const FOCUS = { x: 0.6, y: 0 };
  * tone, so it takes the same few dots in both themes and the bird stands out. The cast shadow is black and
  * see-through, so it adds dots in light mode and leaves them out in dark mode.
  *
+ * NOTE: it leaves out `scatters` on purpose. The mouse scattering the dots pulled the eye off the introduction.
+ *
  * NOTE: `/img/bracelli-bizzarie-20.webp` is unused on purpose. It is the stand-in for this artwork: plate 20 of
  * Bracelli's "Bizzarie di varie figure", 1624 (https://www.metmuseum.org/art/collection/search/817371).
  * As a line drawing it needs `lightInk={false}` in both themes, with a `key` on the theme to redraw it.
