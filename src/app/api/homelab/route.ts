@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
+import { fetchUpstream, liveRoute } from "@/live/upstream";
 
 const HOMELAB_STATUS_URL = process.env.HOMELAB_STATUS_URL;
 const HOMELAB_STATUS_TOKEN = process.env.HOMELAB_STATUS_TOKEN;
 
-export const revalidate = 60;
+const CACHE_SECONDS = 60;
 
 type RecordLike = Record<string, unknown>;
 
@@ -149,33 +149,18 @@ function normalizeStatus(raw: unknown) {
   };
 }
 
-export async function GET() {
-  if (!HOMELAB_STATUS_URL) {
-    return NextResponse.json(placeholderStatus);
-  }
+async function readHomelab() {
+  if (!HOMELAB_STATUS_URL) return placeholderStatus;
 
   const headers: Record<string, string> = {
     Accept: "application/json",
     "User-Agent": "portfolio/1.0",
   };
+  if (HOMELAB_STATUS_TOKEN) headers.Authorization = `Bearer ${HOMELAB_STATUS_TOKEN}`;
 
-  if (HOMELAB_STATUS_TOKEN) {
-    headers.Authorization = `Bearer ${HOMELAB_STATUS_TOKEN}`;
-  }
-
-  const res = await fetch(HOMELAB_STATUS_URL, {
-    headers,
-    next: { revalidate: 60 },
-  });
-
-  if (!res.ok) {
-    return NextResponse.json(
-      { error: `homelab endpoint ${res.status}` },
-      { status: 502 }
-    );
-  }
-
-  const data = await res.json();
-
-  return NextResponse.json(normalizeStatus(data));
+  return normalizeStatus(
+    await fetchUpstream("homelab", HOMELAB_STATUS_URL, { headers, next: { revalidate: CACHE_SECONDS } })
+  );
 }
+
+export const GET = liveRoute(readHomelab, { cacheSeconds: CACHE_SECONDS });

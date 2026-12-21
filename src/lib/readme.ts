@@ -1,4 +1,5 @@
 const REVALIDATE_SECONDS = 3600;
+const TIMEOUT_MS = 10_000;
 
 export interface Readme {
     markdown: string;
@@ -17,7 +18,10 @@ function getRawUrl(link: string) {
 export async function fetchReadme(link: string): Promise<Readme | null> {
     try {
         const baseUrl = getRawUrl(link);
-        const response = await fetch(baseUrl, { next: { revalidate: REVALIDATE_SECONDS } });
+        const response = await fetch(baseUrl, {
+            next: { revalidate: REVALIDATE_SECONDS },
+            signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
         if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
         const markdown = await response.text();
         return markdown.trim() ? { markdown, baseUrl } : null;

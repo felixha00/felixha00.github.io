@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fetchUpstream, liveRoute } from "@/live/upstream";
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
 const VERCEL_PROJECT_ID = process.env.VERCEL_PROJECT_ID;
@@ -14,8 +15,6 @@ const GITHUB_REPO =
   process.env.VERCEL_GIT_REPO_SLUG ??
   "felixha00.github.io";
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-
-export const dynamic = "force-dynamic";
 
 type VercelDeployment = {
   uid?: string;
@@ -126,18 +125,17 @@ async function fetchCommits(branch: string | null): Promise<CommitEntry[]> {
   };
   if (GITHUB_TOKEN) headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
 
-  const res = await fetch(url.toString(), {
-    headers,
-    cache: "no-store",
-  });
-
-  if (!res.ok) return [];
-
-  const commits: GitHubCommit[] = await res.json();
-  return commits.map((commit) => shapeCommit(commit, branch));
+  try {
+    const commits = await fetchUpstream<GitHubCommit[]>("GitHub", url, { headers, cache: "no-store" });
+    return commits.map((commit) => shapeCommit(commit, branch));
+  } catch (error) {
+    // The deployment is still worth showing without its commits.
+    console.error(error);
+    return [];
+  }
 }
 
-export async function GET() {
+async function readLastDeploy() {
   if (!VERCEL_TOKEN || !VERCEL_PROJECT_ID) {
     return NextResponse.json({ error: "missing Vercel config" }, { status: 503 });
   }
@@ -150,17 +148,11 @@ export async function GET() {
   if (VERCEL_TEAM_ID) url.searchParams.set("teamId", VERCEL_TEAM_ID);
   else if (VERCEL_TEAM_SLUG) url.searchParams.set("slug", VERCEL_TEAM_SLUG);
 
-  const res = await fetch(url.toString(), {
+  const data = await fetchUpstream<{ deployments?: VercelDeployment[] }>("Vercel", url, {
     headers: { Authorization: `Bearer ${VERCEL_TOKEN}` },
     cache: "no-store",
   });
-
-  if (!res.ok) {
-    return NextResponse.json({ error: `Vercel API ${res.status}` }, { status: 502 });
-  }
-
-  const data = await res.json();
-  const deployments: VercelDeployment[] = data.deployments ?? [];
+  const deployments = data.deployments ?? [];
   if (!deployments.length) {
     return NextResponse.json({ error: "no Vercel deployments" }, { status: 404 });
   }
@@ -169,7 +161,7 @@ export async function GET() {
   const commits = await fetchCommits(current.branch);
   const [latestCommit, ...recentCommits] = commits;
 
-  return NextResponse.json({
+  return {
     current,
     latestCommit: latestCommit ?? null,
     recentCommits: recentCommits.slice(0, 2),
@@ -177,5 +169,7 @@ export async function GET() {
       latestCommit != null && current.sha != null
         ? latestCommit.sha === current.sha
         : null,
-  });
+  };
 }
+
+export const GET = liveRoute(readLastDeploy, { cacheSeconds: 0 });
