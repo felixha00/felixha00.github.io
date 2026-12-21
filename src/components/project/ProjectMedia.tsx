@@ -1,0 +1,63 @@
+import Image from "next/image";
+import { Card } from "@/components/ui/card";
+import type { Project } from "@/sanity/lib/content";
+import { urlFor } from "@/sanity/lib/image";
+import { MediaViewer } from "./MediaViewer";
+import { SanityImage, WORK_SIZES } from "./SanityImage";
+import { canPlay, VideoPlayer } from "./VideoPlayer";
+
+const THUMBNAIL = { width: 96, height: 56 };
+
+/**
+ * The project's main image, with its demo and other images when it has any. The demo plays in place of the main
+ * image, which is its cover.
+ */
+export function ProjectMedia({
+    project: { title, image, imagePreview, demo, moreImages },
+}: {
+    project: Pick<Project, "title" | "image" | "imagePreview" | "demo" | "moreImages">;
+}) {
+    const video = demo && canPlay(demo) ? { ...demo, title: `Demo of ${title ?? "the project"}` } : null;
+
+    // Without a cover there is nothing to size the viewer's frame by.
+    if (!image?.asset) {
+        return video && (
+            <Card className="py-0">
+                <VideoPlayer {...video} className="aspect-video w-full bg-muted" />
+            </Card>
+        );
+    }
+
+    const cover = (
+        <SanityImage
+            image={image}
+            alt={title ?? undefined}
+            preload
+            placeholder={imagePreview ? "blur" : "empty"}
+            blurDataURL={imagePreview ?? undefined}
+            sizes={WORK_SIZES}
+            className="max-h-dvh w-full bg-muted object-contain"
+        />
+    );
+    const others = moreImages?.filter(({ asset }) => asset) ?? [];
+    if (!video && others.length === 0) return <Card className="py-0">{cover}</Card>;
+
+    return (
+        <MediaViewer
+            video={video}
+            images={[image, ...others].map((item, index) => ({
+                label: item.alt || `Image ${index + 1} of ${others.length + 1}`,
+                view: index === 0 ? cover : (
+                    <SanityImage image={item} sizes={WORK_SIZES} className="size-full bg-muted object-contain" />
+                ),
+                thumbnail: (
+                    <Image
+                        src={urlFor(item).width(THUMBNAIL.width * 2).height(THUMBNAIL.height * 2).url()}
+                        alt=""
+                        {...THUMBNAIL}
+                    />
+                ),
+            }))}
+        />
+    );
+}

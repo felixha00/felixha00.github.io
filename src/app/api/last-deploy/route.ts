@@ -7,6 +7,7 @@ import {
   type LastDeploy,
   type VercelDeployment,
 } from "@/live/last-deploy";
+import { fetchGitHub } from "@/live/github";
 import { fetchUpstream, LiveError, liveRoute } from "@/live/upstream";
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
@@ -22,23 +23,12 @@ const GITHUB_REPO =
   process.env.GITHUB_REPO ??
   process.env.VERCEL_GIT_REPO_SLUG ??
   "felixha00.github.io";
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 
 async function fetchCommits(branch: string | null): Promise<CommitEntry[]> {
-  const url = new URL(
-    `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/commits`
-  );
-  url.searchParams.set("per_page", "3");
-  if (branch) url.searchParams.set("sha", branch);
-
-  const headers: Record<string, string> = {
-    Accept: "application/vnd.github+json",
-    "User-Agent": "portfolio/1.0",
-  };
-  if (GITHUB_TOKEN) headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
+  const params = new URLSearchParams({ per_page: "3", ...(branch && { sha: branch }) });
 
   try {
-    const commits = await fetchUpstream<GitHubCommit[]>("GitHub", url, { headers });
+    const commits = await fetchGitHub<GitHubCommit[]>(`/repos/${GITHUB_OWNER}/${GITHUB_REPO}/commits?${params}`);
     return commits.map(shapeCommit);
   } catch (error) {
     if (!(error instanceof LiveError)) throw error;

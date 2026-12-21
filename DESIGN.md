@@ -174,13 +174,19 @@ On a screen with only a message, the action has no surface: `link` when it goes 
 ### Cards
 A card is an object: something to press, something with live data, or a fact of a project. Text and lists sit straight on the page, and a card never holds another card or panel.
 
-Slabs with the lighting above. Category cards invert to ink on hover; project cards start with the image, and the highlight is drawn over it.
+Slabs with the lighting above. Category cards invert to ink on hover; project cards start with the image, and the highlight is drawn over it. Hovering a project card, or focusing it with the keyboard, plays its silent clip over the image, or the pixel title marquee when it has none; never both. A "Demo" badge marks projects with a video. With reduced motion and on touch the image stays still.
 
 ### Project facts
-The main image sits in a card. Everything in the column keeps the page's `gutter` from its edges, so it lines up with the menu button. Below it: the outcome in a full-width card with display type, then role, client and stack as smaller cards that share the row and wrap when it gets narrow. Facts without a value are left out.
+The main image sits in a card. Everything in the column keeps the page's `gutter` from its edges, so it lines up with the menu button. A project with a demo has a "Play demo" button on that image, which can be pressed anywhere, and the video plays in the same frame. More images become a row of small thumbnails under it and swap into the same frame, so nothing below moves. Below it: the outcome in a full-width card with display type, then role, client and stack as smaller cards that share the row and wrap when it gets narrow. "Seen in" entries come last, as ruled links in one full-width card. Facts without a value are left out.
 
 ### Figures
 One figure per project leads, on the same column edge in every row, and the others are smaller beside it, on its baseline. Only the first project's lead figure is at display size, so the section has one headline. Sources are plain text links, quieter than the figures.
+
+### Link rows
+A row of the sheet that is one link, through `LinkRow`: its name in Allo in the first column, what it leads to beside it, an arrow at the end. The whole row inverts to ink. "Seen in" and the links use it.
+
+### Contact
+The email is an outlined "Show email" button until it is pressed. It then becomes the address as a filled button, with "Copy" beside it, in the same height.
 
 ### Timeline
 Work and education on one ruler: a tall mark per year, a short one per quarter and a square-ended bar per period, to scale. Ongoing periods are in ink and reach today; past ones are grey. Entries at the same company share a heading, and periods in the same role share a row with a gap between them. The dates are always written out beside the bars. The ruler stays below the navbar while the entries scroll past. Below `lg` the year lines fade out before they reach the text between the bars. Scrolling draws each bar from its start date; with reduced motion they are there at once.
@@ -201,7 +207,7 @@ A Bayer dither is the site's texture: a machine faking tones with pixels that ar
 - **Motion:** on category cards the dots land in Bayer order, once, starting as the card fades in (`revealDelay`). Hovering the card prints them again, faster, as it inverts; leaving shows them all at once and dissolves the icon back to rest. While hovered, the icon loops a small movement of its own (`src/lib/ditherMotions.ts`): the eye looks around, the globe turns. The pattern stays in place and the icon moves under it, at a low frame rate. Each dot is on or off and never fades. An empty category shows its own icon, which prints and moves the same way. With reduced motion the icon is there from the start.
 
 ### Dithered hover
-Rows of the sheet and the menu's links get a checkerboard of `muted` dots behind them on hover, through `DitherHover`. Half of the dots are on, so it weighs as much as the solid name bands. The sheet's link rows invert to ink instead, because the whole row can be pressed.
+Rows of the sheet and the menu's links get a checkerboard of `muted` dots behind them on hover, through `DitherHover`. Half of the dots are on, so it weighs as much as the solid name bands. The sheet's link rows invert to ink instead, see Link rows.
 
 ### Dithered photos
 A project's nameplate carries the project's main photo in the same dither, through `DitheredPhoto`. The category's icon stands in while a project has no photo.

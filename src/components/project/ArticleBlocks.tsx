@@ -3,11 +3,11 @@ import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createSectionList } from "@/lib/article-sections";
-import { getVideoEmbedUrl } from "@/lib/video-embed";
 import { imageSize } from "@/sanity/lib/image-size";
 import type { Project } from "@/sanity/lib/content";
 import { BeforeAfter } from "./BeforeAfter";
 import { SanityImage, WORK_SIZES } from "./SanityImage";
+import { canPlay, VideoPlayer } from "./VideoPlayer";
 
 type Content = NonNullable<Project["content"]>;
 type Block = Content[number];
@@ -154,9 +154,8 @@ function CodeSnippet({ value }: BlockProps<"codeSnippet">) {
 
 function Video({ value }: BlockProps<"video">) {
     const { fileUrl, url, caption, width } = value;
-    const embedUrl = url ? getVideoEmbedUrl(url) : null;
 
-    if (!fileUrl && !embedUrl) {
+    if (!canPlay(value)) {
         if (!url) return null;
         return (
             <p>
@@ -170,23 +169,12 @@ function Video({ value }: BlockProps<"video">) {
 
     return (
         <Media width={width} caption={caption}>
-            {fileUrl ? (
-                <video
-                    src={fileUrl}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className={mediaClass(width)}
-                />
-            ) : (
-                <iframe
-                    src={embedUrl ?? undefined}
-                    title={caption || "Video"}
-                    loading="lazy"
-                    allow="fullscreen; picture-in-picture; encrypted-media"
-                    className={`aspect-video bg-muted ${mediaClass(width)}`}
-                />
-            )}
+            <VideoPlayer
+                url={url}
+                fileUrl={fileUrl}
+                title={caption || "Video"}
+                className={mediaClass(width)}
+            />
         </Media>
     );
 }

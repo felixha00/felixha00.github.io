@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { RoleKeycap } from "@/components/common/RoleKeycap";
-import { isRole, roleTitle } from "@/config/taxonomy";
+import { isRole, mentionKindTitle, roleTitle } from "@/config/taxonomy";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/sanity/lib/content";
 
@@ -27,6 +28,32 @@ function Tags({ values, prefix = "" }: { values: string[]; prefix?: string }) {
                         {prefix}
                         {value}
                     </Badge>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function Mentions({ mentions }: { mentions: NonNullable<Project["mentions"]> }) {
+    return (
+        <ul className="-my-cluster divide-y">
+            {mentions.map(({ _key, publication, title, kind, url }) => (
+                <li key={_key}>
+                    <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group/mention flex items-center gap-section rounded-xs py-stack outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                        <span className="min-w-0 flex-1">
+                            <span className="block font-display text-xl leading-tight">{publication}</span>
+                            <span className="block text-sm text-pretty text-muted-foreground transition-colors group-hover/mention:text-foreground">
+                                {title}
+                            </span>
+                        </span>
+                        <span className="text-sm text-muted-foreground">{mentionKindTitle(kind)}</span>
+                        <ArrowUpRightIcon className="size-4 shrink-0 transition-transform group-hover/mention:translate-x-0.5" />
+                    </a>
                 </li>
             ))}
         </ul>
@@ -70,6 +97,11 @@ export function SpecSheet({ project }: { project: Project }) {
             {project.tags?.length ? (
                 <Spec label="Tags" className="basis-56">
                     <Tags values={project.tags} prefix="#" />
+                </Spec>
+            ) : null}
+            {project.mentions?.length ? (
+                <Spec label="Seen in" className="basis-full">
+                    <Mentions mentions={project.mentions} />
                 </Spec>
             ) : null}
         </dl>

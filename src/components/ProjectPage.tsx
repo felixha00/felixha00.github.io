@@ -1,10 +1,10 @@
 import type { NextProject as NextProjectData, Project } from "@/sanity/lib/content";
 import { PageTransition } from "./common/PageTransition";
-import { Card } from "./ui/card";
+import { ContactEmail } from "./common/ContactEmail";
 import { Nameplate } from "./project/Nameplate";
 import { NextProject } from "./project/NextProject";
 import { ProjectArticle, type RenderedArticle } from "./project/ProjectArticle";
-import { SanityImage, WORK_SIZES } from "./project/SanityImage";
+import { ProjectMedia } from "./project/ProjectMedia";
 import { SpecSheet } from "./project/SpecSheet";
 
 interface ProjectPageProps {
@@ -32,19 +32,8 @@ export default function ProjectPage({ project, writeup, readme, next }: ProjectP
                     />
                     {/* From `lg` up it starts below the menu button. */}
                     <div className="flex flex-col gap-section p-gutter lg:pt-navbar">
-                        {project.image?.asset && (
-                            <Card className="py-0">
-                                <SanityImage
-                                    image={project.image}
-                                    alt={project.title ?? undefined}
-                                    preload
-                                    placeholder={project.imagePreview ? "blur" : "empty"}
-                                    blurDataURL={project.imagePreview ?? undefined}
-                                    sizes={WORK_SIZES}
-                                    className="max-h-dvh w-full bg-muted object-contain"
-                                />
-                            </Card>
-                        )}
+                        {/* Keyed, so the next project starts on its own cover. */}
+                        <ProjectMedia key={project._id} project={project} />
                         <SpecSheet project={project} />
                     </div>
                     {(writeup || readme) && (
@@ -52,9 +41,16 @@ export default function ProjectPage({ project, writeup, readme, next }: ProjectP
                             <ProjectArticle writeup={writeup} readme={readme} />
                         </section>
                     )}
+                    <section
+                        aria-label="Contact"
+                        className="mt-auto flex flex-wrap items-center justify-between gap-section border-t border-border p-gutter"
+                    >
+                        <p className="font-display text-xl leading-tight">Want to talk about this one?</p>
+                        <ContactEmail />
+                    </section>
                     {next && (
                         // Beside the work, the nameplate leads to the next project instead.
-                        <div className="mt-auto border-t border-border bg-card p-gutter lg:hidden">
+                        <div className="border-t border-border bg-card p-gutter lg:hidden">
                             <NextProject project={next} />
                         </div>
                     )}

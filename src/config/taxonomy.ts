@@ -1,5 +1,5 @@
 // The fixed sets that Sanity stores and the site shows.
-// NOTE: slugs and role ids are saved in Sanity, and category slugs are also in public links
+// NOTE: slugs and ids are saved in Sanity, and category slugs are also in public links
 // (`/projects?cat=sfw`). Titles can change freely; changing a slug or an id needs a content migration.
 // Plain data and no `@/` imports, because the Sanity CLI loads this file with the schema.
 
@@ -27,6 +27,16 @@ export const CATEGORIES = [
 ] as const;
 
 export type CategorySlug = (typeof CATEGORIES)[number]["slug"];
+
+/** What a publication did with a project, for its "Seen in" entries. */
+export const MENTION_KINDS = [
+    { id: "review", title: "Review" },
+    { id: "interview", title: "Interview" },
+    { id: "article", title: "Article" },
+    { id: "award", title: "Award" },
+] as const;
+
+export const mentionKindTitle = (value?: string) => MENTION_KINDS.find(({ id }) => id === value)?.title;
 
 export const ROLES = [
     { id: "designer", title: "Designer" },

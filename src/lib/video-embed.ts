@@ -1,5 +1,11 @@
 /** The privacy-friendly player address of a YouTube or Vimeo link, or null for other sites. */
-export function getVideoEmbedUrl(link: string) {
+export function getVideoEmbedUrl(link: string, { autoplay = false } = {}) {
+    const address = playerAddress(link);
+    if (!address || !autoplay) return address;
+    return `${address}${address.includes("?") ? "&" : "?"}autoplay=1`;
+}
+
+function playerAddress(link: string) {
     let url: URL;
     try {
         url = new URL(link);

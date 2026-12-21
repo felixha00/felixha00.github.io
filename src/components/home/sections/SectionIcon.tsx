@@ -3,6 +3,7 @@
 import {
     BriefcaseIcon,
     LinkIcon,
+    NewspaperIcon,
     SquaresFourIcon,
     TrophyIcon,
     UserIcon,
@@ -17,6 +18,7 @@ const ICONS: Record<HomeSection["_type"], Icon> = {
     figuresSection: TrophyIcon,
     timelineSection: BriefcaseIcon,
     projectsSection: SquaresFourIcon,
+    mentionsSection: NewspaperIcon,
     linksSection: LinkIcon,
 };
 

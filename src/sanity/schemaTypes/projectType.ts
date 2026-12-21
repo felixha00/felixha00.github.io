@@ -1,7 +1,9 @@
 import { defineField, defineType } from 'sanity'
-import { CATEGORIES, ROLES } from '../../config/taxonomy'
-import { articleBlocks } from './articleBlocks'
+import { CATEGORIES, MENTION_KINDS, ROLES } from '../../config/taxonomy'
+import { githubRepo, STARS } from '../../lib/github-repo'
+import { articleBlocks, galleryImage } from './articleBlocks'
 import { slugField } from './slugField'
+import { videoSourceFields, videoSourceRule } from './videoSource'
 
 export const projectType = defineType({
     name: 'project',
@@ -49,9 +51,17 @@ export const projectType = defineType({
         defineField({
             name: 'outcome',
             title: 'Outcome',
-            description: 'Optional short outcome for project.',
+            description: `Optional short outcome, in title case. ${STARS} becomes the current number of stars of the GitHub repo this project links to.`,
             type: 'string',
-            validation: (rule) => rule.max(64),
+            validation: (rule) => [
+                rule.max(64),
+                rule.custom((outcome, { document }) => {
+                    if (!outcome?.includes(STARS)) return true
+                    const links = (document?.links ?? []) as { url?: string }[]
+                    const urls = [document?.url as string | undefined, ...links.map(({ url }) => url)]
+                    return githubRepo(urls) ? true : `${STARS} needs a link to a GitHub repo on this project.`
+                }),
+            ],
         }),
         defineField({
             name: 'image',
@@ -66,6 +76,78 @@ export const projectType = defineType({
                     type: 'string',
                     title: 'Alternative Text',
                 }),
+            ],
+        }),
+        defineField({
+            name: 'moreImages',
+            title: 'More images',
+            description: 'Shown as thumbnails below the main image on the project page.',
+            type: 'array',
+            of: [galleryImage],
+            options: { layout: 'grid' },
+        }),
+        defineField({
+            name: 'demo',
+            title: 'Demo video',
+            description: 'Plays in place of the main image on the project page. The main image is its cover.',
+            type: 'object',
+            fields: [
+                ...videoSourceFields,
+                defineField({
+                    name: 'clip',
+                    title: 'Card clip',
+                    description: 'A few silent seconds that loop on the project card while it is hovered. Make one with scripts/make-clip.sh.',
+                    type: 'file',
+                    options: { accept: 'video/mp4,video/webm' },
+                }),
+            ],
+            // Left out entirely, a project just has no demo.
+            validation: (rule) => rule.custom((demo) => (demo ? videoSourceRule(demo) : true)),
+        }),
+        defineField({
+            name: 'mentions',
+            title: 'Seen in',
+            description: 'Reviews, interviews and awards by others. They show on the project page and in the home page\'s "Seen in" section.',
+            type: 'array',
+            of: [
+                {
+                    name: 'mention',
+                    title: 'Mention',
+                    type: 'object',
+                    fields: [
+                        defineField({
+                            name: 'publication',
+                            title: 'Publication',
+                            description: 'Who wrote or made it, such as a site or a channel.',
+                            type: 'string',
+                            validation: (rule) => rule.required(),
+                        }),
+                        defineField({
+                            name: 'title',
+                            title: 'Title',
+                            type: 'string',
+                            validation: (rule) => rule.required(),
+                        }),
+                        defineField({
+                            name: 'kind',
+                            title: 'Kind',
+                            type: 'string',
+                            options: {
+                                list: MENTION_KINDS.map(({ id, title }) => ({ title, value: id })),
+                                layout: 'radio',
+                                direction: 'horizontal',
+                            },
+                            validation: (rule) => rule.required(),
+                        }),
+                        defineField({
+                            name: 'url',
+                            title: 'URL',
+                            type: 'url',
+                            validation: (rule) => rule.required(),
+                        }),
+                    ],
+                    preview: { select: { title: 'publication', subtitle: 'title' } },
+                },
             ],
         }),
         defineField({

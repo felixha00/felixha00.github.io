@@ -23,12 +23,14 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarBlankIcon, StackIcon, TrophyIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, PlayIcon, StackIcon, TrophyIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ProjectSummary } from "@/sanity/lib/content";
 import Image, { type ImageProps } from "next/image";
 import Link from "next/link";
+import { CardClip } from "./project/CardClip";
+import { canPlay } from "./project/VideoPlayer";
 import { CardPhotoAccent } from "./project/CardPhotoAccent";
 import { InfiniteSlider } from "./motion-primitives/InfiniteSlider";
 import GridBackground from "./fluff/GridBackground";
@@ -217,6 +219,9 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
     const overflowStack = stack.slice(visibleCount);
     const dateLabel = formatProjectDate(project.date, project.isCurrent);
     const [hovered, setHovered] = useState(false);
+    const [focused, setFocused] = useState(false);
+    // With reduced motion the card keeps its still image.
+    const clipUrl = useReducedMotion() ? null : project.demo?.clipUrl;
 
     return (
         <Card
@@ -224,6 +229,8 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
             // Touch taps have no hover to end, so they would leave the title stuck on.
             onPointerEnter={(e) => setHovered(e.pointerType !== "touch")}
             onPointerLeave={() => setHovered(false)}
+            onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
+            onBlur={() => setFocused(false)}
         >
             <GridBackground />
             <ProjectOutcomeItem outcome={project.outcome} />
@@ -248,8 +255,16 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
                                 <StackIcon className="size-12" />
                             </div>
                         )}
-                        {project.title && (
+                        {clipUrl && <CardClip src={clipUrl} show={hovered || focused} />}
+                        {/* The clip takes the marquee's place, because both would move over the same image. */}
+                        {project.title && !clipUrl && (
                             <ProjectTitleMarquee title={project.title} show={hovered} />
+                        )}
+                        {project.demo && canPlay(project.demo) && (
+                            <Badge variant="secondary" className="absolute right-card bottom-card">
+                                <PlayIcon weight="fill" data-icon="inline-start" />
+                                Demo
+                            </Badge>
                         )}
                     </div>
                 </AspectRatio>

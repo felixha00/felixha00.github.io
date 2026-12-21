@@ -2,6 +2,7 @@ import {
     BriefcaseIcon,
     ChartBarIcon,
     LinkIcon,
+    NewspaperIcon,
     SquaresFourIcon,
     TextAlignLeftIcon,
 } from "@phosphor-icons/react";
@@ -172,5 +173,16 @@ const links = defineArrayMember({
     preview: { select: { title: "title" } },
 });
 
+const mentions = defineArrayMember({
+    name: "mentionsSection",
+    title: "Seen in",
+    description: "Every \"Seen in\" entry of the visible projects, newest project first. Add entries on the projects.",
+    type: "object",
+    icon: NewspaperIcon,
+    fields: [titleField],
+    initialValue: { title: "Seen in" },
+    preview: { select: { title: "title" } },
+});
+
 /** Everything the home page can show below the hero. `HomeSections.tsx` renders one component per type. */
-export const homeSections = [text, figures, timeline, projects, links];
+export const homeSections = [text, figures, timeline, projects, mentions, links];

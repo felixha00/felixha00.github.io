@@ -32,6 +32,9 @@ const ARTICLE_BLOCKS = `{
   }
 }`;
 
+// A project's links, in order, to find its GitHub repo.
+const PROJECT_URLS = `"urls": array::compact([url, ...links[].url])`;
+
 // What ProjectCard shows.
 const PROJECT_CARD = `{
   _id,
@@ -45,6 +48,12 @@ const PROJECT_CARD = `{
   roles,
   stack,
   category,
+  ${PROJECT_URLS},
+  demo {
+    url,
+    "fileUrl": file.asset->url,
+    "clipUrl": clip.asset->url
+  },
   for->{
     name,
   }
@@ -63,9 +72,16 @@ export const PROJECT_QUERY = groq`${VISIBLE_PROJECTS}[slug.current == $slug][0]{
   outcome,
   image,
   "imagePreview": image.asset->metadata.lqip,
+  moreImages,
+  demo {
+    url,
+    "fileUrl": file.asset->url
+  },
+  mentions,
   date,
   isCurrent,
   url,
+  ${PROJECT_URLS},
   tags,
   roles,
   stack,
@@ -99,6 +115,12 @@ export const PROFILE_QUERY = groq`${PROFILE} {
     },
     _type == "projectsSection" => {
       "projects": projects[coalesce(@->hidden, false) == false]->${PROJECT_CARD}
+    },
+    _type == "mentionsSection" => {
+      "mentions": ${PROJECT_LIST}[count(mentions) > 0]{
+        "project": title,
+        mentions
+      }
     }
   }
 }`;

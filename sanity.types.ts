@@ -15,6 +15,19 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type VideoFile = {
+  asset?: SanityFileAssetReference;
+  media?: unknown; // Unable to locate the referenced type "file.media" in schema
+  _type: "file";
+};
+
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
@@ -38,19 +51,6 @@ export type After = {
   crop?: SanityImageCrop;
   alt?: string;
   _type: "image";
-};
-
-export type SanityFileAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
-};
-
-export type VideoFile = {
-  asset?: SanityFileAssetReference;
-  media?: unknown; // Unable to locate the referenced type "file.media" in schema
-  _type: "file";
 };
 
 export type ExperienceReference = {
@@ -130,6 +130,11 @@ export type Profile = {
           } & ProjectReference
         >;
         _type: "projectsSection";
+        _key: string;
+      }
+    | {
+        title?: string;
+        _type: "mentionsSection";
         _key: string;
       }
     | {
@@ -360,6 +365,32 @@ export type Project = {
     alt?: string;
     _type: "image";
   };
+  moreImages?: Array<{
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "galleryImage";
+    _key: string;
+  }>;
+  demo?: {
+    url?: string;
+    file?: VideoFile;
+    clip?: {
+      asset?: SanityFileAssetReference;
+      media?: unknown;
+      _type: "file";
+    };
+  };
+  mentions?: Array<{
+    publication?: string;
+    title?: string;
+    kind?: "review" | "interview" | "article" | "award";
+    url?: string;
+    _type: "mention";
+    _key: string;
+  }>;
   date?: string;
   isCurrent?: boolean;
   url?: string;
@@ -654,11 +685,11 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | SanityFileAssetReference
+  | VideoFile
   | SanityImageAssetReference
   | Before
   | After
-  | SanityFileAssetReference
-  | VideoFile
   | ExperienceReference
   | ProjectReference
   | Profile
@@ -702,7 +733,7 @@ export type SITEMAP_QUERY_RESULT = {
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROJECTS_QUERY
-// Query: *[_type == "project" && coalesce(hidden, false) == false] | order(date desc) {  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  for->{    name,  }}
+// Query: *[_type == "project" && coalesce(hidden, false) == false] | order(date desc) {  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  "urls": array::compact([url, ...links[].url]),  demo {    url,    "fileUrl": file.asset->url,    "clipUrl": clip.asset->url  },  for->{    name,  }}
 export type PROJECTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
@@ -722,6 +753,12 @@ export type PROJECTS_QUERY_RESULT = Array<{
   roles: Array<string> | null;
   stack: Array<string> | null;
   category: "biz" | "hdw" | "sfw" | "viz" | null;
+  urls: Array<string>;
+  demo: {
+    url: string | null;
+    fileUrl: string | null;
+    clipUrl: string | null;
+  } | null;
   for: {
     name: string | null;
   } | null;
@@ -729,7 +766,7 @@ export type PROJECTS_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROJECT_QUERY
-// Query: *[_type == "project" && coalesce(hidden, false) == false][slug.current == $slug][0]{  _id,  _updatedAt,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  date,  isCurrent,  url,  tags,  roles,  stack,  links,  content[]{  ...,  _type == "video" => {    "fileUrl": file.asset->url  }},  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
+// Query: *[_type == "project" && coalesce(hidden, false) == false][slug.current == $slug][0]{  _id,  _updatedAt,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  moreImages,  demo {    url,    "fileUrl": file.asset->url  },  mentions,  date,  isCurrent,  url,  "urls": array::compact([url, ...links[].url]),  tags,  roles,  stack,  links,  content[]{  ...,  _type == "video" => {    "fileUrl": file.asset->url  }},  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
 export type PROJECT_QUERY_RESULT = {
   _id: string;
   _updatedAt: string;
@@ -747,9 +784,31 @@ export type PROJECT_QUERY_RESULT = {
     _type: "image";
   } | null;
   imagePreview: string | null;
+  moreImages: Array<{
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "galleryImage";
+    _key: string;
+  }> | null;
+  demo: {
+    url: string | null;
+    fileUrl: string | null;
+  } | null;
+  mentions: Array<{
+    publication?: string;
+    title?: string;
+    kind?: "article" | "award" | "interview" | "review";
+    url?: string;
+    _type: "mention";
+    _key: string;
+  }> | null;
   date: string | null;
   isCurrent: boolean | null;
   url: string | null;
+  urls: Array<string>;
   tags: Array<string> | null;
   roles: Array<string> | null;
   stack: Array<string> | null;
@@ -879,7 +938,7 @@ export type PROJECT_SEQUENCE_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROFILE_QUERY
-// Query: *[_type == "profile" && _id == "13b7a7cc-c2fc-4f67-8d26-b4bfce985ff0"][0] {  sections[]{    ...,    _type == "timelineSection" => {      "entries": entries[]->{ _id, kind, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }    },    _type == "projectsSection" => {      "projects": projects[coalesce(@->hidden, false) == false]->{  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  for->{    name,  }}    }  }}
+// Query: *[_type == "profile" && _id == "13b7a7cc-c2fc-4f67-8d26-b4bfce985ff0"][0] {  sections[]{    ...,    _type == "timelineSection" => {      "entries": entries[]->{ _id, kind, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }    },    _type == "projectsSection" => {      "projects": projects[coalesce(@->hidden, false) == false]->{  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  "urls": array::compact([url, ...links[].url]),  demo {    url,    "fileUrl": file.asset->url,    "clipUrl": clip.asset->url  },  for->{    name,  }}    },    _type == "mentionsSection" => {      "mentions": *[_type == "project" && coalesce(hidden, false) == false] | order(date desc)[count(mentions) > 0]{        "project": title,        mentions      }    }  }}
 export type PROFILE_QUERY_RESULT = {
   sections: Array<
     | {
@@ -919,6 +978,22 @@ export type PROFILE_QUERY_RESULT = {
       }
     | {
         title?: string;
+        _type: "mentionsSection";
+        _key: string;
+        mentions: Array<{
+          project: string | null;
+          mentions: Array<{
+            publication?: string;
+            title?: string;
+            kind?: "article" | "award" | "interview" | "review";
+            url?: string;
+            _type: "mention";
+            _key: string;
+          }> | null;
+        }>;
+      }
+    | {
+        title?: string;
         projects: Array<{
           _id: string;
           title: string | null;
@@ -938,6 +1013,12 @@ export type PROFILE_QUERY_RESULT = {
           roles: Array<string> | null;
           stack: Array<string> | null;
           category: "biz" | "hdw" | "sfw" | "viz" | null;
+          urls: Array<string>;
+          demo: {
+            url: string | null;
+            fileUrl: string | null;
+            clipUrl: string | null;
+          } | null;
           for: {
             name: string | null;
           } | null;

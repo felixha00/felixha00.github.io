@@ -8,6 +8,7 @@ import {
     SquareSplitHorizontalIcon,
 } from "@phosphor-icons/react";
 import { defineArrayMember, defineField } from "sanity";
+import { videoSourceFields, videoSourceRule } from "./videoSource";
 
 const altField = defineField({
     name: "alt",
@@ -47,6 +48,15 @@ const figure = defineArrayMember({
     },
 });
 
+/** An image among others. */
+export const galleryImage = defineArrayMember({
+    name: "galleryImage",
+    title: "Image",
+    type: "image",
+    options: { hotspot: true },
+    fields: [altField],
+});
+
 const gallery = defineArrayMember({
     name: "gallery",
     title: "Gallery",
@@ -57,15 +67,7 @@ const gallery = defineArrayMember({
             name: "images",
             title: "Images",
             type: "array",
-            of: [
-                defineArrayMember({
-                    name: "galleryImage",
-                    title: "Image",
-                    type: "image",
-                    options: { hotspot: true },
-                    fields: [altField],
-                }),
-            ],
+            of: [galleryImage],
             options: { layout: "grid" },
             validation: (rule) => rule.required().min(2),
         }),
@@ -199,24 +201,11 @@ const video = defineArrayMember({
     type: "object",
     icon: PlayIcon,
     fields: [
-        defineField({
-            name: "url",
-            title: "YouTube or Vimeo URL",
-            type: "url",
-        }),
-        defineField({
-            name: "file",
-            title: "Or a video file",
-            type: "file",
-            options: { accept: "video/mp4,video/webm" },
-        }),
+        ...videoSourceFields,
         captionField,
         widthField,
     ],
-    validation: (rule) =>
-        rule.custom((value) =>
-            value?.url || value?.file ? true : "Add a URL or a video file."
-        ),
+    validation: (rule) => rule.custom(videoSourceRule),
     preview: {
         select: { caption: "caption", url: "url" },
         prepare: ({ caption, url }) => ({ title: caption || "Video", subtitle: url }),

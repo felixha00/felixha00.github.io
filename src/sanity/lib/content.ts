@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { fillStars } from "@/live/github-stars";
 import type {
     PROFILE_QUERY_RESULT,
     PROJECT_QUERY_RESULT,
@@ -22,25 +23,46 @@ import {
 // NOTE: failures are not caught, so a build without Sanity fails instead of publishing empty pages.
 
 /** A project's own page. */
-export type Project = NonNullable<PROJECT_QUERY_RESULT>;
+export type Project = Omit<NonNullable<PROJECT_QUERY_RESULT>, "urls">;
 /** A project as cards show it. */
-export type ProjectSummary = PROJECTS_QUERY_RESULT[number];
+export type ProjectSummary = Omit<PROJECTS_QUERY_RESULT[number], "urls">;
 /** A project as the link that leads to it from the one before. */
 export type NextProject = PROJECT_SEQUENCE_QUERY_RESULT[number];
-export type HomeSection = NonNullable<NonNullable<PROFILE_QUERY_RESULT>["sections"]>[number];
+type StoredSection = NonNullable<NonNullable<PROFILE_QUERY_RESULT>["sections"]>[number];
+type StoredProjects = Extract<StoredSection, { _type: "projectsSection" }>;
+export type HomeSection =
+    | Exclude<StoredSection, StoredProjects>
+    | (Omit<StoredProjects, "projects"> & { projects: ProjectSummary[] | null });
+
+/** Fills in the outcome's `{stars}`. The links are only needed for that, so they stay on the server. */
+async function withStars<T extends { outcome: string | null; urls: string[] }>({ urls, ...project }: T) {
+    return { ...project, outcome: await fillStars(project.outcome, urls) };
+}
 
 /** The sections below the home page's hero, in order. */
 export async function getHomeSections(): Promise<HomeSection[]> {
     const profile = await client.fetch<PROFILE_QUERY_RESULT>(PROFILE_QUERY);
     if (!profile) throw new Error(`Sanity has no published profile with the id ${profileId}`);
-    return profile.sections ?? [];
+    return Promise.all(
+        (profile.sections ?? []).map(async (section) =>
+            section._type === "projectsSection"
+                ? { ...section, projects: section.projects && (await Promise.all(section.projects.map(withStars))) }
+                : section
+        )
+    );
 }
 
 /** Every visible project, in the order of the list. */
-export const getProjects = () => client.fetch<PROJECTS_QUERY_RESULT>(PROJECTS_QUERY);
+export async function getProjects(): Promise<ProjectSummary[]> {
+    const projects = await client.fetch<PROJECTS_QUERY_RESULT>(PROJECTS_QUERY);
+    return Promise.all(projects.map(withStars));
+}
 
 /** Null when there is no such project or it is hidden. Cached, because a page and its metadata both ask. */
-export const getProject = cache((slug: string) => client.fetch<PROJECT_QUERY_RESULT>(PROJECT_QUERY, { slug }));
+export const getProject = cache(async (slug: string): Promise<Project | null> => {
+    const project = await client.fetch<PROJECT_QUERY_RESULT>(PROJECT_QUERY, { slug });
+    return project && withStars(project);
+});
 
 /** The project after this one in the list, starting over at the end. Null when it is the only one. */
 export async function getNextProject(slug: string): Promise<NextProject | null> {

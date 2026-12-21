@@ -27,7 +27,7 @@ The site is at http://localhost:3000 and Sanity Studio at `/studio`. Everything 
 ```
 src/app          routes: they load data and hand it to components
 src/components   what the site shows
-src/live         live data (weather, homelab, last deploy)
+src/live         data from other services (weather, homelab, last deploy, GitHub stars) and the contact email
 src/sanity       the Studio's schemas and everything read from Sanity
 src/config       fixed lists and settings
 src/lib          logic without React or data loading
@@ -35,7 +35,10 @@ src/lib          logic without React or data loading
 
 - **Content** comes in through `src/sanity/lib/content.ts` only. A new query goes in `queries.ts` and gets a typed function there. Take a component's types from `content.ts` too. A build without Sanity or the profile fails on purpose, so it never publishes empty pages.
 - **Live data** has one answer type per API in `src/live`, shared by the route and its card. Routes are made with `liveRoute` and call other services with `fetchUpstream`, which keeps outages away from deploys. Components read them with a hook from `createLiveData`.
-- **Categories and roles** are defined in `src/config/taxonomy.ts`, for the schemas and the site. Their slugs and ids are saved in Sanity and used in links, so changing one needs a content migration.
+- **GitHub stars**: `{stars}` in a project's outcome becomes the current number for the GitHub repo it links to, renewed every hour (`src/live/github-stars.ts`).
+- **Demo videos**: a project's "Demo video" plays on its page. Its optional card clip loops on hover; cut one with `scripts/make-clip.sh`.
+- **"Seen in"** entries live on projects. The home page collects them, so add them only there.
+- **Categories, roles and kinds of "Seen in" entries** are defined in `src/config/taxonomy.ts`, for the schemas and the site. Their slugs and ids are saved in Sanity and used in links, so changing one needs a content migration.
 - **The profile** is one fixed document (`profileId` in `src/sanity/env.ts`).
 - **`src/components/ui`** is shadcn's code, kept whole. Restyle it from `globals.css` or with a wrapper.
 

@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import { FiguresSection } from "./FiguresSection";
 import { LinksSection } from "./LinksSection";
+import { MentionsSection } from "./MentionsSection";
 import { AllProjectsButton, ProjectsSection } from "./ProjectsSection";
 import { SheetSection } from "./SheetSection";
 import { TextSection } from "./TextSection";
@@ -24,6 +25,7 @@ const SECTIONS: { [Type in HomeSection["_type"]]: SectionDefinition<SectionOf<Ty
         hasContent: ({ projects }) => Boolean(projects?.length),
         action: <AllProjectsButton />,
     },
+    mentionsSection: { Content: MentionsSection, hasContent: ({ mentions }) => mentions.length > 0 },
     linksSection: { Content: LinksSection, hasContent: ({ links }) => Boolean(links?.length) },
 };
 
