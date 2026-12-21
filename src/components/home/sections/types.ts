@@ -1,5 +1,5 @@
-import type { PROFILE_QUERY_RESULT } from "../../../../sanity.types";
+import type { HomeSection } from "@/sanity/lib/content";
 
-export type HomeSection = NonNullable<NonNullable<PROFILE_QUERY_RESULT>["sections"]>[number];
+export type { HomeSection };
 
 export type SectionOf<Type extends HomeSection["_type"]> = Extract<HomeSection, { _type: Type }>;

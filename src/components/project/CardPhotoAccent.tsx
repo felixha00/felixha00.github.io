@@ -9,7 +9,7 @@ import type { SanityImageSource } from "@/sanity/lib/image-size";
 const fadeLeft: PhotoShade = (x) => x ** 2;
 
 /** A project's photo as a faint dither on the right of its card's text. It fills the gaps above and below its parent. */
-export function CardPhotoAccent({ image }: { image: SanityImageSource | undefined }) {
+export function CardPhotoAccent({ image }: { image: SanityImageSource | null }) {
     const { resolvedTheme } = useTheme();
     const photo = ditherPhoto(image);
     if (!photo) return null;

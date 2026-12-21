@@ -3,9 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { isRole, RoleKeycap, roleTitle } from "@/components/common/RoleKeycap";
 import { cn } from "@/lib/utils";
-import type { PROJECT_QUERY_RESULT } from "../../../sanity.types";
-
-type Project = NonNullable<PROJECT_QUERY_RESULT>;
+import type { Project } from "@/sanity/lib/content";
 
 function Spec({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
     return (

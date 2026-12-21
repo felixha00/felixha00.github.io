@@ -1,11 +1,8 @@
 import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import type { ComponentProps } from "react";
 import ProjectCard from "@/components/ProjectCard";
 import { Button } from "@/components/ui/button";
 import type { SectionOf } from "./types";
-
-type CardProject = ComponentProps<typeof ProjectCard>["project"];
 
 export function ProjectsSection({ section }: { section: SectionOf<"projectsSection"> }) {
     return (
@@ -13,9 +10,7 @@ export function ProjectsSection({ section }: { section: SectionOf<"projectsSecti
             {section.projects?.map((project) => (
                 <ProjectCard
                     key={project._id}
-                    // HACK: ProjectCard asks for a whole Sanity document but only reads the queried
-                    // fields. The proper fix is to type its prop from PROJECTS_QUERY_RESULT.
-                    project={project as unknown as CardProject}
+                    project={project}
                     imageSizes="(min-width: 768px) 50vw, 100vw"
                 />
             ))}

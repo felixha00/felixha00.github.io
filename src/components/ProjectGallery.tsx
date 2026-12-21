@@ -17,7 +17,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useRestoredPage } from "@/components/common/RestoredPage";
 import { StateIcon } from "@/components/common/StateIcon";
 import ProjectCard from "./ProjectCard";
-import { Project } from "../../sanity.types";
+import type { ProjectSummary } from "@/sanity/lib/content";
 import { getProjectCategoryConfig, PROJECT_CATEGORIES } from "@/config/const";
 import { SquaresFourIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 
@@ -52,7 +52,7 @@ function GalleryLayout({ filters, children }: { filters: React.ReactNode; childr
     );
 }
 
-function ProjectGrid({ projects }: { projects: Project[] }) {
+function ProjectGrid({ projects }: { projects: ProjectSummary[] }) {
     return (
         <div className="grid grid-cols-1 gap-section md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project, index) => (
@@ -69,7 +69,7 @@ function ProjectGrid({ projects }: { projects: Project[] }) {
 }
 
 interface ProjectGalleryProps {
-    projects: Project[];
+    projects: ProjectSummary[];
 }
 
 /**

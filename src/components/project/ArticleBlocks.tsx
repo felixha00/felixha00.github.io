@@ -5,11 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createSectionList } from "@/lib/article-sections";
 import { getVideoEmbedUrl } from "@/lib/video-embed";
 import { imageSize } from "@/sanity/lib/image-size";
-import type { PROJECT_QUERY_RESULT } from "../../../sanity.types";
+import type { Project } from "@/sanity/lib/content";
 import { BeforeAfter } from "./BeforeAfter";
 import { SanityImage, WORK_SIZES } from "./SanityImage";
 
-type Content = NonNullable<NonNullable<PROJECT_QUERY_RESULT>["content"]>;
+type Content = NonNullable<Project["content"]>;
 type Block = Content[number];
 type TextBlock = Extract<Block, { _type: "block" }>;
 type BlockProps<Type extends Block["_type"]> = PortableTextTypeComponentProps<

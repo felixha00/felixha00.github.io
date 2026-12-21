@@ -25,25 +25,13 @@ import {
 import { CalendarBlankIcon, StackIcon, TrophyIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Project } from "../../sanity.types";
+import type { ProjectSummary } from "@/sanity/lib/content";
 import Image, { type ImageProps } from "next/image";
 import Link from "next/link";
 import { CardPhotoAccent } from "./project/CardPhotoAccent";
 import { InfiniteSlider } from "./motion-primitives/InfiniteSlider";
 import GridBackground from "./fluff/GridBackground";
 import { TextShimmer } from "./motion-primitives/TextShimmer";
-
-type ProjectCardProject = Project & {
-    slug?: Project["slug"] | string;
-    for?: {
-        name?: string;
-    };
-};
-
-const getSlugValue = (slug: ProjectCardProject["slug"]) => {
-    if (!slug) return null;
-    return typeof slug === "string" ? slug : slug.current ?? null;
-};
 
 const px = (value: string) => Number.parseFloat(value) || 0;
 
@@ -125,7 +113,7 @@ function useFirstLineStack(stack: string[]) {
 function ProjectOutcomeItem({
     outcome,
 }: {
-    outcome?: ProjectCardProject["outcome"];
+    outcome: ProjectSummary["outcome"];
 }) {
     const textRef = useRef<HTMLDivElement>(null);
     const [offset, setOffset] = useState(0);
@@ -206,7 +194,7 @@ function ProjectTitleMarquee({ title, show }: { title: string; show: boolean }) 
 }
 
 type ProjectCardProps = {
-    project: ProjectCardProject;
+    project: ProjectSummary;
     /** `sizes` of the card's image, which depends on the grid the card sits in. */
     imageSizes: string;
     /** Pass "eager" for cards that are above the fold. */
@@ -219,8 +207,7 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
         [project.category]
     );
     const CategoryIcon = category?.icon ?? StackIcon;
-    const slug = getSlugValue(project.slug);
-    const projectHref = slug ? `/projects/${slug}` : "/projects";
+    const projectHref = project.slug ? `/projects/${project.slug}` : "/projects";
     const roles = useMemo(() => project.roles ?? [], [project.roles]);
     const stack = useMemo(() => project.stack ?? [], [project.stack]);
     const { footerRef, overflowMeasureRef, tagMeasureRefs, visibleCount } =

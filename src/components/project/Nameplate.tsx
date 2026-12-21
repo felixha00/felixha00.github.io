@@ -4,11 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getProjectCategoryConfig } from "@/config/const";
 import { formatProjectDate } from "@/lib/project-date";
-import type { PROJECT_QUERY_RESULT, PROJECT_SEQUENCE_QUERY_RESULT } from "../../../sanity.types";
+import type { NextProject as NextProjectData, Project } from "@/sanity/lib/content";
 import { NextProject } from "./NextProject";
 import { ProjectWatermark } from "./ProjectWatermark";
-
-type Project = NonNullable<PROJECT_QUERY_RESULT>;
 
 // Advance widths of Allo at the title's tracking, in em. Measured per group of letters, rounded up.
 function letterWidth(letter: string) {
@@ -62,7 +60,7 @@ export function Nameplate({
     next,
 }: {
     project: Project;
-    next: PROJECT_SEQUENCE_QUERY_RESULT[number] | null;
+    next: NextProjectData | null;
 }) {
     const title = project.title ?? "Untitled project";
     const category = getProjectCategoryConfig(project.category ?? "");

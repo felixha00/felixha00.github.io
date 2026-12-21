@@ -1,4 +1,4 @@
-import type { PROJECT_QUERY_RESULT, PROJECT_SEQUENCE_QUERY_RESULT } from "../../sanity.types";
+import type { NextProject as NextProjectData, Project } from "@/sanity/lib/content";
 import { PageTransition } from "./common/PageTransition";
 import { Card } from "./ui/card";
 import { Nameplate } from "./project/Nameplate";
@@ -8,10 +8,10 @@ import { SanityImage, WORK_SIZES } from "./project/SanityImage";
 import { SpecSheet } from "./project/SpecSheet";
 
 interface ProjectPageProps {
-    project: NonNullable<PROJECT_QUERY_RESULT>;
+    project: Project;
     writeup: RenderedArticle | null;
     readme: RenderedArticle | null;
-    next: PROJECT_SEQUENCE_QUERY_RESULT[number] | null;
+    next: NextProjectData | null;
 }
 
 /** A project as a split view: a fixed nameplate, and the work scrolling beside it. */

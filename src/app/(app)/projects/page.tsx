@@ -2,8 +2,7 @@
 
 import { Metadata } from "next";
 import { Suspense } from "react";
-import { PROJECTS_QUERY } from "@/sanity/lib/queries";
-import { client } from "@/sanity/lib/client";
+import { getProjects } from "@/sanity/lib/content";
 import { openGraphBase, pageTitle } from "@/lib/site";
 import { PageTransition } from "@/components/common/PageTransition";
 import ProjectGallery, { ProjectGalleryFallback } from "@/components/ProjectGallery";
@@ -35,7 +34,7 @@ export const metadata: Metadata = {
 export const revalidate = 60; // ISR: Revalidate every 60 seconds
 
 export default async function ProjectsPage() {
-    const projects = await client.fetch(PROJECTS_QUERY);
+    const projects = await getProjects();
 
     return (
         <PageTransition>

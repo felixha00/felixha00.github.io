@@ -11,12 +11,12 @@ import {
 } from "@/components/ui/item";
 import { NEXT_PROJECT } from "@/components/common/PageTransition";
 import { urlFor } from "@/sanity/lib/image";
-import type { PROJECT_SEQUENCE_QUERY_RESULT } from "../../../sanity.types";
+import type { NextProject as NextProjectData } from "@/sanity/lib/content";
 
 const THUMBNAIL_SIZE = 40;
 
 /** Leads to the next project in the list. */
-export function NextProject({ project }: { project: PROJECT_SEQUENCE_QUERY_RESULT[number] }) {
+export function NextProject({ project }: { project: NextProjectData }) {
     return (
         <Item asChild variant="outline" className="p-control bg-card hover:border-ring hover:bg-card">
             <Link href={`/projects/${project.slug}`} transitionTypes={[NEXT_PROJECT]}>
