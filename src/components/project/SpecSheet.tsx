@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { Publication } from "@/components/common/Publication";
 import { RoleKeycap } from "@/components/common/RoleKeycap";
 import { isRole, mentionKindTitle, roleTitle } from "@/config/taxonomy";
+import { titleCase } from "@/lib/title-case";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/sanity/lib/content";
 
@@ -46,9 +48,11 @@ function Mentions({ mentions }: { mentions: NonNullable<Project["mentions"]> }) 
                         className="group/mention flex items-center gap-section rounded-xs py-stack outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                         <span className="min-w-0 flex-1">
-                            <span className="block font-display text-xl leading-tight">{publication}</span>
+                            <span className="block font-display text-xl leading-tight">
+                                <Publication name={publication} url={url} />
+                            </span>
                             <span className="block text-sm text-pretty text-muted-foreground transition-colors group-hover/mention:text-foreground">
-                                {title}
+                                {titleCase(title)}
                             </span>
                         </span>
                         <span className="text-sm text-muted-foreground">{mentionKindTitle(kind)}</span>

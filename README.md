@@ -37,6 +37,7 @@ src/lib          logic without React or data loading
 - **Content** comes in through `src/sanity/lib/content.ts` only. A new query goes in `queries.ts` and gets a typed function there. Take a component's types from `content.ts` too. A build without Sanity or the profile fails on purpose, so it never publishes empty pages.
 - **Live data** has one answer type per API in `src/live`, shared by the route and its card. Routes are made with `liveRoute` and call other services with `fetchUpstream`, which keeps outages away from deploys. Components read them with a hook from `createLiveData`.
 - **GitHub stars**: `{stars}` in a project's outcome becomes the current number for the GitHub repo it links to, renewed every hour (`src/live/github-stars.ts`).
+- **Favicons** beside "Seen in" entries come from the sites they link to, renewed every hour (`src/live/favicon.ts`).
 - **Project videos**: all three are under "Videos" on a project. The demo plays on its page when asked, the page preview loops there by itself, and the card clip loops on hover. See [Previews](#previews).
 - **Campaign page**: the page a project was sold on, such as a Kickstarter, as one long picture cut into images. The project page shows it in a frame that scrolls.
 - **"Seen in"** entries live on projects. The home page collects them, so add them only there.

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { titleCase } from "@/lib/title-case";
 import { SectionIcon } from "./SectionIcon";
 import type { HomeSection } from "./types";
 
@@ -21,7 +22,7 @@ export function SheetSection({
         <section aria-labelledby={id} className="border-b">
             <div className="lit-edge isolate flex items-center gap-section overflow-hidden border-b bg-muted/50 px-gutter py-columns">
                 <h2 id={id} className="min-w-0 font-display text-3xl leading-none md:text-4xl">
-                    {section.title}
+                    {titleCase(section.title)}
                 </h2>
                 {action && <div className="ml-auto shrink-0">{action}</div>}
                 <SectionIcon type={section._type} />

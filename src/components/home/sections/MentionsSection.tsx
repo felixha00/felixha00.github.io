@@ -1,6 +1,7 @@
 import { CaretDownIcon } from "@phosphor-icons/react/ssr";
-import { Fragment } from "react";
+import { Publication } from "@/components/common/Publication";
 import { mentionKindTitle } from "@/config/taxonomy";
+import { titleCase } from "@/lib/title-case";
 import { cn } from "@/lib/utils";
 import { LinkRow } from "./LinkRow";
 import { PressableRow, ROW_QUIET } from "./PressableRow";
@@ -12,23 +13,13 @@ type Mention = NonNullable<ProjectMentions["mentions"]>[number] & Pick<ProjectMe
 /** Mentions shown before the rest folds away. */
 const SHOWN = 5;
 
-/** Lets a name written as one word, like "TheGentlemanWake", wrap between its words. */
-function Publication({ name }: { name: Mention["publication"] }) {
-    return name?.split(/(?<=\p{Ll})(?=\p{Lu})/u).map((word, index) => (
-        <Fragment key={index}>
-            {index > 0 && <wbr />}
-            {word}
-        </Fragment>
-    ));
-}
-
 function MentionList({ mentions, className }: { mentions: Mention[]; className?: string }) {
     return (
         <ul className={cn("divide-y", className)}>
             {mentions.map(({ _key, publication, title, kind, url, project }) => url && (
                 <li key={_key}>
-                    <LinkRow href={url} name={<Publication name={publication} />}>
-                        <span className="block text-pretty xl:col-span-2">{title}</span>
+                    <LinkRow href={url} name={<Publication name={publication} url={url} />}>
+                        <span className="block text-pretty xl:col-span-2">{titleCase(title)}</span>
                         {/* One line under the title, or a column each where there is room. */}
                         <span className={cn(ROW_QUIET, "block xl:contents")}>
                             <span>{mentionKindTitle(kind)}</span>

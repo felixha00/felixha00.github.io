@@ -9,8 +9,8 @@ export class LiveError extends Error {
     }
 }
 
-/** Fetches JSON from a service outside this site. Throws when it is slow, unreachable or answers with an error. */
-export async function fetchUpstream<T>(name: string, url: string | URL, init?: RequestInit): Promise<T> {
+/** Throws when the service is slow, unreachable or answers with an error. */
+async function requestUpstream(name: string, url: string | URL, init?: RequestInit): Promise<Response> {
     let response: Response;
     try {
         response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store", ...init });
@@ -18,10 +18,37 @@ export async function fetchUpstream<T>(name: string, url: string | URL, init?: R
         throw new LiveError(`${name} is unreachable`, 502, { cause: error });
     }
     if (!response.ok) throw new LiveError(`${name} answered ${response.status}`);
+    return response;
+}
+
+/** Fetches JSON from a service outside this site. Throws a `LiveError` when that fails. */
+export async function fetchUpstream<T>(name: string, url: string | URL, init?: RequestInit): Promise<T> {
+    const response = await requestUpstream(name, url, init);
     try {
         return (await response.json()) as T;
     } catch (error) {
         throw new LiveError(`${name} sent no valid JSON`, 502, { cause: error });
+    }
+}
+
+/** Fetches a file from a service outside this site. Throws a `LiveError` when that fails. */
+export async function fetchUpstreamBlob(name: string, url: string | URL, init?: RequestInit): Promise<Blob> {
+    const response = await requestUpstream(name, url, init);
+    try {
+        return await response.blob();
+    } catch (error) {
+        throw new LiveError(`${name} broke off its answer`, 502, { cause: error });
+    }
+}
+
+/** An answer the page can do without: null, and logged, when the upstream fails. */
+export async function orNull<T>(answer: Promise<T>): Promise<T | null> {
+    try {
+        return await answer;
+    } catch (error) {
+        if (!(error instanceof LiveError)) throw error;
+        console.error(error);
+        return null;
     }
 }
 
