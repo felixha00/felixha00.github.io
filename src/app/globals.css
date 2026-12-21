@@ -17,6 +17,25 @@
   }
 }
 
+/*
+ * The site's hover: `--dither` dots in a checkerboard, the Bayer pattern at 50% with the 2px cells of
+ * `DitheredIcon`. Half of the dots are on, so it weighs about as much as the solid `muted` of a selected state.
+ */
+@utility bg-dither {
+  background-image: repeating-conic-gradient(var(--dither) 0 25%, transparent 0 50%);
+  background-size: 4px 4px;
+}
+
+/*
+ * The hover of small controls: the Bayer pattern at 25%, one 1px dot per 2px cell. On a small rounded
+ * shape the 2px checkerboard reads as a transparency grid, and larger dots as graph paper; this fine a
+ * screen reads as a tone. A quarter of the dots carry the weight, so they are a faint ink rather than `--dither`.
+ */
+@utility bg-dither-dots {
+  background-image: conic-gradient(transparent 75%, color-mix(in oklch, var(--foreground) 18%, transparent) 0);
+  background-size: 2px 2px;
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-heading: var(--font-geist-mono);
@@ -114,6 +133,17 @@
 
 /* While a project page is open, for the page frame outside it. */
 @custom-variant project-page (:root:has([data-project-page]) &);
+/*
+ * Hover on a control that isn't already selected. Selected states fill solid `muted`, and the dither, a
+ * background image, would otherwise draw over that fill.
+ */
+@custom-variant hover-idle {
+  @media (hover: hover) {
+    &:hover:not([aria-expanded="true"], [aria-pressed="true"], [data-state="on"]) {
+      @slot;
+    }
+  }
+}
 
 :root {
   --card: oklch(0.998 0.004 295);
@@ -125,6 +155,8 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
+  /* Darker than `muted`, so half of them on a light surface weigh as much as solid `muted`. */
+  --dither: oklch(0.94 0 0);
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
@@ -177,6 +209,7 @@
   --secondary: oklch(0.267 0.010 295);
   --secondary-foreground: oklch(0.985 0.004 295);
   --muted: oklch(0.267 0.010 295);
+  --dither: var(--muted);
   --muted-foreground: oklch(0.708 0.008 295);
   --accent: oklch(0.267 0.010 295);
   --accent-foreground: oklch(0.985 0.004 295);

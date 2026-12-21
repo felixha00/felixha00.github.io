@@ -16,6 +16,6 @@ Proof: project image, outcome, roles, client, stack, links. Never placeholder pr
 - **THESIS:** A card-coloured nameplate stays fixed to the work, like the plate on a piece of equipment. Refuses the centred article column with a hero image.
 - **OWN-WORLD:** One card surface shared by the nameplate and the ruler rail, with the project photo as a one-bit Bayer dither. Project images carry the colour. Built from the shadcn components.
 - **STORY:** What it is, whether it worked, what Felix did, where to inspect it, then the next project.
-- **FIRST VIEWPORT:** Nameplate 40% left: back button on top; display title, summary, badges and link buttons low; next project at the bottom. Right 60%: image in a padded card, facts as cards under it.
+- **FIRST VIEWPORT:** Nameplate 40% left: back button on top; display title, summary, badges and link buttons low; next project at the bottom. Right 60%: image in a padded card, the facts under it as one ruled spec plate.
 - **FORM:** Split view with a sticky plate and document scroll. seed: none (pinned): "a bold split view for it, something inspired but not exactly like that"; a side panel in the card colour.
 - **FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"

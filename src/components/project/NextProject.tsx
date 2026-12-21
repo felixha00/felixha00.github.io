@@ -18,7 +18,7 @@ const THUMBNAIL_SIZE = 40;
 /** Leads to the next project in the list. */
 export function NextProject({ project }: { project: NextProjectData }) {
     return (
-        <Item asChild variant="outline" className="p-control bg-card hover:border-ring hover:bg-card">
+        <Item asChild variant="outline" className="p-control bg-card hover:border-ring">
             <Link href={`/projects/${project.slug}`} transitionTypes={[NEXT_PROJECT]}>
                 {project.image?.asset && (
                     // NOTE: `!`, because Item aligns media to the top of a description, which sets a thumbnail off centre.
