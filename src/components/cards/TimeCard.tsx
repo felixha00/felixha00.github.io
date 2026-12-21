@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState } from "react";
-import { createGlobalState } from "react-use";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
@@ -18,16 +17,24 @@ import {
   DataCardHeadline,
   DataCardSection,
 } from "@/components/cards/DataCard";
+import { place } from "@/config/place";
+import {
+  computeOffsetMinutes,
+  computeTzAbbr,
+  computeUtcOffset,
+  dayFraction,
+  describeOffsetDelta,
+  extractHHMM,
+  formatClockHHMM,
+  formatOffsetDelta,
+  timeStrToPct,
+} from "@/lib/local-time";
+import { calcSolarElevation, daysUntilPhase, getMoonPhase, nextSolstice, type MoonData } from "@/lib/sky";
+import { useWeather } from "@/live/use-weather";
+import type { Weather } from "@/live/weather";
 import { ClockIcon } from "@phosphor-icons/react";
 
-const SYNODIC_DAYS = 29.53058867;
-
-const TZ = process.env.NEXT_PUBLIC_MY_TIMEZONE || "America/Toronto";
-const LAT = parseFloat(process.env.NEXT_PUBLIC_MY_LAT || "43.6532");
-const LNG = parseFloat(process.env.NEXT_PUBLIC_MY_LNG || "-79.3832");
-
-const RAD = Math.PI / 180;
-const DEG = 180 / Math.PI;
+const { timeZone: TZ, latitude: LAT, longitude: LNG } = place;
 
 type TimeExtra = {
   dateStr: string;
@@ -48,193 +55,6 @@ type SolarLive = {
   elevation: number;
   nowPct: number;
 };
-
-type MoonData = {
-  fraction: number;
-  illumination: number;
-  phaseName: string;
-};
-
-type Solstice = {
-  date: Date;
-  name: string;
-};
-
-// ── pure calculations ────────────────────────────────────────────────────────
-
-function computeOffsetMinutes(tz: string, date: Date): number {
-  try {
-    const utcMs = new Date(date.toLocaleString("en-US", { timeZone: "UTC" })).getTime();
-    const tzMs = new Date(date.toLocaleString("en-US", { timeZone: tz })).getTime();
-    return Math.round((tzMs - utcMs) / 60000);
-  } catch {
-    return 0;
-  }
-}
-
-function computeUtcOffset(tz: string): string {
-  try {
-    const diffMin = computeOffsetMinutes(tz, new Date());
-    const sign = diffMin >= 0 ? "+" : "-";
-    const abs = Math.abs(diffMin);
-    const h = String(Math.floor(abs / 60)).padStart(2, "0");
-    const m = String(abs % 60).padStart(2, "0");
-    return `UTC${sign}${h}:${m}`;
-  } catch {
-    return "UTC";
-  }
-}
-
-function formatOffsetDelta(deltaMin: number): string {
-  const sign = deltaMin >= 0 ? "+" : "-";
-  const abs = Math.abs(deltaMin);
-  const h = Math.floor(abs / 60);
-  const m = abs % 60;
-  return `${sign}${h}H${m ? `${m}M` : ""}`;
-}
-
-function describeOffsetDelta(deltaMin: number): string {
-  const abs = Math.abs(deltaMin);
-  const h = Math.floor(abs / 60);
-  const m = abs % 60;
-  const dur = `${h}h${m ? ` ${m}m` : ""}`;
-  return `Felix is ${dur} ${deltaMin >= 0 ? "ahead of" : "behind"} you`;
-}
-
-function formatClockHHMM(tz: string, date: Date): string {
-  try {
-    return new Intl.DateTimeFormat("en-US", {
-      timeZone: tz,
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(date);
-  } catch {
-    return "--:--";
-  }
-}
-
-// Low-precision Meeus solstice formula (valid 1000–3000 CE, accurate to within a day).
-function solsticeJDE(year: number, solstice: "june" | "december"): number {
-  const Y = (year - 2000) / 1000;
-  if (solstice === "june") {
-    return 2451716.56767 + 365241.62603 * Y + 0.00325 * Y ** 2 + 0.00888 * Y ** 3 - 0.0003 * Y ** 4;
-  }
-  return 2451900.05952 + 365242.74049 * Y - 0.06223 * Y ** 2 - 0.00823 * Y ** 3 + 0.00032 * Y ** 4;
-}
-
-function jdeToDate(jde: number): Date {
-  return new Date((jde - 2440587.5) * 86400000);
-}
-
-function nextSolstice(now: Date, isNorthernHemisphere: boolean): Solstice {
-  const year = now.getUTCFullYear();
-  const candidates: { date: Date; month: "june" | "december" }[] = [
-    { date: jdeToDate(solsticeJDE(year, "june")), month: "june" },
-    { date: jdeToDate(solsticeJDE(year, "december")), month: "december" },
-    { date: jdeToDate(solsticeJDE(year + 1, "june")), month: "june" },
-  ];
-  const next = candidates.find((c) => c.date.getTime() > now.getTime()) ?? candidates[candidates.length - 1]!;
-  const isSummer = isNorthernHemisphere ? next.month === "june" : next.month === "december";
-  return { date: next.date, name: isSummer ? "Summer Solstice" : "Winter Solstice" };
-}
-
-function computeTzAbbr(tz: string): string {
-  try {
-    const parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: tz,
-      timeZoneName: "short",
-    }).formatToParts(new Date());
-    return parts.find((p) => p.type === "timeZoneName")?.value ?? tz;
-  } catch {
-    return tz;
-  }
-}
-
-function getMoonPhase(date: Date): MoonData {
-  const JD = date.getTime() / 86400000 + 2440587.5;
-  const KNOWN_NEW_MOON_JD = 2451550.1;
-  let raw = (JD - KNOWN_NEW_MOON_JD) % SYNODIC_DAYS;
-  if (raw < 0) raw += SYNODIC_DAYS;
-  const fraction = raw / SYNODIC_DAYS;
-  const illumination = Math.round(((1 - Math.cos(fraction * 2 * Math.PI)) / 2) * 100);
-
-  let phaseName: string;
-  if (fraction < 0.025 || fraction >= 0.975) phaseName = "New Moon";
-  else if (fraction < 0.225) phaseName = "Waxing Crescent";
-  else if (fraction < 0.275) phaseName = "First Quarter";
-  else if (fraction < 0.475) phaseName = "Waxing Gibbous";
-  else if (fraction < 0.525) phaseName = "Full Moon";
-  else if (fraction < 0.725) phaseName = "Waning Gibbous";
-  else if (fraction < 0.775) phaseName = "Last Quarter";
-  else phaseName = "Waning Crescent";
-
-  return { fraction, illumination, phaseName };
-}
-
-function daysUntilPhase(fraction: number, targetFraction: number): number {
-  const delta = (((targetFraction - fraction) % 1) + 1) % 1;
-  return Math.round(delta * SYNODIC_DAYS);
-}
-
-function calcSolarElevation(lat: number, lng: number, date: Date): number {
-  const JD = date.getTime() / 86400000 + 2440587.5;
-  const n = JD - 2451545.0;
-  const L = (280.46 + 0.9856474 * n) % 360;
-  const g = (357.528 + 0.9856003 * n) % 360;
-  const lambda = L + 1.915 * Math.sin(g * RAD) + 0.02 * Math.sin(2 * g * RAD);
-  const epsilon = 23.439 - 0.0000004 * n;
-  const alpha = Math.atan2(
-    Math.cos(epsilon * RAD) * Math.sin(lambda * RAD),
-    Math.cos(lambda * RAD)
-  );
-  const delta = Math.asin(Math.sin(epsilon * RAD) * Math.sin(lambda * RAD));
-  const UT = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
-  const GMST = (6.697375 + 0.0657098242 * n + UT) % 24;
-  const LST = GMST + lng / 15;
-  const H = (LST * 15 - alpha * DEG) % 360;
-  return (
-    Math.round(
-      Math.asin(
-        Math.sin(lat * RAD) * Math.sin(delta) +
-        Math.cos(lat * RAD) * Math.cos(delta) * Math.cos(H * RAD)
-      ) *
-      DEG *
-      10
-    ) / 10
-  );
-}
-
-function localTimeFraction(tz: string, date: Date): number {
-  try {
-    const parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: tz,
-      hour: "numeric",
-      minute: "numeric",
-      second: "numeric",
-      hour12: false,
-    }).formatToParts(date);
-    const h = parseInt(parts.find((p) => p.type === "hour")?.value ?? "0");
-    const m = parseInt(parts.find((p) => p.type === "minute")?.value ?? "0");
-    const s = parseInt(parts.find((p) => p.type === "second")?.value ?? "0");
-    const correctedH = h === 24 ? 0 : h;
-    return (correctedH * 3600 + m * 60 + s) / 86400;
-  } catch {
-    return 0;
-  }
-}
-
-function timeStrToPct(isoStr: string): number {
-  const timePart = isoStr.includes("T") ? isoStr.split("T")[1]! : isoStr;
-  const [hStr, mStr] = timePart.split(":");
-  const h = parseInt(hStr ?? "0");
-  const m = parseInt(mStr ?? "0");
-  return ((h * 3600 + m * 60) / 86400) * 100;
-}
-
-function extractHHMM(isoStr: string): string {
-  return isoStr.includes("T") ? isoStr.split("T")[1]!.slice(0, 5) : isoStr.slice(0, 5);
-}
 
 // ── sub-components ───────────────────────────────────────────────────────────
 
@@ -369,19 +189,28 @@ function readExtra(now: Date): TimeExtra {
 function readSolar(now: Date): SolarLive {
   return {
     elevation: calcSolarElevation(LAT, LNG, now),
-    nowPct: localTimeFraction(TZ, now) * 100,
+    nowPct: dayFraction(TZ, now) * 100,
   };
 }
 
-// Outlives the card, so a visitor who returns sees the last data at once and not the skeleton.
-const useLastSunTimes = createGlobalState<SunTimes | null>(null);
+function readSunTimes({ daily }: Weather): SunTimes {
+  const [sunrise, sunset, daylightSec] = [daily.sunrise[0]!, daily.sunset[0]!, daily.daylight_duration[0]!];
+  const minutes = Math.round(daylightSec / 60);
+  return {
+    sunrise: extractHHMM(sunrise),
+    sunset: extractHHMM(sunset),
+    dayLengthStr: `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`,
+    sunrisePct: timeStrToPct(sunrise),
+    sunsetPct: timeStrToPct(sunset),
+  };
+}
 
 export function TimeCard() {
   const [extra, setExtra] = useState<TimeExtra>(() => readExtra(new Date()));
-  const [sunTimes, setSunTimes] = useLastSunTimes();
+  const { data: weather, unavailable: sunError } = useWeather();
+  const sunTimes = weather && readSunTimes(weather);
   const [solarLive, setSolarLive] = useState<SolarLive>(() => readSolar(new Date()));
   const [moon, setMoon] = useState<MoonData>(() => getMoonPhase(new Date()));
-  const [sunError, setSunError] = useState(false);
   const [epochCopied, setEpochCopied] = useState(false);
   const [visitorTz, setVisitorTz] = useState<string | null>(null);
 
@@ -426,37 +255,6 @@ export function TimeCard() {
     const id = setInterval(slowTick, 60000);
     return () => clearInterval(id);
   }, []);
-
-  // Fetch sunrise/sunset once on mount
-  useEffect(() => {
-    const url = new URL("https://api.open-meteo.com/v1/forecast");
-    url.searchParams.set("latitude", String(LAT));
-    url.searchParams.set("longitude", String(LNG));
-    url.searchParams.set("daily", "sunrise,sunset,daylight_duration");
-    url.searchParams.set("timezone", TZ);
-    url.searchParams.set("forecast_days", "1");
-
-    fetch(url.toString())
-      .then((r) => {
-        if (!r.ok) throw new Error();
-        return r.json();
-      })
-      .then((data) => {
-        const sunrise = data.daily.sunrise[0] as string;
-        const sunset = data.daily.sunset[0] as string;
-        const daylightSec = data.daily.daylight_duration[0] as number;
-        const h = Math.floor(daylightSec / 3600);
-        const m = String(Math.round((daylightSec % 3600) / 60)).padStart(2, "0");
-        setSunTimes({
-          sunrise: extractHHMM(sunrise),
-          sunset: extractHHMM(sunset),
-          dayLengthStr: `${h}h ${m}m`,
-          sunrisePct: timeStrToPct(sunrise),
-          sunsetPct: timeStrToPct(sunset),
-        });
-      })
-      .catch(() => setSunError(true));
-  }, [setSunTimes]);
 
   const now = new Date(extra.epoch * 1000);
   const visitorDeltaMin = visitorTz ? computeOffsetMinutes(TZ, now) - computeOffsetMinutes(visitorTz, now) : 0;

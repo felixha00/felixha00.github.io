@@ -1,7 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
-import { createGlobalState } from "react-use";
+import { createContext, useContext } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -16,6 +15,8 @@ import {
 } from "@/components/cards/DataCard";
 import { LiveDot } from "@/components/cards/LiveDot";
 import { Status, type StatusTone } from "@/components/cards/Status";
+import type { HomelabStatus } from "@/live/homelab";
+import { createLiveData, type LiveData } from "@/live/use-live-data";
 import { timeAgo } from "@/lib/time-ago";
 import { cn } from "@/lib/utils";
 import { HardDrivesIcon } from "@phosphor-icons/react";
@@ -26,44 +27,6 @@ const HIGH_LOAD_THRESHOLD = 88;
 const STALE_AFTER_MS = 2 * 60 * 1000;
 // Rows of each list to show by default; the rest only fill spare room.
 const DEFAULT_ROWS = 2;
-
-type HomelabStatus = {
-  source?: "live" | "placeholder";
-  updatedAt: string | null;
-  system: {
-    name: string;
-    status: "online" | "degraded" | "offline" | "pending" | string;
-    uptime?: string | null;
-    nodes?: number | null;
-  };
-  endpoint?: {
-    mode?: string | null;
-    package?: string | null;
-  };
-  metrics: {
-    cpuPct?: number | null;
-    memoryPct?: number | null;
-    diskPct?: number | null;
-    gpuPct?: number | null;
-  };
-  storagePools: {
-    name: string;
-    usedPct?: number | null;
-    status?: string | null;
-    used?: string | null;
-    total?: string | null;
-  }[];
-  vms: {
-    running?: number | null;
-    total?: number | null;
-    items?: {
-      name: string;
-      status: string;
-      type?: string | null;
-      node?: string | null;
-    }[];
-  };
-};
 
 type MetricKey = keyof HomelabStatus["metrics"];
 
@@ -217,58 +180,15 @@ function HomelabSkeleton() {
   );
 }
 
-type HomelabStatusState = {
-  data: HomelabStatus | null;
-  error: boolean;
-  pollFailing: boolean;
-};
+const HomelabStatusContext = createContext<LiveData<HomelabStatus> | null>(null);
 
-const HomelabStatusContext = createContext<HomelabStatusState | null>(null);
-
-// Outlives the card, so a visitor who returns sees the last data at once and not the skeleton.
-const useLastHomelabStatus = createGlobalState<HomelabStatus | null>(null);
-
-function usePolledHomelabStatus(): HomelabStatusState {
-  const [data, setData] = useLastHomelabStatus();
-  const [failing, setFailing] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    function poll() {
-      fetch("/api/homelab")
-        .then((r) => {
-          if (!r.ok) throw new Error("fetch failed");
-          return r.json();
-        })
-        .then((nextData: HomelabStatus) => {
-          if (cancelled) return;
-          setData(nextData);
-          setFailing(false);
-        })
-        .catch(() => {
-          if (!cancelled) setFailing(true);
-        });
-    }
-
-    poll();
-    const id = setInterval(poll, POLL_INTERVAL_MS);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-    };
-  }, [setData]);
-
-  // A transient poll failure shouldn't nuke telemetry that's already on screen, so it is
-  // only a hard error while there is nothing to show.
-  return { data, error: failing && !data, pollFailing: failing && data !== null };
-}
+const useLiveHomelab = createLiveData<HomelabStatus>("/api/homelab", { pollEveryMs: POLL_INTERVAL_MS });
 
 // Owns the poll loop above LiveCardPanel's layout switch, so the 15s fetch
 // cadence survives the card moving between the desktop grid and the carousel
 // instead of restarting on every crossing.
 export function HomelabStatusProvider({ children }: { children: React.ReactNode }) {
-  const status = usePolledHomelabStatus();
+  const status = useLiveHomelab();
   return (
     <HomelabStatusContext.Provider value={status}>
       {children}
@@ -276,17 +196,17 @@ export function HomelabStatusProvider({ children }: { children: React.ReactNode 
   );
 }
 
-function useHomelabStatus(): HomelabStatusState {
+function useHomelabStatus() {
   const ctx = useContext(HomelabStatusContext);
   if (!ctx) throw new Error("HomelabCard must be rendered within HomelabStatusProvider");
   return ctx;
 }
 
 export function HomelabCard() {
-  const { data, error, pollFailing } = useHomelabStatus();
+  const { data, unavailable, refreshFailing } = useHomelabStatus();
   const pools = data?.storagePools ?? [];
 
-  if (error) {
+  if (unavailable) {
     return (
       <DataCard title="Homelab">
         <DataCardError>Homelab status is unavailable right now.</DataCardError>
@@ -320,7 +240,7 @@ export function HomelabCard() {
           <Badge variant="outline" className="font-mono text-3xs uppercase">
             schema
           </Badge>
-        ) : pollFailing ? (
+        ) : refreshFailing ? (
           <span className="font-mono text-3xs uppercase text-muted-foreground">
             <Status tone="warn">retrying</Status>
           </span>

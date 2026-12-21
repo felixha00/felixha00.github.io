@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState } from "react";
-import { createGlobalState } from "react-use";
+import { useLayoutEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
@@ -10,6 +9,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { place } from "@/config/place";
+import { dayFraction } from "@/lib/local-time";
+import { useWeather } from "@/live/use-weather";
 import { LiveDot } from "@/components/cards/LiveDot";
 import {
   DataCard,
@@ -44,19 +45,6 @@ import {
   WindIcon,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
-
-type WeatherData = {
-  current: {
-    temperature_2m: number;
-    weather_code: number;
-    apparent_temperature: number;
-    wind_speed_10m: number;
-  };
-  hourly: {
-    temperature_2m: number[];
-  };
-  city: string;
-};
 
 const tempChartConfig = {
   temp: {
@@ -179,46 +167,18 @@ function TempGraph({
   );
 }
 
-// Outlives the card, so a visitor who returns sees the last data at once and not the skeleton.
-const useLastWeather = createGlobalState<WeatherData | null>(null);
-
 export function WeatherCard() {
-  const [weather, setWeather] = useLastWeather();
-  const [error, setError] = useState(false);
+  const { data: weather, unavailable } = useWeather();
   const [currentHour, setCurrentHour] = useState(0);
 
   useLayoutEffect(() => {
-    const updateHour = () => {
-      try {
-        const parts = new Intl.DateTimeFormat("en-US", {
-          timeZone: place.timeZone,
-          hour: "numeric",
-          minute: "numeric",
-          hour12: false,
-        }).formatToParts(new Date());
-        const h = parseInt(parts.find((p) => p.type === "hour")?.value ?? "0", 10);
-        const m = parseInt(parts.find((p) => p.type === "minute")?.value ?? "0", 10);
-        setCurrentHour(h === 24 ? 0 : h + m / 60);
-      } catch {
-        setCurrentHour(new Date().getHours());
-      }
-    };
+    const updateHour = () => setCurrentHour(dayFraction(place.timeZone, new Date()) * 24);
     updateHour();
     const id = setInterval(updateHour, 60000);
     return () => clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    fetch("/api/weather")
-      .then((r) => {
-        if (!r.ok) throw new Error("fetch failed");
-        return r.json();
-      })
-      .then((data: WeatherData) => setWeather(data))
-      .catch(() => setError(true));
-  }, [setWeather]);
-
-  if (error && !weather) {
+  if (unavailable) {
     return (
       <DataCard title="Weather">
         <DataCardError>Weather is unavailable right now.</DataCardError>

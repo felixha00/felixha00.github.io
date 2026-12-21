@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createGlobalState } from "react-use";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GitBranchIcon, RocketIcon, TimerIcon } from "@phosphor-icons/react";
 import {
@@ -15,31 +13,9 @@ import {
   DataCardSection,
 } from "@/components/cards/DataCard";
 import { Status } from "@/components/cards/Status";
+import type { LastDeploy } from "@/live/last-deploy";
+import { createLiveData } from "@/live/use-live-data";
 import { timeAgo } from "@/lib/time-ago";
-
-type DeployEntry = {
-  sha: string | null;
-  message: string | null;
-  branch: string | null;
-  author: string | null;
-  state: string;
-  createdAt: number | null;
-  readyAt: number | null;
-  duration: number | null;
-};
-
-type CommitEntry = {
-  sha: string;
-  message: string;
-  committedAt: number | null;
-};
-
-type DeployData = {
-  current: DeployEntry;
-  latestCommit: CommitEntry | null;
-  recentCommits: CommitEntry[];
-  isLatestDeployed: boolean | null;
-};
 
 function fmtDate(ms: number | null): string {
   if (ms == null) return "n/a";
@@ -57,24 +33,12 @@ function splitMessage(message: string): { subject: string; body: string } {
   return { subject, body: rest.join("\n").trim() };
 }
 
-// Outlives the card, so a visitor who returns sees the last data at once and not the skeleton.
-const useLastDeployData = createGlobalState<DeployData | null>(null);
+const useLastDeploy = createLiveData<LastDeploy>("/api/last-deploy");
 
 export function LastDeployCard() {
-  const [data, setData] = useLastDeployData();
-  const [error, setError] = useState(false);
+  const { data, unavailable } = useLastDeploy();
 
-  useEffect(() => {
-    fetch("/api/last-deploy")
-      .then((r) => {
-        if (!r.ok) throw new Error();
-        return r.json();
-      })
-      .then(setData)
-      .catch(() => setError(true));
-  }, [setData]);
-
-  if (error && !data) {
+  if (unavailable) {
     return (
       <DataCard title="Last Deploy">
         <DataCardError>Deploy data is unavailable right now.</DataCardError>

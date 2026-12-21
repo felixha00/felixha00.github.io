@@ -10,7 +10,7 @@ class UpstreamError extends Error {}
 export async function fetchUpstream<T>(name: string, url: string | URL, init?: RequestInit): Promise<T> {
     let response: Response;
     try {
-        response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), ...init });
+        response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store", ...init });
     } catch (error) {
         throw new UpstreamError(`${name} is unreachable`, { cause: error });
     }
@@ -25,8 +25,8 @@ export async function fetchUpstream<T>(name: string, url: string | URL, init?: R
 /**
  * The GET handler of a live API. It answers 502 when an upstream fails.
  * NOTE: `connection()` keeps the route out of the build. A prerendered route would call its upstream there, so
- * an outage would fail the deploy, or turn the route's caching off until the next one. Next's data cache
- * and the CDN take over the caching.
+ * an outage would fail the deploy, or turn the route's caching off until the next one. The CDN caches the
+ * answers instead, and only the CDN: a second cache behind it would hand it answers that are already old.
  */
 export function liveRoute<T>(read: () => Promise<T | NextResponse>, { cacheSeconds }: { cacheSeconds: number }) {
     return async function GET() {

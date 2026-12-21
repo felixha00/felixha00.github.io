@@ -1,6 +1,7 @@
 'use client';
 import { useLayoutEffect, useState } from 'react';
 import { place } from '@/config/place';
+import { clockIn } from '@/lib/local-time';
 import { SlidingNumber } from './motion-primitives/SlidingNumber';
 
 export function Clock() {
@@ -10,21 +11,7 @@ export function Clock() {
     // Before the first paint, so the placeholder never shows when the clock mounts in the browser.
     useLayoutEffect(() => {
         const updateTime = () => {
-            const now = new Date();
-            // Convert current time to the target timezone
-            const options: Intl.DateTimeFormatOptions = {
-                timeZone: place.timeZone,
-                hour12: false, // 24h format to match your original getHours()
-                hour: 'numeric',
-                minute: 'numeric',
-                second: 'numeric',
-            };
-
-            // Get the time string in the target zone (e.g., "14:05:30")
-            const timeString = new Intl.DateTimeFormat('en-US', options).format(now);
-            const [h, m, s] = timeString.split(':').map(Number);
-
-            setTime({ h, m, s });
+            setTime(clockIn(place.timeZone, new Date()));
         };
 
         // Run immediately on mount
