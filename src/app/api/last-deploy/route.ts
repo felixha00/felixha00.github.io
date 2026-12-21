@@ -28,7 +28,6 @@ type VercelDeployment = {
   creator?: {
     username?: string;
     githubLogin?: string;
-    email?: string;
   };
 };
 
@@ -86,7 +85,6 @@ function shape(deployment: VercelDeployment): DeployEntry {
       meta.githubCommitAuthorName ??
       deployment.creator?.githubLogin ??
       deployment.creator?.username ??
-      deployment.creator?.email ??
       null,
     state: deployment.readyState ?? deployment.state ?? "UNKNOWN",
     createdAt,
