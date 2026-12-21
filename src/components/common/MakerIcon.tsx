@@ -5,17 +5,13 @@ import type { HTMLAttributes } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 
 import { cn } from "@/lib/utils";
-
-interface BoxesIconHandle {
-    startAnimation: () => void;
-    stopAnimation: () => void;
-}
+import type { IconHandle } from "./IconHandle";
 
 interface BoxesIconProps extends HTMLAttributes<HTMLDivElement> {
     size?: number;
 }
 
-const BoxesIcon = forwardRef<BoxesIconHandle, BoxesIconProps>(
+const BoxesIcon = forwardRef<IconHandle, BoxesIconProps>(
     ({ onMouseEnter, onMouseLeave, className, size = 28, ...props }, ref) => {
         const controls = useAnimation();
         const isControlledRef = useRef(false);

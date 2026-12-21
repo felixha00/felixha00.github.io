@@ -6,11 +6,7 @@ import type { HTMLAttributes } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 
 import { cn } from "@/lib/utils";
-
-interface FrameIconHandle {
-    startAnimation: () => void;
-    stopAnimation: () => void;
-}
+import type { IconHandle } from "./IconHandle";
 
 interface FrameIconProps extends HTMLAttributes<HTMLDivElement> {
     size?: number;
@@ -23,7 +19,7 @@ const DEFAULT_TRANSITION: Transition = {
     mass: 1,
 };
 
-const FrameIcon = forwardRef<FrameIconHandle, FrameIconProps>(
+const FrameIcon = forwardRef<IconHandle, FrameIconProps>(
     ({ onMouseEnter, onMouseLeave, className, size = 28, ...props }, ref) => {
         const controls = useAnimation();
         const isControlledRef = useRef(false);

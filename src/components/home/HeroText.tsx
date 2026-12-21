@@ -5,13 +5,12 @@ import { animate, motion, useMotionValue, useTransform } from "motion/react";
 
 import { FrameIcon } from "@/components/common/DesignerIcon";
 import { CogIcon } from "@/components/common/EngineerIcon";
+import type { IconHandle } from "@/components/common/IconHandle";
 import { BoxesIcon } from "@/components/common/MakerIcon";
 
 import { roleTitle, type Role } from "@/config/taxonomy";
 import { cn } from "@/lib/utils";
 import { useRestoredPage } from "@/components/common/RestoredPage";
-
-type IconHandle = { startAnimation: () => void; stopAnimation: () => void };
 
 function spawnConfetti(role: Role, e: React.MouseEvent | React.PointerEvent) {
   const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();

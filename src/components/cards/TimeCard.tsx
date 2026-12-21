@@ -26,10 +26,12 @@ import {
   describeOffsetDelta,
   extractHHMM,
   formatClockHHMM,
+  formatDuration,
   formatOffsetDelta,
   timeStrToPct,
+  visitorTimeZone,
 } from "@/lib/local-time";
-import { calcSolarElevation, daysUntilPhase, getMoonPhase, nextSolstice, type MoonData } from "@/lib/sky";
+import { calcSolarElevation, daysUntilPhase, getMoonPhase, nextSolstice } from "@/lib/sky";
 import { useWeather } from "@/live/use-weather";
 import type { Weather } from "@/live/weather";
 import { ClockIcon } from "@phosphor-icons/react";
@@ -181,8 +183,8 @@ function readExtra(now: Date): TimeExtra {
       year: "numeric",
     }).format(now),
     epoch: Math.floor(now.getTime() / 1000),
-    utcOffset: computeUtcOffset(TZ),
-    tzAbbr: computeTzAbbr(TZ),
+    utcOffset: computeUtcOffset(TZ, now),
+    tzAbbr: computeTzAbbr(TZ, now),
   };
 }
 
@@ -195,35 +197,29 @@ function readSolar(now: Date): SolarLive {
 
 function readSunTimes({ daily }: Weather): SunTimes {
   const [sunrise, sunset, daylightSec] = [daily.sunrise[0]!, daily.sunset[0]!, daily.daylight_duration[0]!];
-  const minutes = Math.round(daylightSec / 60);
   return {
     sunrise: extractHHMM(sunrise),
     sunset: extractHHMM(sunset),
-    dayLengthStr: `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`,
+    dayLengthStr: formatDuration(daylightSec),
     sunrisePct: timeStrToPct(sunrise),
     sunsetPct: timeStrToPct(sunset),
   };
 }
 
 export function TimeCard() {
-  const [extra, setExtra] = useState<TimeExtra>(() => readExtra(new Date()));
+  const [now, setNow] = useState(() => new Date());
+  const extra = readExtra(now);
+  const solarLive = readSolar(now);
+  const moon = getMoonPhase(now);
   const { data: weather, unavailable: sunError } = useWeather();
   const sunTimes = weather && readSunTimes(weather);
-  const [solarLive, setSolarLive] = useState<SolarLive>(() => readSolar(new Date()));
-  const [moon, setMoon] = useState<MoonData>(() => getMoonPhase(new Date()));
   const [epochCopied, setEpochCopied] = useState(false);
   const [visitorTz, setVisitorTz] = useState<string | null>(null);
 
-  // Detect the visitor's timezone once on mount (client-only, avoids hydration mismatch)
+  // After mounting, because the server can't know it.
   useLayoutEffect(() => {
-    const detectVisitorTz = () => {
-      try {
-        setVisitorTz(Intl.DateTimeFormat().resolvedOptions().timeZone || null);
-      } catch {
-        setVisitorTz(null);
-      }
-    };
-    detectVisitorTz();
+    const detect = () => setVisitorTz(visitorTimeZone());
+    detect();
   }, []);
 
   function handleCopyEpoch() {
@@ -233,30 +229,13 @@ export function TimeCard() {
     }).catch(() => { });
   }
 
-  // Per-second ticker: epoch counter and solar "now" position
   useEffect(() => {
-    const fastTick = () => {
-      const now = new Date();
-      setExtra((prev) => ({ ...prev, epoch: Math.floor(now.getTime() / 1000) }));
-      setSolarLive(readSolar(now));
-    };
-    fastTick();
-    const id = setInterval(fastTick, 1000);
+    const tick = () => setNow(new Date());
+    tick();
+    const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
 
-  // Per-minute ticker: date metadata and moon phase (effectively static within a day)
-  useEffect(() => {
-    const slowTick = () => {
-      const now = new Date();
-      setExtra(readExtra(now));
-      setMoon(getMoonPhase(now));
-    };
-    const id = setInterval(slowTick, 60000);
-    return () => clearInterval(id);
-  }, []);
-
-  const now = new Date(extra.epoch * 1000);
   const visitorDeltaMin = visitorTz ? computeOffsetMinutes(TZ, now) - computeOffsetMinutes(visitorTz, now) : 0;
   const showVisitorTime = visitorTz !== null && visitorDeltaMin !== 0;
 

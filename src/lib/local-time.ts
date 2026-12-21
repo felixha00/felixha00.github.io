@@ -8,33 +8,34 @@ export function computeOffsetMinutes(tz: string, date: Date): number {
   }
 }
 
-export function computeUtcOffset(tz: string): string {
-  try {
-    const diffMin = computeOffsetMinutes(tz, new Date());
-    const sign = diffMin >= 0 ? "+" : "-";
-    const abs = Math.abs(diffMin);
-    const h = String(Math.floor(abs / 60)).padStart(2, "0");
-    const m = String(abs % 60).padStart(2, "0");
-    return `UTC${sign}${h}:${m}`;
-  } catch {
-    return "UTC";
-  }
+/** Hours and minutes of a duration, without its sign. */
+function splitMinutes(minutes: number) {
+  const total = Math.abs(minutes);
+  return { h: Math.floor(total / 60), m: total % 60 };
+}
+
+const pad = (value: number) => String(value).padStart(2, "0");
+
+export function computeUtcOffset(tz: string, date: Date): string {
+  const offset = computeOffsetMinutes(tz, date);
+  const { h, m } = splitMinutes(offset);
+  return `UTC${offset >= 0 ? "+" : "-"}${pad(h)}:${pad(m)}`;
 }
 
 export function formatOffsetDelta(deltaMin: number): string {
-  const sign = deltaMin >= 0 ? "+" : "-";
-  const abs = Math.abs(deltaMin);
-  const h = Math.floor(abs / 60);
-  const m = abs % 60;
-  return `${sign}${h}H${m ? `${m}M` : ""}`;
+  const { h, m } = splitMinutes(deltaMin);
+  return `${deltaMin >= 0 ? "+" : "-"}${h}H${m ? `${m}M` : ""}`;
 }
 
 export function describeOffsetDelta(deltaMin: number): string {
-  const abs = Math.abs(deltaMin);
-  const h = Math.floor(abs / 60);
-  const m = abs % 60;
-  const dur = `${h}h${m ? ` ${m}m` : ""}`;
-  return `Felix is ${dur} ${deltaMin >= 0 ? "ahead of" : "behind"} you`;
+  const { h, m } = splitMinutes(deltaMin);
+  return `Felix is ${h}h${m ? ` ${m}m` : ""} ${deltaMin >= 0 ? "ahead of" : "behind"} you`;
+}
+
+/** Such as "8h 05m". */
+export function formatDuration(seconds: number): string {
+  const { h, m } = splitMinutes(Math.round(seconds / 60));
+  return `${h}h ${pad(m)}m`;
 }
 
 export function formatClockHHMM(tz: string, date: Date): string {
@@ -50,12 +51,12 @@ export function formatClockHHMM(tz: string, date: Date): string {
   }
 }
 
-export function computeTzAbbr(tz: string): string {
+export function computeTzAbbr(tz: string, date: Date): string {
   try {
     const parts = new Intl.DateTimeFormat("en-US", {
       timeZone: tz,
       timeZoneName: "short",
-    }).formatToParts(new Date());
+    }).formatToParts(date);
     return parts.find((p) => p.type === "timeZoneName")?.value ?? tz;
   } catch {
     return tz;
@@ -69,7 +70,7 @@ export function clockIn(tz: string, date: Date): { h: number; m: number; s: numb
     hour: "numeric",
     minute: "numeric",
     second: "numeric",
-    // NOTE: not `hourCycle: "h23"`, which writes midnight as 24 in this locale.
+    // NOTE: `hour12: false` won't do, because it writes midnight as 24 in some browsers.
     hourCycle: "h23",
   }).formatToParts(date);
   const read = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value ?? 0);
@@ -82,14 +83,20 @@ export function dayFraction(tz: string, date: Date): number {
   return (h * 3600 + m * 60 + s) / 86400;
 }
 
-export function timeStrToPct(isoStr: string): number {
-  const timePart = isoStr.includes("T") ? isoStr.split("T")[1]! : isoStr;
-  const [hStr, mStr] = timePart.split(":");
-  const h = parseInt(hStr ?? "0");
-  const m = parseInt(mStr ?? "0");
-  return ((h * 3600 + m * 60) / 86400) * 100;
+/** The time of a `YYYY-MM-DDTHH:MM` date, as it is written. */
+export const extractHHMM = (iso: string) => iso.slice(11, 16);
+
+/** The same time as a share of the day, in percent. */
+export function timeStrToPct(iso: string): number {
+  const [h = 0, m = 0] = extractHHMM(iso).split(":").map(Number);
+  return ((h * 60 + m) / 1440) * 100;
 }
 
-export function extractHHMM(isoStr: string): string {
-  return isoStr.includes("T") ? isoStr.split("T")[1]!.slice(0, 5) : isoStr.slice(0, 5);
+/** Null when the browser won't say. */
+export function visitorTimeZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
 }

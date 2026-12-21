@@ -1,10 +1,10 @@
-import { normalizeHomelab, placeholderStatus } from "@/live/homelab";
+import { normalizeHomelab, placeholderStatus, type HomelabStatus } from "@/live/homelab";
 import { fetchUpstream, liveRoute } from "@/live/upstream";
 
 const HOMELAB_STATUS_URL = process.env.HOMELAB_STATUS_URL;
 const HOMELAB_STATUS_TOKEN = process.env.HOMELAB_STATUS_TOKEN;
 
-async function readHomelab() {
+async function readHomelab(): Promise<HomelabStatus> {
   if (!HOMELAB_STATUS_URL) return placeholderStatus;
 
   const headers: Record<string, string> = {

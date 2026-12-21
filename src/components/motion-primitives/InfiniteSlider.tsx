@@ -1,7 +1,7 @@
 'use client';
 import { cn } from '@/lib/utils';
 import { useMotionValue, animate, motion } from 'motion/react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useEffectEvent, useRef } from 'react';
 import useMeasure from 'react-use-measure';
 
 export type InfiniteSliderProps = {
@@ -32,6 +32,11 @@ export function InfiniteSlider({
     const [isTransitioning, setIsTransitioning] = useState(false);
     const [key, setKey] = useState(0);
     const controlsRef = useRef<{ pause(): void; play(): void } | null>(null);
+
+    // An event, so that pausing alone never restarts the animation.
+    const stayPaused = useEffectEvent(() => {
+        if (paused) controlsRef.current?.pause();
+    });
 
     useEffect(() => {
         let controls;
@@ -69,11 +74,9 @@ export function InfiniteSlider({
         }
 
         controlsRef.current = controls ?? null;
-        if (paused) controls?.pause();
+        stayPaused();
 
         return controls?.stop;
-        // NOTE: without `paused`, because the effect below handles it and restarting here would jump to the start.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         key,
         translation,

@@ -5,17 +5,13 @@ import type { HTMLAttributes } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 
 import { cn } from "@/lib/utils";
-
-interface CogIconHandle {
-    startAnimation: () => void;
-    stopAnimation: () => void;
-}
+import type { IconHandle } from "./IconHandle";
 
 interface CogIconProps extends HTMLAttributes<HTMLDivElement> {
     size?: number;
 }
 
-const CogIcon = forwardRef<CogIconHandle, CogIconProps>(
+const CogIcon = forwardRef<IconHandle, CogIconProps>(
     ({ onMouseEnter, onMouseLeave, className, size = 28, ...props }, ref) => {
         const controls = useAnimation();
         const isControlledRef = useRef(false);

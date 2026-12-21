@@ -1,5 +1,4 @@
 export type VercelDeployment = {
-  uid?: string;
   state?: string;
   readyState?: string;
   createdAt?: number;

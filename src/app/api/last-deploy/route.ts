@@ -1,13 +1,13 @@
-import { NextResponse } from "next/server";
 import {
   describeLastDeploy,
   shapeCommit,
   shapeDeployment,
   type CommitEntry,
   type GitHubCommit,
+  type LastDeploy,
   type VercelDeployment,
 } from "@/live/last-deploy";
-import { fetchUpstream, liveRoute } from "@/live/upstream";
+import { fetchUpstream, LiveError, liveRoute } from "@/live/upstream";
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
 const VERCEL_PROJECT_ID = process.env.VERCEL_PROJECT_ID;
@@ -41,15 +41,16 @@ async function fetchCommits(branch: string | null): Promise<CommitEntry[]> {
     const commits = await fetchUpstream<GitHubCommit[]>("GitHub", url, { headers });
     return commits.map((commit) => shapeCommit(commit, branch));
   } catch (error) {
+    if (!(error instanceof LiveError)) throw error;
     // The deployment is still worth showing without its commits.
     console.error(error);
     return [];
   }
 }
 
-async function readLastDeploy() {
+async function readLastDeploy(): Promise<LastDeploy> {
   if (!VERCEL_TOKEN || !VERCEL_PROJECT_ID) {
-    return NextResponse.json({ error: "missing Vercel config" }, { status: 503 });
+    throw new LiveError("missing Vercel config", 503);
   }
 
   const url = new URL("https://api.vercel.com/v6/deployments");
@@ -65,7 +66,7 @@ async function readLastDeploy() {
   });
   const deployments = data.deployments ?? [];
   if (!deployments.length) {
-    return NextResponse.json({ error: "no Vercel deployments" }, { status: 404 });
+    throw new LiveError("no Vercel deployments", 404);
   }
 
   const current = shapeDeployment(deployments[0]);
