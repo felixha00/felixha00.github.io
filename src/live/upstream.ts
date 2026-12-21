@@ -4,8 +4,12 @@ const TIMEOUT_MS = 8000;
 
 /** Why a live API has no answer. The message is public. */
 export class LiveError extends Error {
-    constructor(message: string, readonly status = 502, options?: ErrorOptions) {
+    /** What the upstream answered with, when it did answer. */
+    readonly upstreamStatus?: number;
+
+    constructor(message: string, readonly status = 502, options?: ErrorOptions & { upstreamStatus?: number }) {
         super(message, options);
+        this.upstreamStatus = options?.upstreamStatus;
     }
 }
 
@@ -17,7 +21,9 @@ async function requestUpstream(name: string, url: string | URL, init?: RequestIn
     } catch (error) {
         throw new LiveError(`${name} is unreachable`, 502, { cause: error });
     }
-    if (!response.ok) throw new LiveError(`${name} answered ${response.status}`);
+    if (!response.ok) {
+        throw new LiveError(`${name} answered ${response.status}`, 502, { upstreamStatus: response.status });
+    }
     return response;
 }
 

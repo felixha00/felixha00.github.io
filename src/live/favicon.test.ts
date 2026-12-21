@@ -1,14 +1,24 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { fetchFavicon } from "./favicon";
 
-// Outside Next there is no cache to keep answers in.
-vi.mock("next/cache", () => ({ unstable_cache: <T,>(read: T) => read }));
+// Outside Next there is no cache to keep answers in. Next only replaces the kept one when the read doesn't throw.
+const kept = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", () => ({
+    unstable_cache: (read: (origin: string) => Promise<string | null>) => async (origin: string) => {
+        const result = await read(origin);
+        kept(result);
+        return result;
+    },
+}));
 
 const answer = (body: BodyInit, type: string, status = 200) =>
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(body, { status, headers: { "Content-Type": type } }));
 
 beforeEach(() => vi.spyOn(console, "error").mockImplementation(() => {}));
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+    vi.restoreAllMocks();
+    kept.mockClear();
+});
 
 test("asks the site a link leads to for its icon", async () => {
     const fetch = answer("icon", "image/x-icon; charset=UTF-8");
@@ -17,14 +27,24 @@ test("asks the site a link leads to for its icon", async () => {
 });
 
 test.each([
-    ["an error", () => answer("", "image/x-icon", 404)],
+    ["not found", () => answer("", "image/x-icon", 404)],
     ["a page", () => answer("<html>", "text/html")],
     ["nothing", () => answer("", "image/x-icon")],
     ["a huge file", () => answer("x".repeat(33 * 1024), "image/png")],
-    ["no connection", () => vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("fetch failed"))],
 ])("has no icon when the site answers with %s", async (_, mock) => {
     mock();
     expect(await fetchFavicon("https://example.test")).toBeNull();
+    expect(kept).toHaveBeenCalledWith(null);
+});
+
+test.each([
+    ["is unreachable", () => vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("fetch failed"))],
+    ["is down", () => answer("", "text/html", 503)],
+    ["turns the server away", () => answer("", "text/html", 403)],
+])("doesn't replace a known icon when the site %s", async (_, mock) => {
+    mock();
+    expect(await fetchFavicon("https://example.test")).toBeNull();
+    expect(kept).not.toHaveBeenCalled();
 });
 
 test("has no icon for something that isn't a web address", async () => {
