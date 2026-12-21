@@ -4,9 +4,13 @@ import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 type CardClipState = {
     playing: boolean;
+    /** Whether it should play but has no picture to show yet. */
+    loading: boolean;
+    setReady: (ready: boolean) => void;
     toggle: () => void;
     /** For when the browser refuses to play it or it can't load. */
     stop: () => void;
@@ -18,9 +22,12 @@ type CardClipState = {
  */
 export function useCardClip(auto: boolean): CardClipState {
     const [choice, setChoice] = useState<boolean | null>(null);
+    const [ready, setReady] = useState(false);
     const playing = choice ?? auto;
     return {
         playing,
+        loading: playing && !ready,
+        setReady,
         toggle: () => setChoice(playing ? false : auto ? null : true),
         stop: () => setChoice(false),
     };
@@ -28,10 +35,16 @@ export function useCardClip(auto: boolean): CardClipState {
 
 /** A silent loop over a card's image. Mounted only while shown, so a clip is downloaded once somebody asks for it. */
 export function CardClip({ src, clip }: { src: string; clip: CardClipState }) {
-    return <AnimatePresence>{clip.playing && <Clip src={src} onFail={clip.stop} />}</AnimatePresence>;
+    return <AnimatePresence>{clip.playing && <Clip src={src} onReadyChange={clip.setReady} onFail={clip.stop} />}</AnimatePresence>;
 }
 
-function Clip({ src, onFail }: { src: string; onFail: () => void }) {
+type ClipProps = {
+    src: string;
+    onReadyChange: (ready: boolean) => void;
+    onFail: () => void;
+};
+
+function Clip({ src, onReadyChange, onFail }: ClipProps) {
     const ref = useRef<HTMLVideoElement>(null);
     // The image stays until there is a picture to fade to, also when the clip can't load.
     const [started, setStarted] = useState(false);
@@ -46,6 +59,9 @@ function Clip({ src, onFail }: { src: string; onFail: () => void }) {
         ref.current?.play().catch((error: DOMException) => onRefused(error));
     }, []);
 
+    // Only once it is gone: a clip that is still fading out when it is asked for again never stopped playing.
+    useEffect(() => () => onReadyChange(false), [onReadyChange]);
+
     return (
         <motion.video
             ref={ref}
@@ -55,7 +71,11 @@ function Clip({ src, onFail }: { src: string; onFail: () => void }) {
             muted
             loop
             playsInline
-            onPlaying={() => setStarted(true)}
+            onPlaying={() => {
+                setStarted(true);
+                onReadyChange(true);
+            }}
+            onWaiting={() => onReadyChange(false)}
             onError={onFail}
             className="absolute inset-0 size-full object-cover"
             initial={{ opacity: 0 }}
@@ -66,7 +86,7 @@ function Clip({ src, onFail }: { src: string; onFail: () => void }) {
     );
 }
 
-/** Shows that a card has a clip, and plays or pauses it. The same button as on the project page's preview. */
+/** Shows that a card has a clip and whether it is loading, and plays or pauses it. The same button as on the project page's preview. */
 export function CardClipButton({ clip, title }: { clip: CardClipState; title: string }) {
     return (
         <Button
@@ -77,6 +97,12 @@ export function CardClipButton({ clip, title }: { clip: CardClipState; title: st
             aria-label={`${clip.playing ? "Pause" : "Play"} preview of ${title}`}
             onClick={clip.toggle}
         >
+            {clip.loading && (
+                // Appears late, so it doesn't flash when the clip loads at once.
+                <span className="absolute inset-0 grid animate-in place-items-center fade-in fill-mode-backwards delay-150">
+                    <Spinner aria-hidden className="size-7" />
+                </span>
+            )}
             {clip.playing ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}
         </Button>
     );
