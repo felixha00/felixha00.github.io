@@ -7,6 +7,7 @@ import type {
     PROJECTS_QUERY_RESULT,
     SITEMAP_QUERY_RESULT,
 } from "../../../sanity.types";
+import { profileId } from "../env";
 import { client } from "./client";
 import {
     PROFILE_QUERY,
@@ -31,7 +32,8 @@ export type HomeSection = NonNullable<NonNullable<PROFILE_QUERY_RESULT>["section
 /** The sections below the home page's hero, in order. */
 export async function getHomeSections(): Promise<HomeSection[]> {
     const profile = await client.fetch<PROFILE_QUERY_RESULT>(PROFILE_QUERY);
-    return profile?.sections ?? [];
+    if (!profile) throw new Error(`Sanity has no published profile with the id ${profileId}`);
+    return profile.sections ?? [];
 }
 
 /** Every visible project, in the order of the list. */
