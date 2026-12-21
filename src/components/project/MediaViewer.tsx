@@ -1,8 +1,8 @@
 "use client";
 
 import { type ComponentProps, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { PlayIcon } from "@phosphor-icons/react";
-import { buttonVariants } from "@/components/ui/button";
+import { PlayIcon, XIcon } from "@phosphor-icons/react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
     Carousel,
@@ -42,6 +42,8 @@ export function MediaViewer({
     const [demoOpen, setDemoOpen] = useState(false);
     const reducedMotion = useReducedMotion();
     const strip = useRef<HTMLUListElement>(null);
+    // Closing the demo takes its button away, so the focus goes back to the one that opened it.
+    const demoClosed = useRef(false);
     const several = images.length > 1;
 
     useEffect(() => {
@@ -110,6 +112,10 @@ export function MediaViewer({
                                 {index === 0 && video && !demoOpen && (
                                     // The whole image can be pressed; only the label looks like a button.
                                     <button
+                                        ref={(button) => {
+                                            if (button && demoClosed.current) button.focus({ preventScroll: true });
+                                            demoClosed.current = false;
+                                        }}
                                         type="button"
                                         onClick={() => setDemoOpen(true)}
                                         className="group/play absolute inset-0 flex cursor-pointer items-end rounded-xl p-section outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
@@ -128,7 +134,21 @@ export function MediaViewer({
                     ))}
                 </CarouselContent>
                 {demoOpen && video && (
-                    <VideoPlayer {...video} autoPlay className="absolute inset-0 size-full bg-muted" />
+                    <>
+                        <VideoPlayer {...video} autoPlay className="absolute inset-0 size-full bg-muted" />
+                        <Button
+                            variant="secondary"
+                            size="icon"
+                            className="absolute top-section right-section"
+                            aria-label="Close demo"
+                            onClick={() => {
+                                demoClosed.current = true;
+                                setDemoOpen(false);
+                            }}
+                        >
+                            <XIcon />
+                        </Button>
+                    </>
                 )}
             </Card>
             {several && (
