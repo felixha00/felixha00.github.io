@@ -34,6 +34,8 @@ Felix takes ideas all the way to shipped products: designing, building, and sell
 
 Experimental, precise, technical. The brand should feel engineered and hands-on, with a restrained industrial confidence inspired by Teenage Engineering: tactile, gridded, functional, slightly strange, and deeply intentional. It should flex interface craft through motion, typography, interaction, and layout without becoming ornamental noise.
 
+That describes the interface. Copy written as Felix follows [VOICE.md](VOICE.md).
+
 ## Anti-references
 
 Avoid generic SaaS portfolio patterns, over-polished agency templates, cute or pastel personal sites, stock "modern developer" aesthetics, and soft rounded card grids that make the work feel interchangeable. Avoid treating technical design as a costume: monospace, pixels, grids, and motion need to feel earned, not decorative.
