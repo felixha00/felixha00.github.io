@@ -9,8 +9,16 @@ import { imageSize, type SanityImageSource } from "@/sanity/lib/image-size";
  */
 export const WORK_SIZES = "(min-width: 100rem) calc(100vw - 42rem), (min-width: 1024px) 60vw, 100vw";
 
+const WIDE_HALF = "(min-width: 100rem) calc(50vw - 21rem)";
+
 /** `sizes` of an image as wide as half the work column. */
-export const HALF_WORK_SIZES = "(min-width: 100rem) calc(50vw - 21rem), (min-width: 1024px) 30vw, 100vw";
+export const HALF_WORK_SIZES = `${WIDE_HALF}, (min-width: 1024px) 30vw, 100vw`;
+
+/**
+ * `sizes` of an image in MediaViewer.tsx when there are several. Two share the work column where it is at least 48rem
+ * wide (`@3xl` there), which is in a window of 87rem, or of 50rem below `lg`. Elsewhere one fills it.
+ */
+export const PAIR_SIZES = `${WIDE_HALF}, (min-width: 87rem) 30vw, (min-width: 1024px) 60vw, (min-width: 50rem) 50vw, 100vw`;
 
 // Enough for a full-width image on a large high-density screen.
 const MAX_WIDTH = 2400;

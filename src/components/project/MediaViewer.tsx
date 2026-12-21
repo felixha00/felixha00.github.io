@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentProps, type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PlayIcon, XIcon } from "@phosphor-icons/react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,10 +23,32 @@ interface ViewerImage {
     thumbnail: ReactNode;
 }
 
+/** How many slides fit beside each other. The stylesheet decides, so this is read from the layout. */
+function useSlidesPerView(api: CarouselApi) {
+    const subscribe = useCallback(
+        (onChange: () => void) => {
+            api?.on("reInit", onChange);
+            return () => {
+                api?.off("reInit", onChange);
+            };
+        },
+        [api]
+    );
+    return useSyncExternalStore(
+        subscribe,
+        () => {
+            const slide = api?.slideNodes()[0];
+            return api && slide?.offsetWidth ? Math.round(api.rootNode().clientWidth / slide.offsetWidth) : 1;
+        },
+        () => 1
+    );
+}
+
 /**
- * Shows one image at a time, to swipe, step through or pick from thumbnails. On the first one plays the project's
- * silent preview, and its demo once asked for. Everything is shown in the first image's frame, so the page below
- * never moves.
+ * Shows a single image over the full width, and several two at a time where the column is wide enough for it, to
+ * swipe, step through or pick from thumbnails. On the first one plays the project's silent preview. Its demo takes
+ * the full width once asked for. Every image is shown in a frame of the first one's proportions, so stepping
+ * through them never moves the page below.
  */
 export function MediaViewer({
     images,
@@ -45,6 +67,9 @@ export function MediaViewer({
     // Closing the demo takes its button away, so the focus goes back to the one that opened it.
     const demoClosed = useRef(false);
     const several = images.length > 1;
+    const perView = useSlidesPerView(api);
+    const operable = images.length > perView;
+    const inView = Array.from({ length: perView }, (_, offset) => (shown + offset) % images.length);
 
     useEffect(() => {
         if (!api) return;
@@ -74,7 +99,7 @@ export function MediaViewer({
     // Replaces the carousel's own handler, which would also take the arrow keys that seek in a video.
     const onKeyDownCapture = (event: KeyboardEvent) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-        if (!step || !several || event.target instanceof HTMLMediaElement) return;
+        if (!step || !operable || event.target instanceof HTMLMediaElement) return;
         // Shortcuts of the browser, such as going back.
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         event.preventDefault();
@@ -89,21 +114,22 @@ export function MediaViewer({
     return (
         <Carousel
             setApi={setApi}
-            opts={{ loop: true, duration: reducedMotion ? 0 : 25, watchDrag: several }}
+            opts={{ align: "start", loop: true, duration: reducedMotion ? 0 : 25, watchDrag: operable }}
             role={several ? "region" : undefined}
             aria-roledescription={several ? "carousel" : undefined}
             aria-label={several ? "Images" : undefined}
             onKeyDownCapture={onKeyDownCapture}
-            className="gap-cluster"
+            className="@container gap-cluster"
         >
             <Card className="relative py-0">
-                <CarouselContent>
+                <CarouselContent className="-ml-compact">
                     {images.map(({ label, view }, index) => (
                         <CarouselItem
                             key={index}
                             aria-label={label}
                             // Off screen, so the keyboard shouldn't reach what is on it.
-                            inert={index !== shown || demoOpen}
+                            inert={!inView.includes(index) || demoOpen}
+                            className={cn("pl-compact", several && !demoOpen && "@3xl:basis-1/2")}
                         >
                             <div className="relative h-full">
                                 {/* Only the first image sets the height, and the others fit into it. */}
@@ -117,7 +143,11 @@ export function MediaViewer({
                                             demoClosed.current = false;
                                         }}
                                         type="button"
-                                        onClick={() => setDemoOpen(true)}
+                                        onClick={() => {
+                                            // The cover may be the second one in view, and the demo plays in its place.
+                                            show(0);
+                                            setDemoOpen(true);
+                                        }}
                                         className="group/play absolute inset-0 flex cursor-pointer items-end rounded-xl p-section outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
                                     >
                                         <span
@@ -152,7 +182,13 @@ export function MediaViewer({
                 )}
             </Card>
             {several && (
-                <div className="flex items-center justify-between gap-section">
+                <div
+                    className={cn(
+                        "flex items-center justify-between gap-section",
+                        // Two that are both in view leave nothing to operate. In CSS, so it holds from the first paint.
+                        images.length === 2 && "@3xl:hidden"
+                    )}
+                >
                     {/* One row at any width. The padding leaves room for the rings, which it would cut off. */}
                     <ul
                         ref={strip}
@@ -163,7 +199,7 @@ export function MediaViewer({
                             <li key={index} className="shrink-0">
                                 <button
                                     type="button"
-                                    aria-pressed={index === shown}
+                                    aria-pressed={inView.includes(index)}
                                     aria-label={label}
                                     onClick={() => show(index)}
                                     className="relative block overflow-hidden rounded-md opacity-60 ring-1 ring-border outline-none transition-opacity hover:opacity-100 focus-visible:ring-3 focus-visible:ring-ring aria-pressed:opacity-100 aria-pressed:not-focus-visible:ring-2 aria-pressed:not-focus-visible:ring-foreground"
@@ -185,7 +221,7 @@ export function MediaViewer({
                             aria-live="polite"
                             className="font-mono text-xs text-muted-foreground tabular-nums"
                         >
-                            {shown + 1} / {images.length}
+                            {inView.map((index) => index + 1).join(", ")} / {images.length}
                         </span>
                         <CarouselPrevious aria-label="Previous image" className="static translate-y-0 rounded-lg" size="icon" />
                         <CarouselNext aria-label="Next image" className="static translate-y-0 rounded-lg" size="icon" />

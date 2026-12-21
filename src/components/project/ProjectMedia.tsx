@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import type { Project } from "@/sanity/lib/content";
 import { urlFor } from "@/sanity/lib/image";
 import { MediaViewer } from "./MediaViewer";
-import { SanityImage, WORK_SIZES } from "./SanityImage";
+import { PAIR_SIZES, SanityImage, WORK_SIZES } from "./SanityImage";
 import { canPlay, VideoPlayer } from "./VideoPlayer";
 
 const THUMBNAIL = { width: 96, height: 56 };
@@ -28,6 +28,8 @@ export function ProjectMedia({
         );
     }
 
+    const others = moreImages?.filter(({ asset }) => asset) ?? [];
+    const sizes = others.length > 0 ? PAIR_SIZES : WORK_SIZES;
     const cover = (
         <SanityImage
             image={image}
@@ -35,11 +37,10 @@ export function ProjectMedia({
             preload
             placeholder={imagePreview ? "blur" : "empty"}
             blurDataURL={imagePreview ?? undefined}
-            sizes={WORK_SIZES}
+            sizes={sizes}
             className="max-h-dvh w-full bg-muted object-contain"
         />
     );
-    const others = moreImages?.filter(({ asset }) => asset) ?? [];
     if (!video && !demo?.previewUrl && others.length === 0) return <Card className="py-0">{cover}</Card>;
 
     return (
@@ -49,7 +50,7 @@ export function ProjectMedia({
             images={[image, ...others].map((item, index) => ({
                 label: item.alt || `Image ${index + 1} of ${others.length + 1}`,
                 view: index === 0 ? cover : (
-                    <SanityImage image={item} sizes={WORK_SIZES} className="size-full bg-muted object-contain" />
+                    <SanityImage image={item} sizes={sizes} className="size-full bg-muted object-contain" />
                 ),
                 thumbnail: (
                     <Image
