@@ -1,6 +1,7 @@
 import type { NextProject as NextProjectData, Project } from "@/sanity/lib/content";
 import { PageTransition } from "./common/PageTransition";
 import { ContactEmail } from "./common/ContactEmail";
+import { CampaignPage } from "./project/CampaignPage";
 import { Nameplate } from "./project/Nameplate";
 import { NextProject } from "./project/NextProject";
 import { ProjectArticle, type RenderedArticle } from "./project/ProjectArticle";
@@ -35,6 +36,7 @@ export default function ProjectPage({ project, writeup, readme, next }: ProjectP
                         {/* Keyed, so the next project starts on its own cover. */}
                         <ProjectMedia key={project._id} project={project} />
                         <SpecSheet project={project} />
+                        <CampaignPage campaign={project.campaign} />
                     </div>
                     {(writeup || readme) && (
                         <section aria-label="About this project" className="border-t border-border pb-page-end">

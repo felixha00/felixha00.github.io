@@ -3,7 +3,7 @@ import { CATEGORIES, MENTION_KINDS, ROLES } from '../../config/taxonomy'
 import { githubRepo, STARS } from '../../lib/github-repo'
 import { articleBlocks, galleryImage } from './articleBlocks'
 import { slugField } from './slugField'
-import { videoSourceFields, videoSourceRule } from './videoSource'
+import { videoSourceFields } from './videoSource'
 
 export const projectType = defineType({
     name: 'project',
@@ -88,21 +88,54 @@ export const projectType = defineType({
         }),
         defineField({
             name: 'demo',
-            title: 'Demo video',
-            description: 'Plays in place of the main image on the project page. The main image is its cover.',
+            title: 'Videos',
+            description: 'The demo plays in place of the main image on the project page once somebody presses play. The main image is its cover. The other two are silent and need no demo.',
             type: 'object',
             fields: [
                 ...videoSourceFields,
                 defineField({
                     name: 'clip',
                     title: 'Card clip',
-                    description: 'A few silent seconds that loop on the project card while it is hovered. Make one with scripts/make-clip.sh.',
+                    description: 'A few silent seconds that loop on the project card while it is hovered. See "Previews" in README.md for how to make one.',
+                    type: 'file',
+                    options: { accept: 'video/mp4,video/webm' },
+                }),
+                defineField({
+                    name: 'preview',
+                    title: 'Page preview',
+                    description: 'A silent loop that plays by itself over the main image on the project page. It has to start on the same picture and have the same proportions.',
                     type: 'file',
                     options: { accept: 'video/mp4,video/webm' },
                 }),
             ],
-            // Left out entirely, a project just has no demo.
-            validation: (rule) => rule.custom((demo) => (demo ? videoSourceRule(demo) : true)),
+        }),
+        defineField({
+            name: 'campaign',
+            title: 'Campaign page',
+            description: 'The page this was sold on, such as a Kickstarter, to scroll through on the project page.',
+            type: 'object',
+            options: { collapsible: true, collapsed: true },
+            fields: [
+                defineField({
+                    name: 'images',
+                    title: 'Images',
+                    description: 'The page from top to bottom. The images are shown without gaps between them.',
+                    type: 'array',
+                    of: [{ type: 'image' }],
+                    options: { layout: 'grid' },
+                }),
+                defineField({
+                    name: 'alt',
+                    title: 'Alternative Text',
+                    description: "What the page shows, for people who can't see it.",
+                    type: 'string',
+                    validation: (rule) =>
+                        rule.custom((alt, { parent }) =>
+                            alt || !(parent as { images?: unknown[] } | undefined)?.images?.length ? true : 'Describe the page.'
+                        ),
+                }),
+                defineField({ name: 'url', title: 'Link to the original', type: 'url' }),
+            ],
         }),
         defineField({
             name: 'mentions',

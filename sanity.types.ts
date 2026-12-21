@@ -382,6 +382,23 @@ export type Project = {
       media?: unknown;
       _type: "file";
     };
+    preview?: {
+      asset?: SanityFileAssetReference;
+      media?: unknown;
+      _type: "file";
+    };
+  };
+  campaign?: {
+    images?: Array<{
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+      _key: string;
+    }>;
+    alt?: string;
+    url?: string;
   };
   mentions?: Array<{
     publication?: string;
@@ -766,7 +783,7 @@ export type PROJECTS_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROJECT_QUERY
-// Query: *[_type == "project" && coalesce(hidden, false) == false][slug.current == $slug][0]{  _id,  _updatedAt,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  moreImages,  demo {    url,    "fileUrl": file.asset->url  },  mentions,  date,  isCurrent,  url,  "urls": array::compact([url, ...links[].url]),  tags,  roles,  stack,  links,  content[]{  ...,  _type == "video" => {    "fileUrl": file.asset->url  }},  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
+// Query: *[_type == "project" && coalesce(hidden, false) == false][slug.current == $slug][0]{  _id,  _updatedAt,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  moreImages,  demo {    url,    "fileUrl": file.asset->url,    "previewUrl": preview.asset->url  },  campaign,  mentions,  date,  isCurrent,  url,  "urls": array::compact([url, ...links[].url]),  tags,  roles,  stack,  links,  content[]{  ...,  _type == "video" => {    "fileUrl": file.asset->url  }},  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
 export type PROJECT_QUERY_RESULT = {
   _id: string;
   _updatedAt: string;
@@ -796,6 +813,19 @@ export type PROJECT_QUERY_RESULT = {
   demo: {
     url: string | null;
     fileUrl: string | null;
+    previewUrl: string | null;
+  } | null;
+  campaign: {
+    images?: Array<{
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+      _key: string;
+    }>;
+    alt?: string;
+    url?: string;
   } | null;
   mentions: Array<{
     publication?: string;

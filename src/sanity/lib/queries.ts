@@ -75,8 +75,10 @@ export const PROJECT_QUERY = groq`${VISIBLE_PROJECTS}[slug.current == $slug][0]{
   moreImages,
   demo {
     url,
-    "fileUrl": file.asset->url
+    "fileUrl": file.asset->url,
+    "previewUrl": preview.asset->url
   },
+  campaign,
   mentions,
   date,
   isCurrent,

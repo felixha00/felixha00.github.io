@@ -9,8 +9,8 @@ import { canPlay, VideoPlayer } from "./VideoPlayer";
 const THUMBNAIL = { width: 96, height: 56 };
 
 /**
- * The project's main image, with its demo and other images when it has any. The demo plays in place of the main
- * image, which is its cover.
+ * The project's main image, with its preview, demo and other images when it has any. The preview and the demo play
+ * in place of the main image, which is their cover.
  */
 export function ProjectMedia({
     project: { title, image, imagePreview, demo, moreImages },
@@ -40,11 +40,12 @@ export function ProjectMedia({
         />
     );
     const others = moreImages?.filter(({ asset }) => asset) ?? [];
-    if (!video && others.length === 0) return <Card className="py-0">{cover}</Card>;
+    if (!video && !demo?.previewUrl && others.length === 0) return <Card className="py-0">{cover}</Card>;
 
     return (
         <MediaViewer
             video={video}
+            previewUrl={demo?.previewUrl}
             images={[image, ...others].map((item, index) => ({
                 label: item.alt || `Image ${index + 1} of ${others.length + 1}`,
                 view: index === 0 ? cover : (
