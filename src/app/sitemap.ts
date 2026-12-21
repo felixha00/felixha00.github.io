@@ -4,6 +4,8 @@ import { client } from "@/sanity/lib/client";
 import { SITEMAP_QUERY } from "@/sanity/lib/queries";
 import type { SITEMAP_QUERY_RESULT } from "../../sanity.types";
 
+export const revalidate = 60; // Same as the pages it lists, so new, hidden and renamed projects show up on both.
+
 // NOTE: `lastModified` is when the content last changed in Sanity, not build time: search engines
 // trust it only while it is accurate. No `changeFrequency` or `priority`, which Google ignores.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
