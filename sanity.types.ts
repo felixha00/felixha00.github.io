@@ -22,6 +22,37 @@ export type SanityImageAssetReference = {
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
 };
 
+export type Before = {
+  asset?: SanityImageAssetReference;
+  media?: unknown; // Unable to locate the referenced type "before.media" in schema
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+  _type: "image";
+};
+
+export type After = {
+  asset?: SanityImageAssetReference;
+  media?: unknown; // Unable to locate the referenced type "after.media" in schema
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+  _type: "image";
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type VideoFile = {
+  asset?: SanityFileAssetReference;
+  media?: unknown; // Unable to locate the referenced type "file.media" in schema
+  _type: "file";
+};
+
 export type ExperienceReference = {
   _ref: string;
   _type: "reference";
@@ -34,13 +65,6 @@ export type ProjectReference = {
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "project";
-};
-
-export type SanityFileAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
 };
 
 export type Profile = {
@@ -249,16 +273,63 @@ export type Post = {
         hotspot?: SanityImageHotspot;
         crop?: SanityImageCrop;
         alt?: string;
-        _type: "image";
+        caption?: string;
+        width?: "column" | "full";
+        _type: "figure";
+        _key: string;
+      }
+    | {
+        images?: Array<{
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "galleryImage";
+          _key: string;
+        }>;
+        caption?: string;
+        _type: "gallery";
+        _key: string;
+      }
+    | {
+        before?: Before;
+        after?: After;
+        caption?: string;
+        _type: "beforeAfter";
+        _key: string;
+      }
+    | {
+        text?: string;
+        attribution?: string;
+        _type: "pullQuote";
+        _key: string;
+      }
+    | {
+        items?: Array<{
+          value?: string;
+          label?: string;
+          _type: "stat";
+          _key: string;
+        }>;
+        _type: "stats";
+        _key: string;
+      }
+    | {
+        filename?: string;
+        code?: string;
+        _type: "codeSnippet";
+        _key: string;
+      }
+    | {
+        url?: string;
+        file?: VideoFile;
+        caption?: string;
+        width?: "column" | "full";
+        _type: "video";
         _key: string;
       }
   >;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
 };
 
 export type EntityReference = {
@@ -353,22 +424,8 @@ export type Project = {
         _key: string;
       }
     | {
-        before?: {
-          asset: SanityImageAssetReference;
-          media?: unknown;
-          hotspot?: SanityImageHotspot;
-          crop?: SanityImageCrop;
-          alt?: string;
-          _type: "image";
-        };
-        after?: {
-          asset: SanityImageAssetReference;
-          media?: unknown;
-          hotspot?: SanityImageHotspot;
-          crop?: SanityImageCrop;
-          alt?: string;
-          _type: "image";
-        };
+        before?: Before;
+        after?: After;
         caption?: string;
         _type: "beforeAfter";
         _key: string;
@@ -397,11 +454,7 @@ export type Project = {
       }
     | {
         url?: string;
-        file?: {
-          asset?: SanityFileAssetReference;
-          media?: unknown;
-          _type: "file";
-        };
+        file?: VideoFile;
         caption?: string;
         width?: "column" | "full";
         _type: "video";
@@ -418,7 +471,7 @@ export type Entity = {
   _updatedAt: string;
   _rev: string;
   name?: string;
-  type?: "personal" | "cliebnt" | "business" | "academic";
+  type?: "personal" | "client" | "business" | "academic";
   logo?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -457,6 +510,12 @@ export type Entity = {
         _key: string;
       }
   >;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
 };
 
 export type SanityReleaseMetadata = {
@@ -596,19 +655,22 @@ export type Geopoint = {
 
 export type AllSanitySchemaTypes =
   | SanityImageAssetReference
+  | Before
+  | After
+  | SanityFileAssetReference
+  | VideoFile
   | ExperienceReference
   | ProjectReference
-  | SanityFileAssetReference
   | Profile
   | Markdown
   | SanityImageCrop
   | SanityImageHotspot
   | Experience
   | Post
-  | Slug
   | EntityReference
   | Project
   | Entity
+  | Slug
   | SanityReleaseMetadata
   | SystemRelease
   | SanityImagePaletteSwatch
@@ -629,7 +691,7 @@ export type PROJECT_SLUGS_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: SITEMAP_QUERY
-// Query: {  "profile": *[_type == "profile"][0]._updatedAt,  "projects": *[_type == "project" && coalesce(hidden, false) == false][defined(slug.current)]{    "slug": slug.current,    _updatedAt  }}
+// Query: {  "profile": *[_type == "profile" && _id == "13b7a7cc-c2fc-4f67-8d26-b4bfce985ff0"][0]._updatedAt,  "projects": *[_type == "project" && coalesce(hidden, false) == false][defined(slug.current)]{    "slug": slug.current,    _updatedAt  }}
 export type SITEMAP_QUERY_RESULT = {
   profile: string | null;
   projects: Array<{
@@ -667,7 +729,7 @@ export type PROJECTS_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROJECT_QUERY
-// Query: *[_type == "project" && slug.current == $slug && coalesce(hidden, false) == false][0]{  _id,  _updatedAt,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  date,  isCurrent,  url,  tags,  roles,  stack,  links,  content[]{    ...,    _type == "video" => {      "fileUrl": file.asset->url    }  },  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
+// Query: *[_type == "project" && coalesce(hidden, false) == false][slug.current == $slug][0]{  _id,  _updatedAt,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  date,  isCurrent,  url,  tags,  roles,  stack,  links,  content[]{  ...,  _type == "video" => {    "fileUrl": file.asset->url  }},  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
 export type PROJECT_QUERY_RESULT = {
   _id: string;
   _updatedAt: string;
@@ -698,22 +760,8 @@ export type PROJECT_QUERY_RESULT = {
   }> | null;
   content: Array<
     | {
-        before?: {
-          asset: SanityImageAssetReference;
-          media?: unknown;
-          hotspot?: SanityImageHotspot;
-          crop?: SanityImageCrop;
-          alt?: string;
-          _type: "image";
-        };
-        after?: {
-          asset: SanityImageAssetReference;
-          media?: unknown;
-          hotspot?: SanityImageHotspot;
-          crop?: SanityImageCrop;
-          alt?: string;
-          _type: "image";
-        };
+        before?: Before;
+        after?: After;
         caption?: string;
         _type: "beforeAfter";
         _key: string;
@@ -786,11 +834,7 @@ export type PROJECT_QUERY_RESULT = {
       }
     | {
         url?: string;
-        file?: {
-          asset?: SanityFileAssetReference;
-          media?: unknown;
-          _type: "file";
-        };
+        file?: VideoFile;
         caption?: string;
         width?: "column" | "full";
         _type: "video";
@@ -835,7 +879,7 @@ export type PROJECT_SEQUENCE_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROFILE_QUERY
-// Query: *[_type == "profile"][0] {  sections[]{    ...,    _type == "timelineSection" => {      "entries": entries[]->{ _id, kind, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }    },    _type == "projectsSection" => {      "projects": projects[coalesce(@->hidden, false) == false]->{  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  for->{    name,  }}    }  }}
+// Query: *[_type == "profile" && _id == "13b7a7cc-c2fc-4f67-8d26-b4bfce985ff0"][0] {  sections[]{    ...,    _type == "timelineSection" => {      "entries": entries[]->{ _id, kind, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }    },    _type == "projectsSection" => {      "projects": projects[coalesce(@->hidden, false) == false]->{  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  for->{    name,  }}    }  }}
 export type PROFILE_QUERY_RESULT = {
   sections: Array<
     | {
@@ -939,13 +983,20 @@ export type POSTS_IDX_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: POST_QUERY
-// Query: *[_type == "post" && slug.current == $slug][0] {  title,  publishedAt,  "imageUrl": mainImage.asset->url,  "alt": mainImage.alt,  body,}
+// Query: *[_type == "post" && slug.current == $slug][0] {  title,  publishedAt,  "imageUrl": mainImage.asset->url,  "alt": mainImage.alt,  body[]{  ...,  _type == "video" => {    "fileUrl": file.asset->url  }},}
 export type POST_QUERY_RESULT = {
   title: string | null;
   publishedAt: string | null;
   imageUrl: string | null;
   alt: string | null;
   body: Array<
+    | {
+        before?: Before;
+        after?: After;
+        caption?: string;
+        _type: "beforeAfter";
+        _key: string;
+      }
     | {
         children?: Array<{
           marks?: Array<string>;
@@ -966,33 +1017,60 @@ export type POST_QUERY_RESULT = {
         _key: string;
       }
     | {
+        filename?: string;
+        code?: string;
+        _type: "codeSnippet";
+        _key: string;
+      }
+    | {
         asset?: SanityImageAssetReference;
         media?: unknown;
         hotspot?: SanityImageHotspot;
         crop?: SanityImageCrop;
         alt?: string;
-        _type: "image";
+        caption?: string;
+        width?: "column" | "full";
+        _type: "figure";
         _key: string;
+      }
+    | {
+        images?: Array<{
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "galleryImage";
+          _key: string;
+        }>;
+        caption?: string;
+        _type: "gallery";
+        _key: string;
+      }
+    | {
+        text?: string;
+        attribution?: string;
+        _type: "pullQuote";
+        _key: string;
+      }
+    | {
+        items?: Array<{
+          value?: string;
+          label?: string;
+          _type: "stat";
+          _key: string;
+        }>;
+        _type: "stats";
+        _key: string;
+      }
+    | {
+        url?: string;
+        file?: VideoFile;
+        caption?: string;
+        width?: "column" | "full";
+        _type: "video";
+        _key: string;
+        fileUrl: string | null;
       }
   > | null;
 } | null;
-
-// Source: src/sanity/lib/queries.ts
-// Variable: PROJECTS_CAROUSEL_QUERY
-// Query: *[_type == "project" && defined(image) && coalesce(hidden, false) == false] | order(date desc) {  _id,  title,  "slug": slug.current,  image {    asset->{      _id,      url,      metadata {        lqip,        dimensions      }    },    "alt": coalesce(alt, title)  }}
-export type PROJECTS_CAROUSEL_QUERY_RESULT = Array<{
-  _id: string;
-  title: string | null;
-  slug: string | null;
-  image: {
-    asset: {
-      _id: string;
-      url: string | null;
-      metadata: {
-        lqip: string | null;
-        dimensions: SanityImageDimensions | null;
-      } | null;
-    } | null;
-    alt: string | null;
-  };
-}>;

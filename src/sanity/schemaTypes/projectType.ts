@@ -1,6 +1,7 @@
 import { defineField, defineType } from 'sanity'
 import { CATEGORIES, ROLES } from '../../config/taxonomy'
-import { projectBlocks } from './projectBlocks'
+import { articleBlocks } from './articleBlocks'
+import { slugField } from './slugField'
 
 export const projectType = defineType({
     name: 'project',
@@ -13,16 +14,7 @@ export const projectType = defineType({
             type: 'string',
             validation: (rule) => rule.required(),
         }),
-        defineField({
-            name: 'slug',
-            title: 'Slug',
-            type: 'slug',
-            options: {
-                source: 'title',
-                maxLength: 96,
-            },
-            validation: (rule) => rule.required(),
-        }),
+        slugField,
         defineField({
             name: 'hidden',
             title: 'Hide from site',
@@ -177,7 +169,7 @@ export const projectType = defineType({
             name: 'content',
             title: 'Content',
             type: 'array',
-            of: projectBlocks,
+            of: articleBlocks,
         }),
         defineField({
             name: 'readmeUrl',

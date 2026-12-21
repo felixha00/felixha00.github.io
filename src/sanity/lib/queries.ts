@@ -1,9 +1,12 @@
 import { groq } from "next-sanity";
+import { profileId } from "../env";
 
 // ---- PROJECT QUERIES ----
 // NOTE: fragments go without the groq tag, because typegen would emit a type for each.
 // The projects the site shows: every one that isn't hidden.
 const VISIBLE_PROJECTS = `*[_type == "project" && coalesce(hidden, false) == false]`;
+
+const PROFILE = `*[_type == "profile" && _id == "${profileId}"][0]`;
 
 // The project list, in order. Shared, so "next project" follows the list.
 const PROJECT_LIST = `${VISIBLE_PROJECTS} | order(date desc)`;
@@ -14,10 +17,18 @@ export const PROJECT_SLUGS_QUERY = groq`${VISIBLE_PROJECTS}[defined(slug.current
 
 // When each page's content last changed, for the sitemap.
 export const SITEMAP_QUERY = groq`{
-  "profile": *[_type == "profile"][0]._updatedAt,
+  "profile": ${PROFILE}._updatedAt,
   "projects": ${VISIBLE_PROJECTS}[defined(slug.current)]{
     "slug": slug.current,
     _updatedAt
+  }
+}`;
+
+// The body of a project or a post, with what its blocks need to render.
+const ARTICLE_BLOCKS = `{
+  ...,
+  _type == "video" => {
+    "fileUrl": file.asset->url
   }
 }`;
 
@@ -42,7 +53,7 @@ const PROJECT_CARD = `{
 export const PROJECTS_QUERY = groq`${PROJECT_LIST} ${PROJECT_CARD}`;
 
 // get a specific project by slug
-export const PROJECT_QUERY = groq`*[_type == "project" && slug.current == $slug && coalesce(hidden, false) == false][0]{
+export const PROJECT_QUERY = groq`${VISIBLE_PROJECTS}[slug.current == $slug][0]{
   _id,
   _updatedAt,
   title,
@@ -59,12 +70,7 @@ export const PROJECT_QUERY = groq`*[_type == "project" && slug.current == $slug 
   roles,
   stack,
   links,
-  content[]{
-    ...,
-    _type == "video" => {
-      "fileUrl": file.asset->url
-    }
-  },
+  content[]${ARTICLE_BLOCKS},
   readmeUrl,
   for->{
     name,
@@ -85,7 +91,7 @@ export const PROJECT_SEQUENCE_QUERY = groq`${PROJECT_LIST}[defined(slug.current)
 }`;
 
 // Section types that hold references need a branch here that follows them.
-export const PROFILE_QUERY = groq`*[_type == "profile"][0] {
+export const PROFILE_QUERY = groq`${PROFILE} {
   sections[]{
     ...,
     _type == "timelineSection" => {
@@ -111,22 +117,5 @@ export const POST_QUERY = groq`*[_type == "post" && slug.current == $slug][0] {
   publishedAt,
   "imageUrl": mainImage.asset->url,
   "alt": mainImage.alt,
-  body,
-}`;
-
-export const PROJECTS_CAROUSEL_QUERY = groq`*[_type == "project" && defined(image) && coalesce(hidden, false) == false] | order(date desc) {
-  _id,
-  title,
-  "slug": slug.current,
-  image {
-    asset->{
-      _id,
-      url,
-      metadata {
-        lqip,
-        dimensions
-      }
-    },
-    "alt": coalesce(alt, title)
-  }
+  body[]${ARTICLE_BLOCKS},
 }`;

@@ -1,4 +1,6 @@
 import { defineField, defineType } from 'sanity'
+import { articleBlocks } from './articleBlocks'
+import { slugField } from './slugField'
 
 export const postType = defineType({
     name: 'post',
@@ -11,16 +13,7 @@ export const postType = defineType({
             type: 'string',
             validation: (rule) => rule.required(),
         }),
-        defineField({
-            name: 'slug',
-            title: 'Slug',
-            type: 'slug',
-            options: {
-                source: 'title',
-                maxLength: 96,
-            },
-            validation: (rule) => rule.required(),
-        }),
+        slugField,
         defineField({
             name: 'publishedAt',
             title: 'Published at',
@@ -61,20 +54,12 @@ export const postType = defineType({
             name: 'body',
             title: 'Body',
             type: 'array',
-            of: [
-                { type: 'block' },
-                {
-                    type: 'image',
-                    fields: [{ type: 'text', name: 'alt', title: 'Alt Text' }]
-                },
-                // { type: 'code' } // requires @sanity/code-input plugin
-            ],
+            of: articleBlocks,
         }),
     ],
     preview: {
         select: {
             title: 'title',
-            author: 'author.name',
             media: 'mainImage',
         },
     },

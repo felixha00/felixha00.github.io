@@ -1,4 +1,3 @@
-// schemaTypes/entity.ts
 import { defineField, defineType } from 'sanity'
 
 export const entityType = defineType({
@@ -19,7 +18,7 @@ export const entityType = defineType({
             options: {
                 list: [
                     { title: 'Personal', value: 'personal' },
-                    { title: 'Client', value: 'cliebnt' },
+                    { title: 'Client', value: 'client' },
                     { title: 'Business', value: 'business' },
                     { title: 'Academic', value: 'academic' }
                 ],

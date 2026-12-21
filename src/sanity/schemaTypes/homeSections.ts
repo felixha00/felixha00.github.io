@@ -6,7 +6,7 @@ import {
     TextAlignLeftIcon,
 } from "@phosphor-icons/react";
 import { defineArrayMember, defineField } from "sanity";
-import { stat } from "./projectBlocks";
+import { stat } from "./articleBlocks";
 
 const titleField = defineField({
     name: "title",

@@ -4,9 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "eslint --quiet && next build",
+    "build": "eslint --quiet && vitest run && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "knip": "knip",
+    "typegen": "sanity schema extract --path schema.json --force && sanity typegen generate",
+    "check": "eslint --max-warnings 0 && tsc --noEmit && vitest run && knip"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -20,6 +20,14 @@ export default defineConfig({
   dataset,
   // Add and edit the content schema in the './sanity/schemaTypes' folder
   schema,
+  document: {
+    // There is only one profile, so it can't be created, copied or removed.
+    newDocumentOptions: (options) => options.filter(({ templateId }) => templateId !== 'profile'),
+    actions: (actions, { schemaType }) =>
+      schemaType === 'profile'
+        ? actions.filter(({ action }) => !['duplicate', 'delete', 'unpublish'].includes(action ?? ''))
+        : actions,
+  },
   plugins: [
     markdownSchema(),
     structureTool({ structure }),

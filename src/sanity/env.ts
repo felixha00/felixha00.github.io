@@ -11,6 +11,12 @@ export const projectId = assertValue(
   'Missing environment variable: NEXT_PUBLIC_SANITY_PROJECT_ID'
 )
 
+/**
+ * The one `profile` document, which holds the home page. The Studio edits only this one and the site reads
+ * only this one. NOTE: the id is from the production dataset; another dataset needs a profile with the same id.
+ */
+export const profileId = '13b7a7cc-c2fc-4f67-8d26-b4bfce985ff0'
+
 function assertValue<T>(v: T | undefined, errorMessage: string): T {
   if (v === undefined) {
     throw new Error(errorMessage)

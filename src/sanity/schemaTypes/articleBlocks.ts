@@ -223,8 +223,8 @@ const video = defineArrayMember({
     },
 });
 
-/** Everything a project write-up can hold. `ArticleBlocks.tsx` renders one component per type. */
-export const projectBlocks = [
+/** Everything a project write-up or a blog post can hold. `ArticleBlocks.tsx` renders one component per type. */
+export const articleBlocks = [
     defineArrayMember({ type: "block" }),
     figure,
     gallery,
