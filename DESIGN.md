@@ -121,7 +121,7 @@ Neutrals with a trace of violet, and three saturated role colours.
 **Accent Font:** Geist Pixel Square (`font-pixel`)
 
 ### Hierarchy
-- **Display**: Allo at regular weight for the hero, page titles and menu links.
+- **Display**: Allo at regular weight for the hero, page titles and menu links. It keeps the font's own letter spacing, because its capitals and narrow letters run together when tightened.
 - **Title**: Allo for project, category and section names: regular on the sheet, medium on cards.
 - **Body**: Geist Sans for prose and descriptions. In rows of the sheet everything beside or under a name is this size, and `muted-foreground` marks what is secondary.
 - **Label**: Geist Mono, uppercase and widely tracked, for live card titles and field names. Values use tabular figures. Buttons are mono and uppercase at normal tracking.

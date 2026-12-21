@@ -8,16 +8,17 @@ import type { NextProject as NextProjectData, Project } from "@/sanity/lib/conte
 import { NextProject } from "./NextProject";
 import { ProjectWatermark } from "./ProjectWatermark";
 
-// Advance widths of Allo at the title's tracking, in em. Measured per group of letters, rounded up.
+// Advance widths of Allo at its own spacing, in em. Measured per group of letters, rounded up.
 function letterWidth(letter: string) {
-    if (/[Iijl.,']/.test(letter)) return 0.2;
-    if (/[frt]/.test(letter)) return 0.28;
-    if (/[1-]/.test(letter)) return 0.37;
+    if (/[Iijl.,']/.test(letter)) return 0.24;
+    if (/[frt]/.test(letter)) return 0.31;
+    if (/[1-]/.test(letter)) return 0.41;
     if (letter === "W") return 0.95;
-    if (/[Mmw]/.test(letter)) return 0.8;
-    if (/[ACDGHNOQUVX]/.test(letter)) return 0.7;
-    if (/[A-Z&]/.test(letter)) return 0.6;
-    return 0.56;
+    if (/[Mmw]/.test(letter)) return 0.83;
+    if (/[CGOQ]/.test(letter)) return 0.74;
+    if (/[ADHNUVX]/.test(letter)) return 0.69;
+    if (/[BKRY&]/.test(letter)) return 0.64;
+    return 0.6;
 }
 
 /** The largest title size, up to `--title-cap`, at which the longest word fits on one line. */
@@ -92,7 +93,7 @@ export function Nameplate({
                 <div className="@container mt-auto flex shrink-0 flex-col gap-section pt-page-end lg:pt-0">
                     <h1
                         // Beside the work the plate is one window high, so there a short window caps the title too.
-                        className="[--title-cap:3.5rem] lg:[--title-cap:min(4.5rem,10svh)] font-display leading-[0.95] font-normal tracking-tight text-balance wrap-anywhere"
+                        className="[--title-cap:3.5rem] lg:[--title-cap:min(4.5rem,10svh)] font-display leading-none font-normal text-balance wrap-anywhere"
                         style={{ fontSize: titleSize(title) }}
                     >
                         {title}
