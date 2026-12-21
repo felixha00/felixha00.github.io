@@ -3,7 +3,7 @@ import { CATEGORIES, MENTION_KINDS, ROLES } from '../../config/taxonomy'
 import { githubRepo, STARS } from '../../lib/github-repo'
 import { articleBlocks, galleryImage } from './articleBlocks'
 import { slugField } from './slugField'
-import { videoFileOptions, videoSourceFields } from './videoSource'
+import { playableSourceRule, videoFileOptions, videoSourceFields } from './videoSource'
 
 export const projectType = defineType({
     name: 'project',
@@ -91,6 +91,7 @@ export const projectType = defineType({
             title: 'Videos',
             description: 'The demo plays in place of the main image on the project page once somebody presses play. The main image is its cover. The other two are silent and need no demo.',
             type: 'object',
+            validation: (rule) => rule.custom(playableSourceRule),
             fields: [
                 ...videoSourceFields,
                 defineField({
