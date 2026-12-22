@@ -54,7 +54,7 @@ ESLint enforces the first two.
 `pnpm preview fh5ve` records the FH5VE store and puts the videos in `previews/`, for Sanity: `fh5ve.mp4` is the page preview and `fh5ve-card.mp4` the card clip. `fh5ve.jpg` is the first frame, for a main image that matches. It needs ffmpeg and, once, `pnpm exec playwright install chromium`.
 
 - **Another site** is a file in `scripts/previews/routes`, listed in `record.mts`. It says what to click, and has to end where it started so the video loops.
-- **Artwork**: `pnpm preview <name> <image> <image> …` scrolls down the images instead of a site. They touch each other, so crop white edges and captions off first.
+- **Artwork**: `pnpm preview <name> <image> <image> …` cuts from one image to the next instead of a site. Each fills the 16:9 frame and what sticks out is cropped off, so keep the subject in the middle.
 - **Existing video**: `scripts/make-clip.sh` cuts a card clip from it.
 
 The recorder moves the page's clock one frame at a time and only once everything has loaded, so loading never shows and no frame is dropped.
