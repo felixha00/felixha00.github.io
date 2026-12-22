@@ -387,7 +387,7 @@
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .timeline-bar {
-        animation: timeline-bar-draw linear both;
+        animation: wipe-in linear both;
         animation-timeline: --timeline-group;
         animation-range: entry;
       }
@@ -414,6 +414,16 @@
 
       &:nth-child(2) { animation-delay: 90ms; }
       &:nth-child(3) { animation-delay: 180ms; }
+    }
+
+    /* Widens from the button it replaces, whose width is `--revealed-from`. Unclipped once done, for the focus ring. */
+    .email-reveal {
+      animation: email-reveal 400ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Draws a tick from its short end. */
+    .tick-draw {
+      animation: wipe-in 220ms ease-out;
     }
   }
 }
@@ -472,7 +482,13 @@
   }
 }
 
-@keyframes timeline-bar-draw {
+@keyframes email-reveal {
+  from { clip-path: inset(0 max(0px, 100% - var(--revealed-from)) 0 0 round var(--radius)); }
+  to { clip-path: inset(0 round var(--radius)); }
+}
+
+/* Uncovers something from its left edge. */
+@keyframes wipe-in {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0); }
 }
@@ -501,7 +517,7 @@
 }
 
 ::view-transition-new(.page-wipe) {
-  animation: page-wipe 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: wipe-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 ::view-transition-new(.page-fade) {
@@ -519,16 +535,6 @@
 @keyframes transition-fade-out {
   to {
     opacity: 0;
-  }
-}
-
-@keyframes page-wipe {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-
-  to {
-    clip-path: inset(0);
   }
 }
 
