@@ -11,7 +11,7 @@ export const pageTitle = (title: string) => `${title} | ${siteOwner}`;
 
 // NOTE: both say what the home page's hero says (designer, engineer and maker, in Toronto), so search results,
 // share cards and structured data describe Felix the same way the page does.
-export const homeTitle = `${siteOwner}: designer, engineer and maker in ${place.city}`;
+export const homeTitle = `${siteOwner} | Designer, Engineer & Maker in ${place.city}`;
 export const siteDescription =
     `${siteOwner} is a designer, engineer and maker in ${place.city} who builds software and hardware, and takes ideas all the way to shipped products like playing cards.`;
 
