@@ -103,7 +103,7 @@ function RolePhrase({
             <motion.span className="relative inline-block" style={{ y }}>
                 <motion.span
                     className={cn(
-                        "inline-flex items-center gap-inline rounded px-cluster py-nudge text-role-text font-medium cursor-default select-none leading-tight",
+                        "inline-flex items-center gap-inline rounded px-cluster py-nudge text-role-text font-medium cursor-pointer select-none leading-tight",
                         ROLE_COLORS[role].background
                     )}
                     style={{ boxShadow }}
