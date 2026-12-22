@@ -16,6 +16,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useRestoredPage } from "@/components/common/RestoredPage";
 import { StateIcon } from "@/components/common/StateIcon";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import ProjectCard from "./ProjectCard";
 import type { ProjectSummary } from "@/sanity/lib/content";
 import { getProjectCategoryConfig, PROJECT_CATEGORIES } from "@/config/project-categories";
@@ -28,14 +29,23 @@ const FIRST_ROW_COUNT = 3;
 /** The filter that shows every category. */
 const ALL = "all";
 
-/** Brings a card in from just below, in the order of the grid. */
+const SETTLE = { duration: 0.4, ease: [0.16, 1, 0.3, 1] } as const;
+
+/** Brings a card in from just below, in the order of the grid. When a filter moves it, it slides to its new place. */
 function CardEntrance({ index, children }: { index: number; children: React.ReactNode }) {
     const restored = useRestoredPage();
+    const reducedMotion = useReducedMotion();
     return (
         <motion.div
+            layout={reducedMotion ? false : "position"}
             initial={restored ? false : { y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.4, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+            transition={{
+                ...SETTLE,
+                delay: index * 0.05,
+                // Together and at once, because it answers a press.
+                layout: SETTLE,
+            }}
         >
             {children}
         </motion.div>
