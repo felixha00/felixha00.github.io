@@ -5,6 +5,7 @@ import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { useRestoredPage } from "@/components/common/RestoredPage";
 import { densityToGamma, ditherToPaths } from "@/lib/dither";
 import type { DitherMotion } from "@/lib/ditherMotions";
+import { whenScrollRests } from "@/lib/scroll-rest";
 
 /** Ink strength at a point of the icon, where x and y run from 0 (top left) to 1. */
 export type DitherShade = (x: number, y: number) => number;
@@ -51,6 +52,7 @@ function loopWhileHovered(
   let elapsed = 0;
   let sinceLeave = 0;
   let drawn = "";
+  let cancelEnter = () => {};
 
   const tick = (now: number) => {
     const delta = Math.max(0, now - previousTime) / 1000;
@@ -78,9 +80,12 @@ function loopWhileHovered(
     request = requestAnimationFrame(tick);
   };
   const onEnter = (event: Event) => {
-    if ((event as PointerEvent).pointerType === "mouse") enter();
+    if ((event as PointerEvent).pointerType !== "mouse") return;
+    cancelEnter();
+    cancelEnter = whenScrollRests(enter);
   };
   const onLeave = () => {
+    cancelEnter();
     hovered = false;
   };
 
@@ -90,6 +95,7 @@ function loopWhileHovered(
   if (window.matchMedia("(hover: hover)").matches && target.matches(":hover")) enter();
 
   return () => {
+    cancelEnter();
     cancelAnimationFrame(request);
     target.removeEventListener("pointerenter", onEnter);
     target.removeEventListener("pointerleave", onLeave);

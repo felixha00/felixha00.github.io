@@ -2,7 +2,7 @@
 import { cn } from '@/lib/utils';
 import { useMotionValue, animate, motion } from 'motion/react';
 import { useState, useEffect, useEffectEvent, useRef } from 'react';
-import useMeasure from 'react-use-measure';
+import { useMeasure } from 'react-use';
 
 export type InfiniteSliderProps = {
     children: React.ReactNode;
@@ -27,7 +27,7 @@ export function InfiniteSlider({
 }: InfiniteSliderProps) {
     const [isHovering, setIsHovering] = useState(false);
     const currentSpeed = isHovering && speedOnHover ? speedOnHover : speed;
-    const [ref, { width, height }] = useMeasure();
+    const [ref, { width, height }] = useMeasure<HTMLDivElement>();
     const translation = useMotionValue(0);
     const [isTransitioning, setIsTransitioning] = useState(false);
     const [key, setKey] = useState(0);

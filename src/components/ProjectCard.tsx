@@ -3,6 +3,7 @@
 import { getProjectCategoryConfig } from "@/config/project-categories";
 import { useAutoplayInView } from "@/hooks/use-autoplay-in-view";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useSettledHover } from "@/hooks/use-settled-hover";
 import { formatProjectDate } from "@/lib/project-date";
 import { urlFor } from "@/sanity/lib/image";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
@@ -219,7 +220,7 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
     const visibleStack = stack.slice(0, visibleCount);
     const overflowStack = stack.slice(visibleCount);
     const dateLabel = formatProjectDate(project.date, project.isCurrent);
-    const [hovered, setHovered] = useState(false);
+    const { hovered, hoverProps } = useSettledHover();
     const [focused, setFocused] = useState(false);
     // With reduced motion the clip waits for its button.
     const autoplays = !useReducedMotion();
@@ -230,9 +231,7 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
     return (
         <Card
             className="group relative h-full w-full pt-0 px-0 transition-colors hover:ring-foreground/20"
-            // Touch taps have no hover to end, so they would leave the title stuck on.
-            onPointerEnter={(e) => setHovered(e.pointerType !== "touch")}
-            onPointerLeave={() => setHovered(false)}
+            {...hoverProps}
             onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
             onBlur={() => setFocused(false)}
         >
