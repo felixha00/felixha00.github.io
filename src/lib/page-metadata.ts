@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ROLES } from "@/config/taxonomy";
 import { siteCard, siteOwner } from "./site";
 
 /**
@@ -26,38 +25,4 @@ export function pageMetadata({
         alternates: { canonical: path },
         openGraph: { type: "website", locale: "en_US", siteName: siteOwner, url: path, images: image },
     };
-}
-
-// About what Google shows of a description before it cuts it off.
-const DESCRIPTION_LENGTH = 160;
-
-const asSentence = (text: string) => (/[.!?)]$/.test(text) ? text : `${text}.`);
-
-const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
-
-/**
- * A project's description for search results: its summary, then how it turned out and Felix's roles in it,
- * each only when it still fits. Undefined for a project without any of them.
- */
-export function projectDescription({
-    summary,
-    outcome,
-    roles,
-}: {
-    summary: string | null;
-    outcome: string | null;
-    roles: string[] | null;
-}) {
-    const names = ROLES.filter(({ id }) => roles?.includes(id)).map(({ title }) => title.toLowerCase());
-    const byline = names.length > 0 ? `${siteOwner}: ${listFormat.format(names)}` : null;
-
-    let description = "";
-    for (const part of [summary, outcome, byline]) {
-        const text = part?.trim();
-        if (!text) continue;
-        const longer = description ? `${description} ${asSentence(text)}` : asSentence(text);
-        // The first part stays even when it is too long on its own.
-        if (!description || longer.length <= DESCRIPTION_LENGTH) description = longer;
-    }
-    return description || undefined;
 }

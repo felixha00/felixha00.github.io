@@ -5,7 +5,7 @@ import ProjectPage from "@/components/ProjectPage";
 import { renderWriteup } from "@/components/project/ArticleBlocks";
 import { renderReadme } from "@/components/project/ReadmeArticle";
 import { fetchReadme } from "@/lib/readme";
-import { pageMetadata, projectDescription } from "@/lib/page-metadata";
+import { pageMetadata } from "@/lib/page-metadata";
 import { pageTitle, siteCard } from "@/lib/site";
 import { projectJsonLd } from "@/lib/structured-data";
 import { getNextProject, getProject, getProjectSlugs, type Project } from "@/sanity/lib/content";
@@ -36,7 +36,7 @@ export async function generateMetadata(props: PageProps) {
 
     return pageMetadata({
         title: pageTitle(project.title ?? slug),
-        description: projectDescription(project),
+        description: project.summary ?? undefined,
         path: `/projects/${slug}`,
         image: shareImage(project),
     });
