@@ -411,7 +411,6 @@ export type Project = {
   date?: string;
   isCurrent?: boolean;
   url?: string;
-  tags?: Array<string>;
   roles?: Array<string>;
   stack?: Array<string>;
   links?: Array<{
@@ -790,7 +789,7 @@ export type PROJECT_CATEGORIES_QUERY_RESULT = Array<
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROJECT_QUERY
-// Query: *[_type == "project" && coalesce(hidden, false) == false][slug.current == $slug][0]{  _id,  _updatedAt,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  moreImages,  demo {    url,    "fileUrl": file.asset->url,    "previewUrl": preview.asset->url  },  campaign,  mentions,  date,  isCurrent,  url,  "urls": array::compact([url, ...links[].url]),  tags,  roles,  stack,  links,  content[]{  ...,  _type == "video" => {    "fileUrl": file.asset->url  }},  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
+// Query: *[_type == "project" && coalesce(hidden, false) == false][slug.current == $slug][0]{  _id,  _updatedAt,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  moreImages,  demo {    url,    "fileUrl": file.asset->url,    "previewUrl": preview.asset->url  },  campaign,  mentions,  date,  isCurrent,  url,  "urls": array::compact([url, ...links[].url]),  roles,  stack,  links,  content[]{  ...,  _type == "video" => {    "fileUrl": file.asset->url  }},  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
 export type PROJECT_QUERY_RESULT = {
   _id: string;
   _updatedAt: string;
@@ -846,7 +845,6 @@ export type PROJECT_QUERY_RESULT = {
   isCurrent: boolean | null;
   url: string | null;
   urls: Array<string>;
-  tags: Array<string> | null;
   roles: Array<string> | null;
   stack: Array<string> | null;
   links: Array<{

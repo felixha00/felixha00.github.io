@@ -204,15 +204,6 @@ export const projectType = defineType({
             type: 'url',
         }),
         defineField({
-            name: 'tags',
-            title: 'Tags',
-            type: 'array',
-            of: [{ type: 'string' }],
-            options: {
-                layout: 'tags',
-            },
-        }),
-        defineField({
             name: 'roles',
             title: 'My Roles',
             description: 'Which hats did you wear on this project?',
@@ -224,7 +215,9 @@ export const projectType = defineType({
         }),
         defineField({
             name: 'stack',
-            title: 'Stack',
+            title: 'Made with',
+            description:
+                'What you would name when asked what you built it with: 3 to 6 names, most defining first, because cards show only the first line. Leave out hosting, small helper libraries and anything another name implies.',
             type: 'array',
             of: [{ type: 'string' }],
             options: {

@@ -19,6 +19,7 @@ const STACK_NAMES = [
     "Illustrator",
     "Medusa",
     "MongoDB",
+    "Motion",
     "Next.js",
     "Node.js",
     "Payload CMS",

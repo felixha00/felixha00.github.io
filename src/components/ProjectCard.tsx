@@ -350,7 +350,7 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
                             </Badge>
                         ))
                     ) : (
-                        <span className="sr-only">No stack tags</span>
+                        <span className="sr-only">No tools listed</span>
                     )}
                 </div>
                 {overflowStack.length > 0 && (
@@ -360,7 +360,7 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
                                 type="button"
                                 variant="outline"
                                 size="xs"
-                                aria-label={`Show ${overflowStack.length} more stack tags`}
+                                aria-label={`Show ${overflowStack.length} more tools`}
                             >
                                 +{overflowStack.length} more
                             </Button>

@@ -87,7 +87,6 @@ export const PROJECT_QUERY = groq`${VISIBLE_PROJECTS}[slug.current == $slug][0]{
   isCurrent,
   url,
   ${PROJECT_URLS},
-  tags,
   roles,
   stack,
   links,

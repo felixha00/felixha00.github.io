@@ -42,7 +42,7 @@ src/lib          logic without React or data loading
 - **Campaign page**: the page a project was sold on, such as a Kickstarter, as one long picture cut into images. The project page shows it in a frame that scrolls.
 - **"Seen in"** entries live on projects. The home page collects them, so add them only there.
 - **Categories, roles and kinds of "Seen in" entries** are defined in `src/config/taxonomy.ts`, for the schemas and the site. Their slugs and ids are saved in Sanity and used in links, so changing one needs a content migration.
-- **Stack names** are spelled as in `src/config/stack.ts`. The site corrects known names, and the Studio warns about other spellings and new names.
+- **What a project is made with** is its `stack` field, whose help text in the Studio says what belongs there. Names are spelled as in `src/config/stack.ts`. The site corrects known names, and the Studio warns about other spellings and new names.
 - **The profile** is one fixed document (`profileId` in `src/sanity/env.ts`).
 - **`src/components/ui`** is shadcn's code, kept whole. Restyle it from `globals.css` or with a wrapper.
 

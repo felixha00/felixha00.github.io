@@ -10,15 +10,12 @@ import { CELL, Spec, SpecList } from "./Spec";
 import { WorkCard } from "./WorkCard";
 
 /** Names in a line, set apart by slashes like the path in the ruler rail. Each slash ends a name, so no line starts with one. */
-function Names({ values, prefix = "" }: { values: string[]; prefix?: string }) {
+function Names({ values }: { values: string[] }) {
     return (
         <ul className="flex flex-wrap gap-x-cluster gap-y-compact">
             {values.map((value, index) => (
                 <li key={value} className="flex gap-x-cluster">
-                    <span>
-                        {prefix}
-                        {value}
-                    </span>
+                    <span>{value}</span>
                     {index < values.length - 1 && (
                         <span aria-hidden className="text-muted-foreground/60">
                             /
@@ -76,13 +73,8 @@ export function SpecSheet({ project }: { project: Project }) {
             </Spec>
         ),
         project.stack?.length && (
-            <Spec key="stack" label="Stack">
+            <Spec key="stack" label="Made with">
                 <Names values={project.stack} />
-            </Spec>
-        ),
-        project.tags?.length && (
-            <Spec key="tags" label="Tags">
-                <Names values={project.tags} prefix="#" />
             </Spec>
         ),
         project.mentions?.length && (
