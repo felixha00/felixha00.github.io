@@ -12,7 +12,7 @@ export function RoleKeycap({
         <span
             {...props}
             className={cn(
-                "inline-flex size-4 shrink-0 items-center justify-center rounded-full text-role-text font-mono text-4xs font-bold",
+                "role-keycap-sm inline-flex size-4 shrink-0 items-center justify-center rounded-full text-role-text font-mono text-4xs font-bold",
                 ROLE_COLORS[role].background,
                 ROLE_COLORS[role].smallKey
             )}

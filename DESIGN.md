@@ -202,7 +202,7 @@ Work and education on one ruler: a tall mark per year, a short one per quarter a
 The picture links to the site show in chats and feeds: the dark hero in short, with the logo, the name in Allo, the three role keys, the ruler and the dithered goldfinch. Everything on it has to be readable at 400px wide. Projects use their main image instead.
 
 ### Role keycaps
-The hero's three roles, as pressable keys. Small round versions mark roles on project cards.
+The hero's three roles, as pressable keys. Small round versions mark roles on project cards, and go down once, one after the other, when the card is hovered or focused with the keyboard. With reduced motion they stay up.
 
 ### Nameplate
 The panel of a project page, like the plate on a piece of equipment. From `lg` up the title, summary and badges are at its top, and the outcome and role, the link buttons and the way to the next project at its foot. The outcome and role are ruled rows like the spec plate's, from edge to edge of the panel, with their text on the title's edge. The photo as a dither takes the height the text leaves between the two, and fades out towards both. Below `lg` the panel is only as tall as its title, summary, badges and link buttons, with the dither as a strip under the navbar; the outcome and role are in the spec plate there. It has the surface of a card (`card` with `--card-sheen`), and the ruler rail takes the same one while the page is open, so the two read as one piece. The title is as large as its longest word and the window height allow, up to 4.5rem, or 3.5rem below `lg`. Links are separate buttons, the first one filled.

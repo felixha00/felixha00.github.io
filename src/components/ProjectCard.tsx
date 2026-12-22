@@ -290,7 +290,10 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
                 <CardHeader className="relative">
                     <div className="flex flex-wrap items-center gap-compact">
                         {roles.length > 0 && (
-                            <div className="flex -space-x-compact mr-nudge">
+                            <div
+                                className="role-keycaps flex -space-x-compact mr-nudge"
+                                data-pressing={hovered || focused || undefined}
+                            >
                                 {roles.filter(isRole).map((role) => (
                                     <RoleKeycap key={role} role={role} title={roleTitle(role)} />
                                 ))}
