@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PlayIcon, XIcon } from "@phosphor-icons/react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -19,12 +19,17 @@ import { WorkCard } from "./WorkCard";
 
 interface ViewerImage {
     label: string;
+    /** Width over height. Without it the image gets a frame of the first one's proportions. */
+    aspectRatio?: number;
     view: ReactNode;
     thumbnail: ReactNode;
 }
 
-/** How many slides fit beside each other. The stylesheet decides, so this is read from the layout. */
-function useSlidesPerView(api: CarouselApi) {
+/**
+ * How many slides, counted from the given one, are in view whole. The stylesheet sizes them, so this is read from
+ * the layout.
+ */
+function useSlidesInView(api: CarouselApi, first: number) {
     const subscribe = useCallback(
         (onChange: () => void) => {
             api?.on("reInit", onChange);
@@ -37,18 +42,30 @@ function useSlidesPerView(api: CarouselApi) {
     return useSyncExternalStore(
         subscribe,
         () => {
-            const slide = api?.slideNodes()[0];
-            return api && slide?.offsetWidth ? Math.round(api.rootNode().clientWidth / slide.offsetWidth) : 1;
+            // The slides' own row, which is wider than the frame by the gap that the first slide's padding takes.
+            const row = api?.containerNode().getBoundingClientRect().width;
+            if (!api || !row) return 1;
+            const widths = api.slideNodes().map((slide) => slide.getBoundingClientRect().width);
+            // Half a pixel, for widths that are rounded.
+            let room = row + 0.5;
+            let count = 0;
+            while (count < widths.length && widths[(first + count) % widths.length] <= room) {
+                room -= widths[(first + count) % widths.length];
+                count += 1;
+            }
+            return Math.max(count, 1);
         },
         () => 1
     );
 }
 
 /**
- * Shows a single image over the full width, and several two at a time where the column is wide enough for it, to
- * swipe, step through or pick from thumbnails. On the first one plays the project's silent preview. Its demo takes
- * the full width once asked for. Every image is shown in a frame of the first one's proportions, so stepping
- * through them never moves the page below.
+ * Shows a single image over the full width, and several in a row, to swipe, step through or pick from thumbnails.
+ * The first one takes half the row where the column is wide enough for two, and all of it elsewhere. On it plays
+ * the project's silent preview. Its demo takes the full width once asked for. The first image sets the height of
+ * the row, so stepping through never moves the page below, and each of the others is as wide as its own
+ * proportions make it at that height. One that would be wider than the first is shown whole in a frame of the
+ * first one's size instead, so it never takes more room than the first.
  */
 export function MediaViewer({
     images,
@@ -67,9 +84,10 @@ export function MediaViewer({
     // Closing the demo takes its button away, so the focus goes back to the one that opened it.
     const demoClosed = useRef(false);
     const several = images.length > 1;
-    const perView = useSlidesPerView(api);
-    const operable = images.length > perView;
-    const inView = Array.from({ length: perView }, (_, offset) => (shown + offset) % images.length);
+    const wholeInView = useSlidesInView(api, shown);
+    const operable = images.length > wholeInView;
+    const inView = Array.from({ length: wholeInView }, (_, offset) => (shown + offset) % images.length);
+    const coverRatio = images[0].aspectRatio;
 
     useEffect(() => {
         if (!api) return;
@@ -119,17 +137,27 @@ export function MediaViewer({
             aria-roledescription={several ? "carousel" : undefined}
             aria-label={several ? "Images" : undefined}
             onKeyDownCapture={onKeyDownCapture}
-            className="@container gap-cluster"
+            className="@container gap-cluster max-lg:gap-gutter"
         >
             <WorkCard className="relative py-0">
                 <CarouselContent className="-ml-compact">
-                    {images.map(({ label, view }, index) => (
+                    {images.map(({ label, aspectRatio, view }, index) => (
                         <CarouselItem
                             key={index}
                             aria-label={label}
-                            // Off screen, so the keyboard shouldn't reach what is on it.
+                            // Off screen or cut off, so the keyboard shouldn't reach what is on it.
                             inert={!inView.includes(index) || demoOpen}
-                            className={cn("pl-compact", several && !demoOpen && "@3xl:basis-1/2")}
+                            // The first image's slot, narrowed to this image's proportions. The gap is padding
+                            // inside the slide, so it is left out of the scaling.
+                            style={
+                                {
+                                    "--fit": aspectRatio && coverRatio ? Math.min(aspectRatio / coverRatio, 1) : 1,
+                                } as CSSProperties
+                            }
+                            className={cn(
+                                "basis-[calc((var(--slot)-var(--spacing-compact))*var(--fit)+var(--spacing-compact))] pl-compact [--slot:100%]",
+                                several && !demoOpen && "@3xl:[--slot:50%]"
+                            )}
                         >
                             <div className="relative h-full">
                                 {/* Only the first image sets the height, and the others fit into it. */}
@@ -184,16 +212,22 @@ export function MediaViewer({
             {several && (
                 <div
                     className={cn(
-                        // Where the card above is a band, this row keeps the gutter and its distance from the next band.
-                        "flex items-center justify-between gap-section max-lg:px-gutter max-lg:pb-cluster",
-                        // Two that are both in view leave nothing to operate. In CSS, so it holds from the first paint.
+                        // Where the card above is a band, this row has the gutter on all four sides, between that band
+                        // and the next one.
+                        "flex items-center justify-between gap-cluster max-lg:px-gutter max-lg:pb-gutter",
+                        // Two that are both in view leave nothing to operate, and the second is never wider than the
+                        // first. In CSS, so it holds from the first paint.
                         images.length === 2 && "@3xl:hidden"
                     )}
                 >
-                    {/* One row at any width. The padding leaves room for the rings, which it would cut off. */}
+                    {/*
+                        One row at any width. It cuts thumbnails off at its own edges, which are in line with the
+                        page's on the left and a gap from the arrows on the right, so their rings are drawn inside
+                        them, where it can't cut those off.
+                    */}
                     <ul
                         ref={strip}
-                        className="relative -m-compact no-scrollbar flex min-w-0 gap-cluster overflow-x-auto p-compact"
+                        className="relative no-scrollbar flex min-w-0 gap-cluster overflow-x-auto"
                         aria-label="Pick an image"
                     >
                         {images.map(({ label, thumbnail }, index) => (
@@ -203,7 +237,7 @@ export function MediaViewer({
                                     aria-pressed={inView.includes(index)}
                                     aria-label={label}
                                     onClick={() => show(index)}
-                                    className="relative block overflow-hidden rounded-md opacity-60 ring-1 ring-border outline-none transition-opacity hover:opacity-100 focus-visible:ring-3 focus-visible:ring-ring aria-pressed:opacity-100 aria-pressed:not-focus-visible:ring-2 aria-pressed:not-focus-visible:ring-foreground"
+                                    className="relative block overflow-hidden rounded-md opacity-60 outline-none transition-opacity after:pointer-events-none after:absolute after:inset-0 after:rounded-md after:ring-1 after:ring-border after:ring-inset hover:opacity-100 focus-visible:after:ring-3 focus-visible:after:ring-ring aria-pressed:opacity-100 aria-pressed:not-focus-visible:after:ring-2 aria-pressed:not-focus-visible:after:ring-foreground"
                                 >
                                     {thumbnail}
                                     {index === 0 && video && (
@@ -217,15 +251,17 @@ export function MediaViewer({
                             </li>
                         ))}
                     </ul>
-                    <div className="flex shrink-0 items-center gap-cluster">
-                        <span
-                            aria-live="polite"
-                            className="font-mono text-xs text-muted-foreground tabular-nums"
-                        >
-                            {inView.map((index) => index + 1).join(", ")} / {images.length}
+                    {/*
+                        The arrows are squares of the thumbnails' height, which ProjectMedia.tsx sets. A fixed size,
+                        because one taken from the row's height makes them wider than the room they were given. The
+                        marked thumbnails show the place, so it is only read out.
+                    */}
+                    <div className="flex shrink-0 gap-cluster">
+                        <span aria-live="polite" className="sr-only">
+                            {inView.map((index) => index + 1).join(", ")} of {images.length}
                         </span>
-                        <CarouselPrevious aria-label="Previous image" className="static translate-y-0 rounded-lg" size="icon" />
-                        <CarouselNext aria-label="Next image" className="static translate-y-0 rounded-lg" size="icon" />
+                        <CarouselPrevious aria-label="Previous image" className="static size-14 translate-y-0 rounded-md" />
+                        <CarouselNext aria-label="Next image" className="static size-14 translate-y-0 rounded-md" />
                     </div>
                 </div>
             )}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Project } from "@/sanity/lib/content";
 import { urlFor } from "@/sanity/lib/image";
+import { imageSize } from "@/sanity/lib/image-size";
 import { MediaViewer } from "./MediaViewer";
 import { PAIR_SIZES, SanityImage, WORK_SIZES } from "./SanityImage";
 import { canPlay, VideoPlayer } from "./VideoPlayer";
@@ -47,19 +48,23 @@ export function ProjectMedia({
         <MediaViewer
             video={video}
             previewUrl={demo?.previewUrl}
-            images={[image, ...others].map((item, index) => ({
-                label: item.alt || `Image ${index + 1} of ${others.length + 1}`,
-                view: index === 0 ? cover : (
-                    <SanityImage image={item} sizes={sizes} className="size-full bg-muted object-contain" />
-                ),
-                thumbnail: (
-                    <Image
-                        src={urlFor(item).width(THUMBNAIL.width * 2).height(THUMBNAIL.height * 2).url()}
-                        alt=""
-                        {...THUMBNAIL}
-                    />
-                ),
-            }))}
+            images={[image, ...others].map((item, index) => {
+                const size = imageSize(item);
+                return {
+                    label: item.alt || `Image ${index + 1} of ${others.length + 1}`,
+                    aspectRatio: size ? size.width / size.height : undefined,
+                    view: index === 0 ? cover : (
+                        <SanityImage image={item} sizes={sizes} className="size-full bg-muted object-contain" />
+                    ),
+                    thumbnail: (
+                        <Image
+                            src={urlFor(item).width(THUMBNAIL.width * 2).height(THUMBNAIL.height * 2).url()}
+                            alt=""
+                            {...THUMBNAIL}
+                        />
+                    ),
+                };
+            })}
         />
     );
 }

@@ -81,7 +81,7 @@ export const projectType = defineType({
         defineField({
             name: 'moreImages',
             title: 'More images',
-            description: 'Shown beside the main image on the project page, two at a time on a wide screen. Without any, the main image takes the full width.',
+            description: 'Shown in a row beside the main image on the project page, each at its own proportions and as tall as the main image. Without any, the main image takes the full width.',
             type: 'array',
             of: [galleryImage],
             options: { layout: 'grid' },
