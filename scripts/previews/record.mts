@@ -4,9 +4,10 @@ import { mkdirSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { record, type Route } from "./recorder.mts";
 import { fh5ve } from "./routes/fh5ve.mts";
+import { portfolio } from "./routes/portfolio.mts";
 import { reel } from "./routes/reel.mts";
 
-const SITES: Record<string, Route> = { fh5ve };
+const SITES: Record<string, Route> = { fh5ve, portfolio };
 const OUTPUT = "previews";
 
 const [name, ...images] = process.argv.slice(2);

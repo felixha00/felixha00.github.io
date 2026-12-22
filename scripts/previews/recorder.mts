@@ -27,6 +27,8 @@ export interface Route {
     open: (page: Page) => Promise<unknown>;
     /** Hides what shouldn't be in the recording. */
     css?: string;
+    /** The theme the page is asked for. Light when left out. */
+    colorScheme?: "light" | "dark";
     /** Whether to draw a mouse pointer. */
     cursor: boolean;
     /** Runs once before the recording, such as closing a cookie banner. */
@@ -255,7 +257,7 @@ export async function record(route: Route, output: string) {
         const context = await browser.newContext({
             viewport: VIEWPORT,
             deviceScaleFactor: PIXEL_RATIO,
-            colorScheme: "light",
+            colorScheme: route.colorScheme ?? "light",
             reducedMotion: "no-preference",
         });
         await context.addInitScript(installStepper, { cursor: route.cursor });
