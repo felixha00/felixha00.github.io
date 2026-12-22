@@ -162,7 +162,7 @@ export default function HeroText() {
                     className="inline-block"
                     {...rise(0.26, 0.38)}
                 >
-                    I&apos;m a multidisciplinary
+                    I&apos;m a
                 </motion.span>
                 {" "}
                 <RolePhrase role="designer" entrance={rise(0.36, 0.35)} after="," />

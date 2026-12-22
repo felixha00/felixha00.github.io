@@ -17,7 +17,7 @@ export const CATEGORIES = [
     {
         slug: "viz",
         title: "Visuals & Branding",
-        description: "Logos, identities, motion and graphic systems",
+        description: "Logos and graphics",
     },
     {
         slug: "biz",
