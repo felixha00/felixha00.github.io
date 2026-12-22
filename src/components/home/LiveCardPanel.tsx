@@ -290,7 +290,9 @@ export default function LiveCardPanel() {
     // percentage of one: Safari collapses the slides to zero height.
     return (
         <HomelabStatusProvider>
-            <div ref={panelRef} className="min-h-0 min-w-0 h-auto md:h-full">
+            {/* NOTE: the server sends no cards, because their layout is measured. Below md they would push the rest of
+                the page down when they come in, so this keeps the height they have there once their data has loaded. */}
+            <div ref={panelRef} className="min-h-[28.8125rem] md:min-h-0 min-w-0 h-auto md:h-full">
                 {layout && (
                     <DataCardBounds bounded={layout.bounded}>
                         {layout.arrangement === "grid" ? (
