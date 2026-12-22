@@ -8,6 +8,7 @@ import { PROJECT_CATEGORIES } from "@/config/project-categories";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { CARD_STAGGER, FIRST_CARD_DELAY } from "@/components/home/entrance";
 import { useRestoredPage } from "@/components/common/RestoredPage";
+import type { ProjectCounts } from "@/sanity/lib/content";
 
 const containerVariants = {
   hidden: {},
@@ -19,7 +20,14 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.38, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] } },
 };
 
-export default function CategoryShortcuts() {
+const ARROW = "size-4 text-muted-foreground transition-colors duration-200 group-hover:text-background/70";
+// Darker than the arrow beside it, because small text has to stay readable where it crosses the dither.
+const COUNT =
+  "font-mono text-xs leading-none tabular-nums text-foreground/70 transition-colors duration-200 group-hover:text-background/70";
+
+const projects = (count: number) => `${count} ${count === 1 ? "project" : "projects"}`;
+
+export default function CategoryShortcuts({ counts }: { counts: ProjectCounts }) {
   const restored = useRestoredPage();
 
   return (
@@ -32,9 +40,12 @@ export default function CategoryShortcuts() {
       {/* Runs down the side of the cards, because the hero clips on short windows and has no height
           to spare for another row. */}
       <motion.div variants={itemVariants} className="row-span-2">
-        <Link href="/projects" className="group block h-full">
+        <Link href="/projects" className="group block h-full" aria-label={`Browse all ${projects(counts.all)}`}>
           <Card className="h-full w-11 cursor-pointer items-center justify-between transition-colors duration-200 group-hover:bg-foreground group-hover:text-background">
-            <ArrowUpRightIcon className="size-4 text-muted-foreground transition-colors duration-200 group-hover:text-background/70" />
+            <span className="flex flex-col items-center gap-cluster">
+              <ArrowUpRightIcon className={ARROW} />
+              <span className={COUNT}>{counts.all}</span>
+            </span>
             <span className="rotate-180 font-display text-lg leading-none font-medium tracking-wide uppercase [writing-mode:vertical-rl]">
               All projects
             </span>
@@ -43,13 +54,14 @@ export default function CategoryShortcuts() {
       </motion.div>
       {PROJECT_CATEGORIES.map((category, index) => {
         const Icon = category.icon;
+        const count = counts.byCategory[category.slug] ?? 0;
 
         return (
           <motion.div key={category.slug} variants={itemVariants}>
             <Link
               href={`/projects?cat=${category.slug}`}
               className="group block h-full"
-              aria-label={`Browse ${category.title} projects`}
+              aria-label={`Browse ${category.title}, ${projects(count)}`}
             >
               <Card className="relative h-full cursor-pointer overflow-hidden transition-shadow hover:shadow-md">
                 <div
@@ -71,7 +83,10 @@ export default function CategoryShortcuts() {
                     <div className="flex size-10 items-center justify-center rounded-md bg-muted transition-colors duration-200 group-hover:bg-background/10">
                       <Icon className="size-5 transition-colors duration-200 group-hover:text-background" />
                     </div>
-                    <ArrowUpRightIcon className="size-4 text-muted-foreground transition-colors duration-200 group-hover:text-background/70" />
+                    <div className="flex items-center gap-inline">
+                      <span className={COUNT}>{count}</span>
+                      <ArrowUpRightIcon className={ARROW} />
+                    </div>
                   </div>
                   <div>
                     <CardTitle className="font-display text-lg transition-colors duration-200 group-hover:text-background">

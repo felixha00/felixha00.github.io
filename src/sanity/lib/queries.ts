@@ -61,6 +61,9 @@ const PROJECT_CARD = `{
 
 export const PROJECTS_QUERY = groq`${PROJECT_LIST} ${PROJECT_CARD}`;
 
+// Each visible project's category, to count them without loading the cards.
+export const PROJECT_CATEGORIES_QUERY = groq`${VISIBLE_PROJECTS}.category`;
+
 // get a specific project by slug
 export const PROJECT_QUERY = groq`${VISIBLE_PROJECTS}[slug.current == $slug][0]{
   _id,

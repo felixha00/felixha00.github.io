@@ -782,6 +782,13 @@ export type PROJECTS_QUERY_RESULT = Array<{
 }>;
 
 // Source: src/sanity/lib/queries.ts
+// Variable: PROJECT_CATEGORIES_QUERY
+// Query: *[_type == "project" && coalesce(hidden, false) == false].category
+export type PROJECT_CATEGORIES_QUERY_RESULT = Array<
+  "biz" | "hdw" | "sfw" | "viz" | null
+>;
+
+// Source: src/sanity/lib/queries.ts
 // Variable: PROJECT_QUERY
 // Query: *[_type == "project" && coalesce(hidden, false) == false][slug.current == $slug][0]{  _id,  _updatedAt,  title,  slug,  category,  summary,  outcome,  image,  "imagePreview": image.asset->metadata.lqip,  moreImages,  demo {    url,    "fileUrl": file.asset->url,    "previewUrl": preview.asset->url  },  campaign,  mentions,  date,  isCurrent,  url,  "urls": array::compact([url, ...links[].url]),  tags,  roles,  stack,  links,  content[]{  ...,  _type == "video" => {    "fileUrl": file.asset->url  }},  readmeUrl,  for->{    name,    logo,  },  attachments[] {    title,    "url": asset->url,    "extension": asset->extension,    "size": asset->size  }}
 export type PROJECT_QUERY_RESULT = {

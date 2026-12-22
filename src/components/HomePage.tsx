@@ -6,8 +6,9 @@ import LiveCardPanel from "@/components/home/LiveCardPanel";
 import ConfettiCanvas from "@/components/home/ConfettiCanvas";
 import { HomeSections } from "@/components/home/sections/HomeSections";
 import type { HomeSection } from "@/components/home/sections/types";
+import type { ProjectCounts } from "@/sanity/lib/content";
 
-export default function HomePage({ sections }: { sections: HomeSection[] }) {
+export default function HomePage({ sections, projectCounts }: { sections: HomeSection[]; projectCounts: ProjectCounts }) {
     return (
         <main className="h-full flex grow flex-col">
             <ConfettiCanvas />
@@ -22,7 +23,7 @@ export default function HomePage({ sections }: { sections: HomeSection[] }) {
                             <HeroArt />
                             <HeroText />
                         </div>
-                        <CategoryShortcuts />
+                        <CategoryShortcuts counts={projectCounts} />
                     </div>
                     <LiveCardPanel />
                 </div>

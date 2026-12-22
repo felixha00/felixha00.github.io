@@ -1,7 +1,9 @@
 import { cache } from "react";
+import type { CategorySlug } from "@/config/taxonomy";
 import { fillStars } from "@/live/github-stars";
 import type {
     PROFILE_QUERY_RESULT,
+    PROJECT_CATEGORIES_QUERY_RESULT,
     PROJECT_QUERY_RESULT,
     PROJECT_SEQUENCE_QUERY_RESULT,
     PROJECT_SLUGS_QUERY_RESULT,
@@ -12,6 +14,7 @@ import { profileId } from "../env";
 import { client } from "./client";
 import {
     PROFILE_QUERY,
+    PROJECT_CATEGORIES_QUERY,
     PROJECT_QUERY,
     PROJECT_SEQUENCE_QUERY,
     PROJECT_SLUGS_QUERY,
@@ -26,6 +29,8 @@ import {
 export type Project = Omit<NonNullable<PROJECT_QUERY_RESULT>, "urls">;
 /** A project as cards show it. */
 export type ProjectSummary = Omit<PROJECTS_QUERY_RESULT[number], "urls">;
+/** How many projects the site shows, in all and in each category. A category without projects is left out. */
+export type ProjectCounts = { all: number; byCategory: Partial<Record<CategorySlug, number>> };
 /** A project as the link that leads to it from the one before. */
 export type NextProject = PROJECT_SEQUENCE_QUERY_RESULT[number];
 type StoredSection = NonNullable<NonNullable<PROFILE_QUERY_RESULT>["sections"]>[number];
@@ -56,6 +61,16 @@ export async function getHomeSections(): Promise<HomeSection[]> {
 export async function getProjects(): Promise<ProjectSummary[]> {
     const projects = await client.fetch<PROJECTS_QUERY_RESULT>(PROJECTS_QUERY);
     return Promise.all(projects.map(withStars));
+}
+
+/** Counts the same projects as `getProjects`, so the numbers match the list's filters. */
+export async function getProjectCounts(): Promise<ProjectCounts> {
+    const categories = await client.fetch<PROJECT_CATEGORIES_QUERY_RESULT>(PROJECT_CATEGORIES_QUERY);
+    const byCategory: ProjectCounts["byCategory"] = {};
+    for (const category of categories) {
+        if (category) byCategory[category] = (byCategory[category] ?? 0) + 1;
+    }
+    return { all: categories.length, byCategory };
 }
 
 /** Null when there is no such project or it is hidden. Cached, because a page and its metadata both ask. */
