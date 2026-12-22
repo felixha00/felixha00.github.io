@@ -5,6 +5,7 @@ import { useAutoplayInView } from "@/hooks/use-autoplay-in-view";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useSettledHover } from "@/hooks/use-settled-hover";
 import { formatProjectDate } from "@/lib/project-date";
+import { cn } from "@/lib/utils";
 import { urlFor } from "@/sanity/lib/image";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { RoleKeycap } from "@/components/common/RoleKeycap";
@@ -252,7 +253,12 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
                                     fill
                                     sizes={imageSizes}
                                     loading={imageLoading}
-                                    className="object-cover duration-500 group-hover:scale-105"
+                                    className={cn(
+                                        "object-cover",
+                                        // Still under a clip: many clips open on the image itself, and at two sizes
+                                        // the fade between them shows it double.
+                                        !clipUrl && "duration-500 group-hover:scale-105"
+                                    )}
                                 />
                             ) : (
                                 <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground">

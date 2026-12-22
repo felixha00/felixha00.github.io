@@ -80,7 +80,8 @@ function Clip({ src, onReadyChange, onFail }: ClipProps) {
             className="absolute inset-0 size-full object-cover"
             initial={{ opacity: 0 }}
             animate={{ opacity: started ? 1 : 0 }}
-            exit={{ opacity: 0 }}
+            // Short, because by now the clip shows something else than the image it fades to.
+            exit={{ opacity: 0, transition: { duration: 0.15, ease: "easeOut" } }}
             transition={{ duration: 0.3, ease: "easeOut" }}
         />
     );
