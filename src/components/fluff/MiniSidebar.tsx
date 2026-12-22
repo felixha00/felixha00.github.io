@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSelectedLayoutSegments } from "next/navigation";
 import React, { useEffect, useState, useRef, useMemo } from "react";
-import { animate, motion } from "motion/react";
+import { animate, motion, scroll } from "motion/react";
 
 const MotionLink = motion.create(Link);
 
@@ -18,12 +18,9 @@ export default function MiniSidebar() {
     const route = segments.filter((segment) => !segment.startsWith("(")).join("/");
     const [docHeight, setDocHeight] = useState(0);
 
-    const sidebarRef = useRef<HTMLElement>(null);
     const rulerRef = useRef<HTMLDivElement>(null);
-    // Tracks scroll position so we can animate the ruler back on route change
+    // Where the page was scrolled to, so the ruler can slide back from there on route change.
     const lastScrollRef = useRef(0);
-    const isAnimatingRef = useRef(false);
-    const setRulerYRef = useRef<((value: number) => void) | null>(null);
 
     const items = useMemo(() => {
         const parts = route.split("/").filter((part) => part !== "");
@@ -34,69 +31,79 @@ export default function MiniSidebar() {
         return [{ name: "home", href: "/" }, ...breadcrumbs];
     }, [route]);
 
-    // Nav item animation + ruler slide-back on route change
+    // Slides the ruler back on route change. In `translate`, which adds to the scrolling in `transform`.
     useEffect(() => {
-        if (rulerRef.current && lastScrollRef.current > 0) {
-            isAnimatingRef.current = true;
-            const controls = animate(-lastScrollRef.current, 0, {
-                duration: 0.9,
-                ease: [0.16, 1, 0.3, 1],
-                onUpdate: (latest) => setRulerYRef.current?.(latest),
-                onComplete: () => {
-                    isAnimatingRef.current = false;
-                    setRulerYRef.current?.(-window.scrollY);
-                }
-            });
+        const ruler = rulerRef.current;
+        const distance = window.scrollY - lastScrollRef.current;
+        if (!ruler || distance >= 0) return;
 
-            return () => controls.stop();
-        }
-    }, [route]);
-
-    // Direct scroll sync — no lerp, ruler matches scroll position exactly
-    useEffect(() => {
-        if (!rulerRef.current) return;
-
-        const handleResize = () => {
-            setDocHeight(document.documentElement.scrollHeight);
-        };
-        handleResize();
-        window.addEventListener("resize", handleResize);
-
-        const observer = new MutationObserver(handleResize);
-        observer.observe(document.body, { childList: true, subtree: true });
-
-        const setRulerY = (value: number) => {
-            if (!rulerRef.current) return;
-            rulerRef.current.style.transform = `translate3d(0, ${value}px, 0)`;
-        };
-        setRulerYRef.current = setRulerY;
-
-        setRulerY(-window.scrollY);
-        lastScrollRef.current = window.scrollY;
-
-        const handleScroll = () => {
-            lastScrollRef.current = window.scrollY;
-            if (!isAnimatingRef.current) {
-                setRulerY(-window.scrollY);
-            }
-        };
-
-        window.addEventListener("scroll", handleScroll, { passive: true });
+        const controls = animate(distance, 0, {
+            duration: 0.9,
+            ease: [0.16, 1, 0.3, 1],
+            onUpdate: (latest) => {
+                ruler.style.translate = `0 ${latest}px`;
+            },
+        });
 
         return () => {
-            window.removeEventListener("resize", handleResize);
-            window.removeEventListener("scroll", handleScroll);
-            observer.disconnect();
-            setRulerYRef.current = null;
+            controls.stop();
+            ruler.style.translate = "";
         };
-    }, []);
+    }, [route]);
+
+    // Moves the ruler with the page. Browsers with scroll timelines do it off the main thread, so it never trails behind.
+    useEffect(() => {
+        const ruler = rulerRef.current;
+        if (!ruler) return;
+
+        let travel = 0;
+        let detach = () => {};
+
+        const measure = () => {
+            const { scrollHeight, clientHeight } = document.documentElement;
+            setDocHeight(scrollHeight);
+            if (travel === scrollHeight - clientHeight) return;
+
+            // Here and not after a render, so the ruler is never a frame out of step with a page of another height.
+            detach();
+            travel = scrollHeight - clientHeight;
+            const movement = animate(
+                ruler,
+                { transform: ["translateY(0px)", `translateY(${-travel}px)`] },
+                { ease: "linear" }
+            );
+            const stop = scroll(movement);
+            detach = () => {
+                stop();
+                movement.cancel();
+            };
+        };
+        const recordScroll = () => {
+            lastScrollRef.current = window.scrollY;
+        };
+        measure();
+        recordScroll();
+
+        // NOTE: a ResizeObserver, because it runs after layout. Measuring on DOM changes forces an extra layout for each.
+        const observer = new ResizeObserver(measure);
+        observer.observe(document.body);
+        window.addEventListener("resize", measure);
+        window.addEventListener("scroll", recordScroll, { passive: true });
+
+        return () => {
+            detach();
+            observer.disconnect();
+            window.removeEventListener("resize", measure);
+            window.removeEventListener("scroll", recordScroll);
+        };
+        // NOTE: starts over with each page. In Safari the observer alone is late, and the ruler jumps for a few frames.
+    }, [route]);
 
     const tickInterval = 100;
     const ticksCount = Math.ceil(docHeight / tickInterval) + 1;
 
     return (
         <motion.aside
-            ref={sidebarRef}
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}

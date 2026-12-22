@@ -131,7 +131,11 @@
 
 @custom-variant dark (&:is(.dark *)); 
 
-/* While a project page is open, for the page frame outside it. */
+/*
+ * While a project page is open, for the page frame outside it.
+ * NOTE: don't combine it with `*:` or `**:`. A `:has()` on the root that ends in `*` makes browsers restyle the
+ * whole page whenever any element is added or removed, which stutters scrolling.
+ */
 @custom-variant project-page (:root:has([data-project-page]) &);
 /*
  * Hover on a control that isn't already selected. Selected states fill solid `muted`, and the dither, a
