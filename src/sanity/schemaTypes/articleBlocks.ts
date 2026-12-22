@@ -27,7 +27,7 @@ const widthField = defineField({
     options: {
         list: [
             { title: "Text column", value: "column" },
-            { title: "Edge to edge", value: "full" },
+            { title: "Full width", value: "full" },
         ],
         layout: "radio",
         direction: "horizontal",

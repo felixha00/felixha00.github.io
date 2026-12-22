@@ -1,8 +1,8 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import type { Project } from "@/sanity/lib/content";
 import { SanityImage } from "./SanityImage";
+import { WorkCard } from "./WorkCard";
 
 // As wide as the work column (`WORK_SIZES`), up to the picture's `max-w-3xl`.
 const PICTURE_SIZES = "(min-width: 1280px) 48rem, (min-width: 1024px) 60vw, (min-width: 768px) 48rem, 100vw";
@@ -16,7 +16,7 @@ export function CampaignPage({ campaign }: { campaign: Project["campaign"] }) {
     if (!campaign || images.length === 0) return null;
 
     return (
-        <Card className="gap-0 py-0">
+        <WorkCard className="gap-0 py-0">
             <div className="flex min-h-12 items-center justify-between gap-section border-b border-border px-card py-cluster">
                 <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Campaign page</h2>
                 {campaign.url && (
@@ -41,6 +41,6 @@ export function CampaignPage({ campaign }: { campaign: Project["campaign"] }) {
                     ))}
                 </div>
             </div>
-        </Card>
+        </WorkCard>
     );
 }

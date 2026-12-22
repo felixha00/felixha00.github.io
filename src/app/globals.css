@@ -327,8 +327,9 @@
   }
 
   /*
-   * Article column of a project page. Blocks keep a readable measure; `data-width="full"` runs to
-   * both edges. Each block carries the inset itself, so neighbouring margins still collapse.
+   * Article column of a project page. Blocks keep a readable measure; `data-width="full"` takes the
+   * whole width: to both edges of the page below `lg`, like the bands above it, and on the gutter beside
+   * the cards from `lg` up. Each block carries the inset itself, so neighbouring margins still collapse.
    */
   .article {
     --article-inset: var(--spacing-gutter);
@@ -342,6 +343,15 @@
     > [data-width="full"] {
       margin-inline: 0;
       max-width: none;
+
+      @variant lg {
+        margin-inline: var(--article-inset);
+      }
+    }
+
+    /* Figures, quotes, stats and code. Set here and not by a utility, which would outrank the rule below. */
+    > .not-prose {
+      margin-block: var(--spacing-columns-wide);
     }
 
     > :first-child {

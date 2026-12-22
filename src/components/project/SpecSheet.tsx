@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
-import { Card } from "@/components/ui/card";
 import { DitherHover } from "@/components/common/DitherHover";
 import { Publication } from "@/components/common/Publication";
 import { RoleKeycap } from "@/components/common/RoleKeycap";
@@ -8,6 +7,7 @@ import { isRole, mentionKindTitle, roleTitle } from "@/config/taxonomy";
 import { titleCase } from "@/lib/title-case";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/sanity/lib/content";
+import { WorkCard } from "./WorkCard";
 
 /** The padding of a cell of the plate. */
 const CELL = "px-card py-stack";
@@ -140,11 +140,11 @@ export function SpecSheet({ project }: { project: Project }) {
     if (rows.length === 0) return null;
 
     return (
-        <Card className="gap-0 py-0">
+        <WorkCard className="gap-0 py-0">
             {/* The column rule is drawn on the list, so each row can still sit its label on the value's baseline. */}
             <dl className="grid divide-y sm:grid-cols-[var(--label-column)_minmax(0,1fr)] sm:bg-[linear-gradient(var(--border),var(--border))] sm:bg-size-[1px_100%] sm:bg-position-[var(--label-column)_0] sm:bg-no-repeat [--label-column:9rem]">
                 {rows}
             </dl>
-        </Card>
+        </WorkCard>
     );
 }

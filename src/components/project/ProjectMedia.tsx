@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { Card } from "@/components/ui/card";
 import type { Project } from "@/sanity/lib/content";
 import { urlFor } from "@/sanity/lib/image";
 import { MediaViewer } from "./MediaViewer";
 import { PAIR_SIZES, SanityImage, WORK_SIZES } from "./SanityImage";
 import { canPlay, VideoPlayer } from "./VideoPlayer";
+import { WorkCard } from "./WorkCard";
 
 const THUMBNAIL = { width: 96, height: 56 };
 
@@ -22,9 +22,9 @@ export function ProjectMedia({
     // Without a cover there is nothing to size the viewer's frame by.
     if (!image?.asset) {
         return video && (
-            <Card className="py-0">
+            <WorkCard className="py-0">
                 <VideoPlayer {...video} className="aspect-video w-full bg-muted" />
-            </Card>
+            </WorkCard>
         );
     }
 
@@ -41,7 +41,7 @@ export function ProjectMedia({
             className="max-h-dvh w-full bg-muted object-contain"
         />
     );
-    if (!video && !demo?.previewUrl && others.length === 0) return <Card className="py-0">{cover}</Card>;
+    if (!video && !demo?.previewUrl && others.length === 0) return <WorkCard className="py-0">{cover}</WorkCard>;
 
     return (
         <MediaViewer

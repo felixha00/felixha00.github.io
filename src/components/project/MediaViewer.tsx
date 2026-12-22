@@ -3,7 +3,6 @@
 import { type ComponentProps, type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PlayIcon, XIcon } from "@phosphor-icons/react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
     Carousel,
     type CarouselApi,
@@ -16,6 +15,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { PreviewVideo } from "./PreviewVideo";
 import { VideoPlayer } from "./VideoPlayer";
+import { WorkCard } from "./WorkCard";
 
 interface ViewerImage {
     label: string;
@@ -121,7 +121,7 @@ export function MediaViewer({
             onKeyDownCapture={onKeyDownCapture}
             className="@container gap-cluster"
         >
-            <Card className="relative py-0">
+            <WorkCard className="relative py-0">
                 <CarouselContent className="-ml-compact">
                     {images.map(({ label, view }, index) => (
                         <CarouselItem
@@ -180,11 +180,12 @@ export function MediaViewer({
                         </Button>
                     </>
                 )}
-            </Card>
+            </WorkCard>
             {several && (
                 <div
                     className={cn(
-                        "flex items-center justify-between gap-section",
+                        // Where the card above is a band, this row keeps the gutter and its distance from the next band.
+                        "flex items-center justify-between gap-section max-lg:px-gutter max-lg:pb-cluster",
                         // Two that are both in view leave nothing to operate. In CSS, so it holds from the first paint.
                         images.length === 2 && "@3xl:hidden"
                     )}

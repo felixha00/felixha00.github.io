@@ -20,9 +20,15 @@ const COLUMN_SIZES = "(min-width: 768px) 40rem, 100vw";
 
 type MediaWidth = "column" | "full";
 
-const mediaClass = (width?: MediaWidth) => (width === "full" ? "w-full" : "w-full rounded-lg");
+/** The corners of a `full` block from `lg` up, where it sits on the gutter beside the cards and takes their radius. */
+const FULL_CORNERS = "lg:rounded-xl";
 
-/** Frame of every media block. `full` runs to both edges of the column; the caption stays inset. */
+const mediaClass = (width?: MediaWidth) => (width === "full" ? `w-full ${FULL_CORNERS}` : "w-full rounded-lg");
+
+/**
+ * Frame of every media block. Below `lg` a `full` one runs to both edges of the page and its caption stays
+ * inset; from `lg` up the stylesheet insets the block, and the caption starts on its edge.
+ */
 function Media({
     width = "column",
     caption,
@@ -33,10 +39,10 @@ function Media({
     children: ReactNode;
 }) {
     return (
-        <figure data-width={width} className="not-prose group/media my-columns-wide">
+        <figure data-width={width} className="not-prose group/media">
             {children}
             {caption && (
-                <figcaption className="mt-stack text-sm text-muted-foreground group-data-[width=full]/media:mx-(--article-inset)">
+                <figcaption className="mt-stack text-sm text-muted-foreground max-lg:group-data-[width=full]/media:mx-(--article-inset)">
                     {caption}
                 </figcaption>
             )}
@@ -60,7 +66,7 @@ function Gallery({ value }: BlockProps<"gallery">) {
     return (
         <Media width="full" caption={value.caption}>
             {/* Each image grows with its proportions, so a row fills the width at one height, uncropped. */}
-            <div className="flex flex-wrap gap-compact">
+            <div className={`flex flex-wrap gap-compact overflow-hidden ${FULL_CORNERS}`}>
                 {value.images?.map((image) => {
                     const size = imageSize(image);
                     if (!size) return null;
@@ -103,7 +109,7 @@ function PullQuote({ value }: BlockProps<"pullQuote">) {
     return (
         <figure
             data-width="full"
-            className="not-prose my-columns-wide bg-muted px-(--article-inset) py-page-end"
+            className={`not-prose bg-muted px-(--article-inset) py-page-end ${FULL_CORNERS}`}
         >
             <blockquote className="max-w-2xl font-display text-3xl leading-tight text-balance md:text-4xl">
                 {value.text}
@@ -117,7 +123,7 @@ function PullQuote({ value }: BlockProps<"pullQuote">) {
 
 function Stats({ value }: BlockProps<"stats">) {
     return (
-        <dl className="not-prose my-columns-wide grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-section">
+        <dl className="not-prose grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-section">
             {value.items?.map((item) => (
                 <Card key={item._key}>
                     <CardContent className="flex flex-1 flex-col-reverse justify-end gap-cluster">
@@ -135,7 +141,7 @@ function Stats({ value }: BlockProps<"stats">) {
 function CodeSnippet({ value }: BlockProps<"codeSnippet">) {
     if (!value.code) return null;
     return (
-        <Card className="not-prose my-columns-wide gap-0 py-0 font-mono">
+        <Card className="not-prose gap-0 py-0 font-mono">
             {value.filename && (
                 <CardHeader className="border-b border-border py-stack">
                     <CardTitle className="font-mono text-xs text-muted-foreground">{value.filename}</CardTitle>

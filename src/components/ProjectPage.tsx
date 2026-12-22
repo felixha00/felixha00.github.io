@@ -33,8 +33,8 @@ export default function ProjectPage({ project, writeup, readme, next }: ProjectP
                         aria-hidden
                         className="pointer-events-none sticky top-0 z-5 -mb-navbar hidden h-navbar shrink-0 bg-linear-to-b from-background to-transparent lg:block"
                     />
-                    {/* From `lg` up it starts below the menu button. */}
-                    <div className="flex flex-col gap-section p-gutter lg:pt-navbar">
+                    {/* Bands across the page with a rule between them; from `lg` up cards on the gutter, below the menu button. */}
+                    <div className="flex flex-col max-lg:divide-y lg:gap-section lg:p-gutter lg:pt-navbar">
                         {/* Keyed, so the next project starts on its own cover. */}
                         <ProjectMedia key={project._id} project={project} />
                         <SpecSheet project={project} />
