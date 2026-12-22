@@ -1,6 +1,6 @@
 # Voice
 
-How Felix's copy sounds. Applies to everything written as Felix: project pages, summaries, the bio and posts. [PRODUCT.md](PRODUCT.md) covers what the brand is and which facts can be claimed.
+How Felix's copy sounds. Applies to all copy on the site: project pages, summaries, the bio, posts, interface text, and what search results and shared links show. [PRODUCT.md](PRODUCT.md) covers what the brand is and which facts can be claimed. Take its facts, not its wording.
 
 ## In one line
 
@@ -14,11 +14,12 @@ A plainspoken builder: says what the thing is, what happened and what Felix did,
 - Include something that was hard, and how it was solved, when Felix has supplied it.
 - Let numbers and results carry the praise: "came 4th", "US$6.90", never "award-winning" or "ultra-affordable".
 - Be honest about rough edges. Dry understatement is welcome, about one line per page, never a setup and punchline.
+- Make every text work on its own, because a summary also shows in search results and shared links. Write it whole; never join it from other fields.
 - Stop when the facts run out. No closing summary or lesson learned.
 
 ## Never
 
-- Portfolio words: passionate, innovative, seamless, leverage, elevate, cutting-edge, crafted, "journey", "solution".
+- Portfolio words: passionate, innovative, seamless, leverage, elevate, cutting-edge, crafted, multidisciplinary, "journey", "solution", "takes ideas all the way to shipped products".
 - Third person ("Felix designed..."), except in metadata and structured data, where the name helps search.
 - Invented feelings, problems or details. Leave a `[bracketed gap]` for Felix to fill.
 
