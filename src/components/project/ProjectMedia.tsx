@@ -36,6 +36,7 @@ export function ProjectMedia({
             image={image}
             alt={title ?? undefined}
             preload
+            fetchPriority="high"
             placeholder={imagePreview ? "blur" : "empty"}
             blurDataURL={imagePreview ?? undefined}
             sizes={sizes}
