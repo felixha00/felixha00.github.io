@@ -41,7 +41,11 @@ export default function ProjectPage({ project, writeup, readme, next }: ProjectP
                         <CampaignPage campaign={project.campaign} />
                     </div>
                     {(writeup || readme) && (
-                        <section aria-label="About this project" className="border-t border-border pb-page-end">
+                        <section
+                            aria-label="About this project"
+                            // From `lg` up an opening full-width block is the next card of the column, so no rule cuts it off.
+                            className="border-t border-border pb-page-end lg:has-[>.article>[data-width=full]:first-child]:border-t-0"
+                        >
                             <ProjectArticle writeup={writeup} readme={readme} />
                         </section>
                     )}

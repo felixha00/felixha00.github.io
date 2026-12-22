@@ -357,6 +357,11 @@
     > :first-child {
       margin-top: 0;
     }
+
+    /* Opening with a full-width block, it carries on from the cards above it at their distance, not after a pause. */
+    &:has(> [data-width="full"]:first-child) {
+      padding-top: 0;
+    }
   }
 
   /*
