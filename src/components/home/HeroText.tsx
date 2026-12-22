@@ -152,7 +152,7 @@ export default function HeroText() {
                     className="inline-block"
                     {...rise(0.14, 0.4)}
                 >
-                    I&apos;m Felix.
+                    I&apos;m Felix Ha.
                 </motion.span>
             </h1>
 
