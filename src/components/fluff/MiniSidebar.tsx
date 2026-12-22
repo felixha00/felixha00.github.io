@@ -16,11 +16,13 @@ export default function MiniSidebar() {
     // A catch-all route arrives as one joined segment ("a/b"), so the path is rebuilt and split again
     // to give each part its own crumb. Route groups are folders, not part of the address.
     const route = segments.filter((segment) => !segment.startsWith("(")).join("/");
+    // A project page's nameplate stays in place beside the rail, so the ruler does too.
+    const pinned = segments[0] === "projects" && segments.length > 1;
     const [docHeight, setDocHeight] = useState(0);
 
     const rulerRef = useRef<HTMLDivElement>(null);
-    // Where the page was scrolled to, so the ruler can slide back from there on route change.
-    const lastScrollRef = useRef(0);
+    // How far up the ruler was moved, so it can slide back from there on route change.
+    const lastOffsetRef = useRef(0);
 
     const items = useMemo(() => {
         const parts = route.split("/").filter((part) => part !== "");
@@ -34,7 +36,7 @@ export default function MiniSidebar() {
     // Slides the ruler back on route change. In `translate`, which adds to the scrolling in `transform`.
     useEffect(() => {
         const ruler = rulerRef.current;
-        const distance = window.scrollY - lastScrollRef.current;
+        const distance = (pinned ? 0 : window.scrollY) - lastOffsetRef.current;
         if (!ruler || distance >= 0) return;
 
         const controls = animate(distance, 0, {
@@ -49,7 +51,7 @@ export default function MiniSidebar() {
             controls.stop();
             ruler.style.translate = "";
         };
-    }, [route]);
+    }, [route, pinned]);
 
     // Moves the ruler with the page. Browsers with scroll timelines do it off the main thread, so it never trails behind.
     useEffect(() => {
@@ -62,7 +64,7 @@ export default function MiniSidebar() {
         const measure = () => {
             const { scrollHeight, clientHeight } = document.documentElement;
             setDocHeight(scrollHeight);
-            if (travel === scrollHeight - clientHeight) return;
+            if (pinned || travel === scrollHeight - clientHeight) return;
 
             // Here and not after a render, so the ruler is never a frame out of step with a page of another height.
             detach();
@@ -78,26 +80,26 @@ export default function MiniSidebar() {
                 movement.cancel();
             };
         };
-        const recordScroll = () => {
-            lastScrollRef.current = window.scrollY;
+        const recordOffset = () => {
+            lastOffsetRef.current = pinned ? 0 : window.scrollY;
         };
         measure();
-        recordScroll();
+        recordOffset();
 
         // NOTE: a ResizeObserver, because it runs after layout. Measuring on DOM changes forces an extra layout for each.
         const observer = new ResizeObserver(measure);
         observer.observe(document.body);
         window.addEventListener("resize", measure);
-        window.addEventListener("scroll", recordScroll, { passive: true });
+        window.addEventListener("scroll", recordOffset, { passive: true });
 
         return () => {
             detach();
             observer.disconnect();
             window.removeEventListener("resize", measure);
-            window.removeEventListener("scroll", recordScroll);
+            window.removeEventListener("scroll", recordOffset);
         };
         // NOTE: starts over with each page. In Safari the observer alone is late, and the ruler jumps for a few frames.
-    }, [route]);
+    }, [route, pinned]);
 
     const tickInterval = 100;
     const ticksCount = Math.ceil(docHeight / tickInterval) + 1;
