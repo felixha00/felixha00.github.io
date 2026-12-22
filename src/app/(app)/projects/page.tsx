@@ -1,35 +1,17 @@
 
 
-import { Metadata } from "next";
 import { Suspense } from "react";
 import { getProjects } from "@/sanity/lib/content";
-import { openGraphBase, pageTitle } from "@/lib/site";
+import { pageMetadata } from "@/lib/page-metadata";
+import { pageTitle, siteOwner } from "@/lib/site";
 import { PageTransition } from "@/components/common/PageTransition";
 import ProjectGallery, { ProjectGalleryFallback } from "@/components/ProjectGallery";
 
-
-const title = "Projects";
-const shareTitle = pageTitle(title);
-const description = "A showcase of Felix Ha's work across software, hardware, visual branding, and ventures.";
-
-export const metadata: Metadata = {
-    title,
-    description,
-    alternates: {
-        canonical: '/projects',
-    },
-    openGraph: {
-        ...openGraphBase,
-        url: '/projects',
-        title: shareTitle,
-        description,
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: shareTitle,
-        description,
-    },
-};
+export const metadata = pageMetadata({
+    title: pageTitle("Projects"),
+    description: `Things ${siteOwner} has designed, engineered and made: web apps, hardware, custom playing cards and branding.`,
+    path: "/projects",
+});
 
 export const revalidate = 60; // ISR: Revalidate every 60 seconds
 

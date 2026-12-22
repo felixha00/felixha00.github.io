@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 // NOTE: the per-style entry point; `geist/font/pixel` declares all five styles, and Next preloads every one.
 import { GeistPixelSquare } from "geist/font/pixel/square";
-import { openGraphBase, pageTitle, siteDescription as description, siteName, siteOwner, siteUrl } from "@/lib/site";
+import { siteDescription, siteOwner, siteUrl } from "@/lib/site";
 import "./root.css";
 
 const geistSans = Geist({
@@ -32,27 +32,15 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+// What pages share. Each page adds its own title, description and share card with `pageMetadata`, so the title and
+// description here are only for addresses without a page.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    template: pageTitle("%s"),
-    default: siteName,
-  },
-  description,
+  title: siteOwner,
+  description: siteDescription,
   keywords: ['Felix Ha', 'portfolio', 'software engineer', 'designer', 'web development', 'UI design', 'hardware'],
   authors: [{ name: siteOwner, url: siteUrl }],
   creator: siteOwner,
-  openGraph: {
-    ...openGraphBase,
-    url: siteUrl,
-    title: siteName,
-    description,
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: siteName,
-    description,
-  },
   robots: {
     index: true,
     follow: true,

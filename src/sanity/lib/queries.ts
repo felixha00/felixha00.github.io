@@ -112,6 +112,7 @@ export const PROJECT_SEQUENCE_QUERY = groq`${PROJECT_LIST}[defined(slug.current)
 
 // Section types that hold references need a branch here that follows them.
 export const PROFILE_QUERY = groq`${PROFILE} {
+  _updatedAt,
   sections[]{
     ...,
     _type == "timelineSection" => {

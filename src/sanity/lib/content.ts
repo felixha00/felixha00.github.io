@@ -55,17 +55,18 @@ async function toShown<T extends { outcome: string | null; stack: string[] | nul
     };
 }
 
-/** The sections below the home page's hero, in order. */
-export async function getHomeSections(): Promise<HomeSection[]> {
+/** The sections below the home page's hero, in order, and when they last changed. */
+export async function getHome(): Promise<{ sections: HomeSection[]; updatedAt: string }> {
     const profile = await client.fetch<PROFILE_QUERY_RESULT>(PROFILE_QUERY);
     if (!profile) throw new Error(`Sanity has no published profile with the id ${profileId}`);
-    return Promise.all(
+    const sections = await Promise.all(
         (profile.sections ?? []).map(async (section) =>
             section._type === "projectsSection"
                 ? { ...section, projects: section.projects && (await Promise.all(section.projects.map(toShown))) }
                 : section
         )
     );
+    return { sections, updatedAt: profile._updatedAt };
 }
 
 /** Every visible project, in the order of the list. */

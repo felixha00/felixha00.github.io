@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { homeJsonLd } from "./structured-data";
 
-const job = (company: string, over: boolean) => ({ kind: "work" as const, company, endDate: over ? "2022-01-01" : null, isCurrent: !over });
+const job = (company: string, over: boolean) => ({ kind: "work" as const, company, role: `${company} role`, endDate: over ? "2022-01-01" : null, isCurrent: !over });
 
 test("claims only marked accounts and current employers", () => {
     const graph = homeJsonLd([
@@ -15,11 +15,12 @@ test("claims only marked accounts and current employers", () => {
         },
         {
             _type: "timelineSection",
-            entries: [job("Old", true), job("New", false), job("New", false), { kind: "education", company: "School", endDate: "2023-04-01", isCurrent: false }],
+            entries: [job("Old", true), job("New", false), job("New", false), { kind: "education", company: "School", role: "BSc", endDate: "2023-04-01", isCurrent: false }],
         },
-    ], new Date("2026-07-01"))["@graph"];
+    ], "2026-06-01T00:00:00Z", new Date("2026-07-01"))["@graph"];
     expect(graph.find((node) => node["@type"] === "Person")).toMatchObject({
         sameAs: ["https://github.com/x"],
+        jobTitle: ["New role"],
         worksFor: [{ name: "New" }],
         alumniOf: [{ name: "School" }],
     });

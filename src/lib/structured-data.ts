@@ -1,5 +1,6 @@
+import { place } from "@/config/place";
 import { getProjectDateYear } from "./project-date";
-import { siteDescription, siteName, siteOwner, siteUrl } from "./site";
+import { siteDescription, siteOwner, siteUrl } from "./site";
 import { hasEnded } from "./timeline";
 
 // Schema.org data for search engines and AI answers. Google reads the home page as a
@@ -7,7 +8,7 @@ import { hasEnded } from "./timeline";
 // and a project page's trail as breadcrumbs (https://developers.google.com/search/docs/appearance/structured-data/breadcrumb).
 
 type Link = { url?: string | null; isProfile?: boolean | null };
-type Entry = { kind: "work" | "education" | null; company: string | null; endDate: string | null; isCurrent: boolean | null };
+type Entry = { kind: "work" | "education" | null; company: string | null; role: string | null; endDate: string | null; isCurrent: boolean | null };
 
 /** The parts of a home page section this module reads: a links section's links and a timeline's entries. */
 type Section = { _type: string; links?: Link[] | null; entries?: Entry[] | null };
@@ -34,18 +35,19 @@ function profileUrls(sections: Section[]): string[] {
     );
 }
 
-/** The organisations of the home timeline's entries that match, by name and without repeats. */
-function organizations(sections: Section[], matches: (entry: Entry) => boolean) {
-    const names = entriesOf(sections).flatMap((entry) => (entry.company && matches(entry) ? [entry.company] : []));
-    return unique(names).map((name) => ({ "@type": "Organization", name }));
-}
+/** The organisations of timeline entries, by name and without repeats. */
+const organizations = (type: "Organization" | "EducationalOrganization", entries: Entry[]) =>
+    unique(entries.flatMap(({ company }) => company ?? [])).map((name) => ({ "@type": type, name }));
 
 /** The home page's graph: the site, the page, and Felix as the person it is about. */
-export function homeJsonLd(sections: Section[], now: Date) {
+export function homeJsonLd(sections: Section[], updatedAt: string, now: Date) {
     const sameAs = profileUrls(sections);
     // Ended or not as the timeline draws it.
-    const worksFor = organizations(sections, (entry) => entry.kind === "work" && !hasEnded(entry, now));
-    const alumniOf = organizations(sections, (entry) => entry.kind === "education" && hasEnded(entry, now));
+    const jobs = entriesOf(sections).filter((entry) => entry.kind === "work" && !hasEnded(entry, now));
+    const degrees = entriesOf(sections).filter((entry) => entry.kind === "education" && hasEnded(entry, now));
+    const jobTitle = unique(jobs.flatMap(({ role }) => role ?? []));
+    const worksFor = organizations("Organization", jobs);
+    const alumniOf = organizations("EducationalOrganization", degrees);
     return {
         "@context": "https://schema.org",
         "@graph": [
@@ -53,7 +55,7 @@ export function homeJsonLd(sections: Section[], now: Date) {
                 "@type": "WebSite",
                 "@id": websiteId,
                 url: siteUrl,
-                name: siteName,
+                name: siteOwner,
                 description: siteDescription,
                 author: { "@id": personId },
             },
@@ -61,6 +63,7 @@ export function homeJsonLd(sections: Section[], now: Date) {
                 "@type": "ProfilePage",
                 "@id": `${siteUrl}/#profile`,
                 url: siteUrl,
+                dateModified: updatedAt,
                 isPartOf: { "@id": websiteId },
                 mainEntity: { "@id": personId },
             },
@@ -71,6 +74,8 @@ export function homeJsonLd(sections: Section[], now: Date) {
                 url: siteUrl,
                 description: siteDescription,
                 ...(sameAs.length > 0 && { sameAs }),
+                homeLocation: { "@type": "City", name: place.city },
+                ...(jobTitle.length > 0 && { jobTitle }),
                 ...(worksFor.length > 0 && { worksFor }),
                 ...(alumniOf.length > 0 && { alumniOf }),
             },

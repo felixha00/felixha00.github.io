@@ -35,6 +35,7 @@ src/lib          logic without React or data loading
 ```
 
 - **Content** comes in through `src/sanity/lib/content.ts` only. A new query goes in `queries.ts` and gets a typed function there. Take a component's types from `content.ts` too. A build without Sanity or the profile fails on purpose, so it never publishes empty pages.
+- **Search results and share cards**: every page describes itself with `pageMetadata` (`src/lib/page-metadata.ts`). The name and the home page's title and description are in `src/lib/site.ts`, and the structured data in `src/lib/structured-data.ts`.
 - **Live data** has one answer type per API in `src/live`, shared by the route and its card. Routes are made with `liveRoute` and call other services with `fetchUpstream`, which keeps outages away from deploys. Components read them with a hook from `createLiveData`.
 - **GitHub stars**: `{stars}` in a project's outcome becomes the current number for the GitHub repo it links to, renewed every hour (`src/live/github-stars.ts`).
 - **Favicons** beside "Seen in" entries come from the sites they link to, renewed every hour (`src/live/favicon.ts`).

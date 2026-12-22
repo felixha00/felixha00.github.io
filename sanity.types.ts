@@ -973,8 +973,9 @@ export type PROJECT_SEQUENCE_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROFILE_QUERY
-// Query: *[_type == "profile" && _id == "13b7a7cc-c2fc-4f67-8d26-b4bfce985ff0"][0] {  sections[]{    ...,    _type == "timelineSection" => {      "entries": entries[]->{ _id, kind, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }    },    _type == "projectsSection" => {      "projects": projects[coalesce(@->hidden, false) == false]->{  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  "urls": array::compact([url, ...links[].url]),  demo {    url,    "fileUrl": file.asset->url,    "clipUrl": clip.asset->url  },  for->{    name,  }}    },    _type == "mentionsSection" => {      "mentions": *[_type == "project" && coalesce(hidden, false) == false] | order(date desc)[count(mentions) > 0]{        "project": title,        mentions      }    }  }}
+// Query: *[_type == "profile" && _id == "13b7a7cc-c2fc-4f67-8d26-b4bfce985ff0"][0] {  _updatedAt,  sections[]{    ...,    _type == "timelineSection" => {      "entries": entries[]->{ _id, kind, company, role, startDate, endDate, isCurrent, "note": pt::text(description) }    },    _type == "projectsSection" => {      "projects": projects[coalesce(@->hidden, false) == false]->{  _id,  title,  "slug": slug.current,  summary,  outcome,  image,  date,  isCurrent,  roles,  stack,  category,  "urls": array::compact([url, ...links[].url]),  demo {    url,    "fileUrl": file.asset->url,    "clipUrl": clip.asset->url  },  for->{    name,  }}    },    _type == "mentionsSection" => {      "mentions": *[_type == "project" && coalesce(hidden, false) == false] | order(date desc)[count(mentions) > 0]{        "project": title,        mentions      }    }  }}
 export type PROFILE_QUERY_RESULT = {
+  _updatedAt: string;
   sections: Array<
     | {
         title?: string;
