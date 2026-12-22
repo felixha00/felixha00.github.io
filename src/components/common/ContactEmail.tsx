@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { CheckIcon, CopyIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -11,18 +11,26 @@ import { useContact } from "@/live/use-contact";
 // NOTE: also in Sanity as a home page link. Fixed here, because this has to work when loading data fails.
 const LINKEDIN = "https://www.linkedin.com/in/felixha00/";
 
+/** Where a button sits in the layout. Unlike its client rect, this holds while the page scrolls or a sheet slides in. */
+type Place = { left: number; top: number; width: number };
+
+const placeOf = ({ offsetLeft, offsetTop, offsetWidth }: HTMLElement): Place => ({
+    left: offsetLeft,
+    top: offsetTop,
+    width: offsetWidth,
+});
+
 /** Felix's email behind a press, so that scrapers reading the page don't find it. */
 export function ContactEmail() {
     const [attempt, setAttempt] = useState(0);
-    const [buttonWidth, setButtonWidth] = useState(0);
-    if (attempt === 0) {
+    const [button, setButton] = useState<Place | null>(null);
+    if (!button) {
         return (
             <Button
                 size="lg"
                 variant="outline"
                 onClick={(event) => {
-                    setButtonWidth(event.currentTarget.offsetWidth);
-                    setAttempt(1);
+                    setButton(placeOf(event.currentTarget));
                 }}
             >
                 <EnvelopeSimpleIcon data-icon="inline-start" />
@@ -31,10 +39,10 @@ export function ContactEmail() {
         );
     }
     // Keyed, so trying again asks again.
-    return <Address key={attempt} buttonWidth={buttonWidth} onRetry={() => setAttempt(attempt + 1)} />;
+    return <Address key={attempt} button={button} onRetry={() => setAttempt(attempt + 1)} />;
 }
 
-function Address({ buttonWidth, onRetry }: { buttonWidth: number; onRetry: () => void }) {
+function Address({ button, onRetry }: { button: Place; onRetry: () => void }) {
     const { data, unavailable } = useContact();
 
     if (unavailable) {
@@ -56,23 +64,30 @@ function Address({ buttonWidth, onRetry }: { buttonWidth: number; onRetry: () =>
             </Button>
         );
     }
-    return <Revealed email={`${data.user}@${data.domain}`} buttonWidth={buttonWidth} />;
+    return <Revealed email={`${data.user}@${data.domain}`} button={button} />;
 }
 
-/** The address, which widens out of the `buttonWidth` pixels of the button it replaces. */
-function Revealed({ email, buttonWidth }: { email: string; buttonWidth: number }) {
+/** The address, which travels and widens out of the `button` it replaces, wherever the layout puts it. */
+function Revealed({ email, button }: { email: string; button: Place }) {
     const { copied, copy } = useCopied();
+    const address = useRef<HTMLAnchorElement>(null);
+
+    // Before the first paint, so the address is never seen away from the button.
+    useLayoutEffect(() => {
+        if (!address.current) return;
+        const { left, top } = placeOf(address.current);
+        const { style } = address.current;
+        style.setProperty("--revealed-x", `${button.left - left}px`);
+        style.setProperty("--revealed-y", `${button.top - top}px`);
+        style.setProperty("--revealed-width", `${button.width}px`);
+        // Takes the focus from the button it replaces.
+        focusOnMount(address.current);
+    }, [button]);
 
     return (
         <div className="flex flex-wrap items-center gap-cluster">
-            <Button
-                asChild
-                size="lg"
-                className="email-reveal normal-case"
-                style={{ "--revealed-from": `${buttonWidth}px` } as CSSProperties}
-            >
-                {/* Takes the focus from the button it replaces. */}
-                <a ref={focusOnMount} href={`mailto:${email}`}>
+            <Button asChild size="lg" className="email-reveal normal-case">
+                <a ref={address} href={`mailto:${email}`}>
                     <EnvelopeSimpleIcon data-icon="inline-start" />
                     {email}
                 </a>

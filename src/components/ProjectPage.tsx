@@ -51,7 +51,8 @@ export default function ProjectPage({ project, writeup, readme, next }: ProjectP
                     )}
                     <section
                         aria-label="Contact"
-                        className="mt-auto flex flex-wrap items-center justify-between gap-section border-t border-border p-gutter"
+                        // Clipped, because the email starts its reveal partly past the edge of the page.
+                        className="mt-auto flex overflow-x-clip flex-wrap items-center justify-between gap-section border-t border-border p-gutter"
                     >
                         <p className="font-display text-xl leading-tight">Want to talk about this one?</p>
                         <ContactEmail />

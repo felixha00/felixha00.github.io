@@ -193,7 +193,7 @@ A "Seen in" entry has the favicon of the site it links to before its name, 16px 
 "Seen in" shows five entries. The rest folds behind a row that looks like the others, "Show 7 more", and names the publications it hides. It opens in place and nothing above it moves. It is not a carousel, because visitors should be able to scan the publications without operating anything. A single extra entry is shown rather than folded.
 
 ### Contact
-The email is an outlined "Show email" button until it is pressed. It then becomes the address as a filled button, with "Copy" beside it, in the same height. The address widens out of the button it replaces, and copying draws a tick. With reduced motion both are there at once.
+The email is an outlined "Show email" button until it is pressed. It then becomes the address as a filled button, with "Copy" beside it, in the same height. The address travels and widens out of the button it replaces, whichever side that was on, and copying draws a tick. With reduced motion both are there at once.
 
 ### Timeline
 Work and education on one ruler: a tall mark per year, a short one per quarter and a square-ended bar per period, to scale. Ongoing periods are in ink and reach today; past ones are grey. Entries at the same company share a heading, and periods in the same role share a row with a gap between them. The dates are always written out beside the bars. The ruler stays below the navbar while the entries scroll past. Below `lg` the year lines fade out before they reach the text between the bars. Scrolling draws each bar from its start date; with reduced motion they are there at once.
