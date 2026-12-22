@@ -3,7 +3,7 @@ import type { SanityImageSource } from "@/sanity/lib/image-size";
 import { PlateIcon } from "./PlateIcon";
 import { PlatePhoto } from "./PlatePhoto";
 
-/** The dither behind the nameplate: the project's photo, or its category's icon while it has none. */
+/** The nameplate's dither: the project's photo, or its category's icon while it has none. */
 export function ProjectWatermark({
     image,
     category,

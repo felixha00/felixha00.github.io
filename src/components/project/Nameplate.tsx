@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { getProjectCategoryConfig } from "@/config/project-categories";
 import { formatProjectDate } from "@/lib/project-date";
 import type { NextProject as NextProjectData, Project } from "@/sanity/lib/content";
+import { leadSpecs } from "./LeadSpecs";
 import { NextProject } from "./NextProject";
 import { ProjectWatermark } from "./ProjectWatermark";
+import { SpecList } from "./Spec";
 
 // Advance widths of Allo at its own spacing, in em. Measured per group of letters, rounded up.
 function letterWidth(letter: string) {
@@ -55,7 +57,10 @@ function getLinks({ url, links, attachments }: Project) {
     ].filter((link): link is typeof link & { href: string } => Boolean(link.href));
 }
 
-/** The panel that names the project. It stays in view beside the work from `lg` up, where it also leads to the next project. */
+/**
+ * The panel that names the project. From `lg` up it stays in view beside the work, with the name at its top and
+ * the lead facts and the links at its foot. The next project is there too where the window is tall enough.
+ */
 export function Nameplate({
     project,
     next,
@@ -67,21 +72,19 @@ export function Nameplate({
     const category = getProjectCategoryConfig(project.category ?? "");
     const date = formatProjectDate(project.date, project.isCurrent);
     const links = getLinks(project);
+    const lead = leadSpecs(project);
 
     return (
         <header className="relative isolate flex flex-col overflow-hidden border-border bg-card bg-(image:--card-sheen) pt-navbar max-lg:border-b lg:border-r lg:sticky lg:top-0 lg:h-dvh lg:self-start">
-            <ProjectWatermark image={project.image} category={project.category} />
             {/* The navbar's fade in the plate's colour. Below `lg` the navbar is solid, so it starts under it. */}
             <div
                 aria-hidden
                 className="pointer-events-none absolute inset-x-0 top-navbar -z-10 h-navbar bg-linear-to-b from-card to-transparent lg:top-0"
             />
-            {/* The part of the navbar's logo that reaches over the plate. */}
-            <span aria-hidden data-dither-clear className="absolute top-columns left-0 h-4 w-6" />
 
-            <div className="flex min-h-0 flex-1 flex-col gap-columns-wide overflow-y-auto p-gutter lg:p-columns">
+            <div className="flex min-h-0 flex-1 flex-col gap-section overflow-y-auto p-gutter">
                 {/* From `lg` up it sits in the navbar's row, across from the logo. */}
-                <div className="flex shrink-0 items-center self-end lg:absolute lg:top-0 lg:right-columns lg:h-navbar">
+                <div className="flex shrink-0 items-center self-end lg:absolute lg:top-0 lg:right-gutter lg:h-navbar">
                     <Button asChild variant="outline" size="sm" data-dither-clear>
                         <Link href="/projects">
                             <ArrowLeftIcon data-icon="inline-start" />
@@ -90,7 +93,7 @@ export function Nameplate({
                     </Button>
                 </div>
 
-                <div className="@container mt-auto flex shrink-0 flex-col gap-section pt-page-end lg:pt-0">
+                <div className="@container flex shrink-0 flex-col gap-section">
                     <h1
                         // Beside the work the plate is one window high, so there a short window caps the title too.
                         className="[--title-cap:3.5rem] lg:[--title-cap:min(4.5rem,10svh)] font-display leading-none font-normal text-balance wrap-anywhere"
@@ -109,33 +112,49 @@ export function Nameplate({
                             {date && <Badge variant="outline" className="bg-card">{date}</Badge>}
                         </div>
                     )}
-                    {links.length > 0 && (
-                        <ul className="flex flex-wrap gap-cluster">
-                            {links.map(({ key, href, label, detail, icon: LinkIcon }, index) => (
-                                <li key={key} className="max-w-full">
-                                    <Button
-                                        asChild
-                                        size="lg"
-                                        variant={index === 0 ? "default" : "outline"}
-                                        className="max-w-full"
-                                    >
-                                        <a href={href} target="_blank" rel="noopener noreferrer">
-                                            <span className="truncate">{label}</span>
-                                            {detail && (
-                                                <span className="text-xs text-muted-foreground tabular-nums">{detail}</span>
-                                            )}
-                                            <LinkIcon data-icon="inline-end" />
-                                        </a>
-                                    </Button>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
                 </div>
+
+                {/* In this column, so that from `lg` up the photo fills what the text leaves of the window's height. */}
+                <ProjectWatermark image={project.image} category={project.category} />
+
+                {(lead.length > 0 || links.length > 0) && (
+                    <div className="flex shrink-0 flex-col gap-section lg:mt-auto">
+                        {lead.length > 0 && (
+                            // Ruled from edge to edge of the plate, with its text on the title's edge.
+                            <SpecList className="-mx-gutter border-y [--label-column:6.5rem] [--spec-inset:var(--spacing-gutter)] max-lg:hidden">
+                                {lead}
+                            </SpecList>
+                        )}
+                        {links.length > 0 && (
+                            <ul className="flex flex-wrap gap-cluster">
+                                {links.map(({ key, href, label, detail, icon: LinkIcon }, index) => (
+                                    <li key={key} className="max-w-full">
+                                        <Button
+                                            asChild
+                                            size="lg"
+                                            variant={index === 0 ? "default" : "outline"}
+                                            className="max-w-full"
+                                        >
+                                            <a href={href} target="_blank" rel="noopener noreferrer">
+                                                <span className="truncate">{label}</span>
+                                                {detail && (
+                                                    <span className="text-xs text-muted-foreground tabular-nums">
+                                                        {detail}
+                                                    </span>
+                                                )}
+                                                <LinkIcon data-icon="inline-end" />
+                                            </a>
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                )}
             </div>
 
             {next && (
-                <div className="hidden shrink-0 p-columns pt-0 lg:block">
+                <div className="hidden shrink-0 p-gutter pt-0 lg:tall:block">
                     <NextProject project={next} />
                 </div>
             )}

@@ -137,6 +137,12 @@
  * whole page whenever any element is added or removed, which stutters scrolling.
  */
 @custom-variant project-page (:root:has([data-project-page]) &);
+/* A window tall enough for a project's nameplate to hold the next project too. Used with `lg`, where the plate is one window high. */
+@custom-variant tall {
+  @media (height >= 48rem) {
+    @slot;
+  }
+}
 /*
  * Hover on a control that isn't already selected. Selected states fill solid `muted`, and the dither, a
  * background image, would otherwise draw over that fill.

@@ -57,8 +57,8 @@ export default function ProjectPage({ project, writeup, readme, next }: ProjectP
                         <ContactEmail />
                     </section>
                     {next && (
-                        // Beside the work, the nameplate leads to the next project instead.
-                        <div className="border-t border-border bg-card p-gutter lg:hidden">
+                        // Beside the work in a tall window, the nameplate leads to the next project instead.
+                        <div className="border-t border-border bg-card p-gutter lg:tall:hidden">
                             <NextProject project={next} />
                         </div>
                     )}
