@@ -317,7 +317,7 @@ export default function ProjectCard({ project, imageSizes, imageLoading }: Proje
                         {project.title}
                     </CardTitle>
                     {project.summary && (
-                        <CardDescription className="line-clamp-2">
+                        <CardDescription className="line-clamp-4">
                             {project.summary}
                         </CardDescription>
                     )}
