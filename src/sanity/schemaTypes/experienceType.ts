@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { stackRule } from './stackRule'
 
 export const experienceType = defineType({
     name: 'experience',
@@ -69,7 +70,8 @@ export const experienceType = defineType({
             title: 'Technologies Used',
             type: 'array',
             of: [{ type: 'string' }],
-            options: { layout: 'tags' }
+            options: { layout: 'tags' },
+            validation: (rule) => rule.custom(stackRule).warning(),
         }),
     ],
     orderings: [

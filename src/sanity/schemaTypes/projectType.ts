@@ -3,6 +3,7 @@ import { CATEGORIES, MENTION_KINDS, ROLES } from '../../config/taxonomy'
 import { githubRepo, STARS } from '../../lib/github-repo'
 import { articleBlocks, galleryImage } from './articleBlocks'
 import { slugField } from './slugField'
+import { stackRule } from './stackRule'
 import { playableSourceRule, videoFileOptions, videoSourceFields } from './videoSource'
 
 export const projectType = defineType({
@@ -229,6 +230,7 @@ export const projectType = defineType({
             options: {
                 layout: 'tags',
             },
+            validation: (rule) => rule.custom(stackRule).warning(),
         }),
         defineField({
             name: 'links',
