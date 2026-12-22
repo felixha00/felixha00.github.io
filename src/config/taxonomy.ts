@@ -7,22 +7,22 @@ export const CATEGORIES = [
     {
         slug: "sfw",
         title: "Software & Web",
-        description: "Web apps, digital tools, and interactive experiences",
+        description: "Web apps, desktop apps and online stores",
     },
     {
         slug: "hdw",
         title: "Hardware & Tangibles",
-        description: "Physical prototypes, electronics, and tangible interfaces",
+        description: "Prototypes, controllers and wearable electronics",
     },
     {
         slug: "viz",
         title: "Visuals & Branding",
-        description: "Logos, identities, motion, and graphic systems",
+        description: "Logos, identities, motion and graphic systems",
     },
     {
         slug: "biz",
         title: "Business & Ventures",
-        description: "Ventures, products, and entrepreneurial projects",
+        description: "Products I've designed, crowdfunded and sold",
     },
 ] as const;
 
