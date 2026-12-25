@@ -39,7 +39,8 @@ function MentionList({ mentions, className }: { mentions: Mention[]; className?:
  */
 export function MentionsSection({ section }: { section: SectionOf<"mentionsSection"> }) {
     const all = section.mentions.flatMap(({ project, mentions }) =>
-        (mentions ?? []).map((mention) => ({ ...mention, project }))
+        // Sanity's keys are unique within one project only.
+        (mentions ?? []).map((mention) => ({ ...mention, _key: `${project}-${mention._key}`, project }))
     );
     // A fold is a row itself, so hiding a single mention would save nothing.
     const shown = all.length > SHOWN + 1 ? all.slice(0, SHOWN) : all;
