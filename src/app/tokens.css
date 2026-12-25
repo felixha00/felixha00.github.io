@@ -33,6 +33,7 @@
   --spacing-columns-wide: --spacing(8);
 
   /* Density ramp, loosest to tightest */
+  --spacing-section-break: --spacing(12); /* above the name of a section, more than below it */
   --spacing-section: --spacing(4); /* blocks of a page or card grid */
   --spacing-stack: --spacing(3); /* blocks inside a card */
   --spacing-control: --spacing(2.5); /* shadcn Button and Item inner spacing */

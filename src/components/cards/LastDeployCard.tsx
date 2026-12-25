@@ -96,7 +96,7 @@ export function LastDeployCard() {
           </>
         }
       >
-        <div className="font-display text-2xl leading-none">{timeAgo(current.readyAt)}</div>
+        <div className="font-display text-4xl leading-none">{timeAgo(current.readyAt)}</div>
       </DataCardHeadline>
 
       <DataCardSection priority={1} divided className="flex flex-col gap-inline">

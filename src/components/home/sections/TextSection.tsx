@@ -6,7 +6,7 @@ import type { SectionOf } from "./types";
 
 export function TextSection({ section }: { section: SectionOf<"textSection"> }) {
     return (
-        <div className="flex max-w-4xl flex-col gap-section p-gutter text-xl leading-snug text-pretty text-muted-foreground md:text-3xl [&_strong]:font-normal [&_strong]:text-foreground">
+        <div className="flex max-w-3xl flex-col gap-section px-gutter py-columns text-xl leading-snug text-pretty text-muted-foreground md:text-2xl [&_strong]:font-normal [&_strong]:text-foreground">
             <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{

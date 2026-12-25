@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { DitherHover } from "@/components/common/DitherHover";
 import { createTimeline, groupNeighbours } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
-import { SHEET_NAME, SHEET_ROW } from "./sheet";
+import { SHEET_NAME, SHEET_NAME_TEXT, SHEET_ROW } from "./sheet";
 import type { SectionOf } from "./types";
 
 const TRACK = "relative mx-gutter lg:col-span-4";
@@ -84,8 +84,8 @@ function Role({ role, periods, marks }: Marks & { role: string | null; periods: 
         <li className={SHEET_ROW}>
             <div className={cn(SHEET_NAME, "pt-cluster text-sm lg:py-stack")}>
                 <p className="text-balance">{role}</p>
-                <p className="text-muted-foreground">
-                    <span className="font-mono text-xs tabular-nums">
+                <p className="mt-nudge text-xs text-muted-foreground">
+                    <span className="font-mono tabular-nums">
                         {inOrder.map(({ _id, period }, index) => (
                             <Fragment key={_id}>
                                 {index > 0 && ", "}
@@ -130,7 +130,7 @@ export function TimelineSection({ section }: { section: SectionOf<"timelineSecti
                     <li key={group.items[0]._id} className="timeline-group relative isolate">
                         <DitherHover />
                         <div className={SHEET_ROW}>
-                            <h3 className={cn(SHEET_NAME, "pt-gutter font-display text-xl leading-tight")}>
+                            <h3 className={cn(SHEET_NAME, SHEET_NAME_TEXT, "pt-gutter")}>
                                 {group.key}
                             </h3>
                             <div aria-hidden className={cn(TRACK, "max-lg:hidden")}>

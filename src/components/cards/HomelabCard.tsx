@@ -263,7 +263,7 @@ export function HomelabCard() {
           </>
         }
       >
-        <div className="truncate font-display text-2xl leading-none">{data.system.name}</div>
+        <div className="truncate font-display text-4xl leading-none">{data.system.name}</div>
       </DataCardHeadline>
 
       <DataCardSection priority={1} divided className="grid grid-cols-2 gap-x-section gap-y-cluster">

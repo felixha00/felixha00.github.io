@@ -1,6 +1,6 @@
 import type { ComponentProps, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { SHEET_NAME, SHEET_ROW } from "./sheet";
+import { SHEET_NAME, SHEET_NAME_TEXT, SHEET_ROW } from "./sheet";
 
 /** Text in a `PressableRow` that is quieter than its name, before and after the row inverts. */
 export const ROW_QUIET =
@@ -9,7 +9,7 @@ export const ROW_QUIET =
 /** The first cell of a row in a list of links. */
 export function RowName({ children }: { children: ReactNode }) {
     return (
-        <span className={cn(SHEET_NAME, "font-display text-xl leading-tight wrap-anywhere lg:content-center lg:py-gutter")}>
+        <span className={cn(SHEET_NAME, SHEET_NAME_TEXT, "wrap-anywhere lg:content-center lg:py-gutter")}>
             {children}
         </span>
     );

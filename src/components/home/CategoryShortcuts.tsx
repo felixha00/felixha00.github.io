@@ -89,7 +89,7 @@ export default function CategoryShortcuts({ counts }: { counts: ProjectCounts })
                     </div>
                   </div>
                   <div>
-                    <CardTitle className="font-display text-lg transition-colors duration-200 group-hover:text-background">
+                    <CardTitle className="font-display text-lg leading-snug transition-colors duration-200 group-hover:text-background">
                       {category.title}
                     </CardTitle>
                     <CardDescription className="transition-colors duration-200 group-hover:text-background/60 hidden xl:block">

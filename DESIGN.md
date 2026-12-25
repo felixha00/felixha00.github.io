@@ -122,8 +122,9 @@ Neutrals with a trace of violet, and three saturated role colours.
 
 ### Hierarchy
 - **Display**: Allo at regular weight for the hero, page titles and menu links. It keeps the font's own letter spacing, because its capitals and narrow letters run together when tightened.
-- **Title**: Allo for project, category and section names: regular on the sheet, medium on cards.
-- **Body**: Geist Sans for prose and descriptions. In rows of the sheet everything beside or under a name is this size, and `muted-foreground` marks what is secondary.
+- **Section name**: Allo at regular weight, the largest type on the sheet apart from its one headline figure. It grows with the screen, and the figures grow with it, so no other figure passes the name of its section.
+- **Title**: Allo at medium weight for the names of projects, categories and the sheet's rows (`SHEET_NAME_TEXT`), so a name looks the same on a card and in a row.
+- **Body**: Geist Sans for prose and descriptions. In rows of the sheet it has two tones: the foreground colour for what the row says, such as a figure's label, an article's title or a job, and `muted-foreground` for what supports it: descriptions, sources, kinds. Dates in the timeline are a step smaller.
 - **Label**: Geist Mono, uppercase and widely tracked, for live card titles and field names. Values use tabular figures. Buttons are mono and uppercase at normal tracking.
 - **Readout**: Allo for the headline of every live card, with tabular figures where the number changes.
 - **Accent**: Geist Pixel for the project title marquee.
@@ -134,7 +135,7 @@ Neutrals with a trace of violet, and three saturated role colours.
 ## Layout
 
 - The home page fills one screen from `md` up: introduction and categories on the left, live cards on the right. Below `md` it stacks and the live cards become a swipeable row. A narrow "All projects" card runs down the left side of the four category cards, its label in uppercase Allo reading upwards, so it takes no height. The hero comes in as introduction, "All projects", category cards; below `md` the live cards follow, from `md` up they come in beside the introduction.
-- Below that screen the home page is one ruled sheet. It continues the hero's frame and, from `lg` up, its five-column grid. Each section opens with a full-width band in `muted` at 50%, holding its name in Allo and its icon, lit along its top edge. Rows below put their own name in the first column and their content in the other four (`SHEET_ROW`); prose and project cards take the full width. Hairlines separate sections and rows, never a card around a section. The sections and their order come from Sanity, and `HomeSections.tsx` renders one component per type.
+- Below that screen the home page is one ruled sheet. It continues the hero's frame and, from `lg` up, its five-column grid. Each section opens with a full-width band in `muted` at 50%, holding its name in Allo and its icon, lit along its top edge. The name sits low in the band, with three times as much space above it as below (`section-break`), so the widest gap on the sheet is always the one between two sections. Rows below put their own name in the first column and their content in the other four (`SHEET_ROW`); prose and project cards take the full width. Hairlines separate sections and rows, never a card around a section. The sections and their order come from Sanity, and `HomeSections.tsx` renders one component per type.
 - A project page is a split view from `lg` up: the nameplate stays in place on the left and the work scrolls on the right. The nameplate takes 40% of the window up to 40rem, so on a wide screen it is the same width on every project and the work gets the rest. The page itself scrolls. Below `lg` the nameplate becomes a block above the work, and the next project comes after it. It also comes after the work in a split view less than 48rem high, where the nameplate has no room for it (`tall`).
 - An article with three or more sections starts with a section index, a bar that stays at the top of the column while reading.
 - Article text keeps a readable measure. Media can run to both edges of its column.

@@ -1,7 +1,7 @@
 import { DitherHover } from "@/components/common/DitherHover";
 import { cn } from "@/lib/utils";
 import { LinkArrow, SectionLink, TEXT_LINK } from "./SectionLink";
-import { SHEET_NAME, SHEET_ROW } from "./sheet";
+import { SHEET_NAME, SHEET_NAME_TEXT, SHEET_ROW } from "./sheet";
 import type { SectionOf } from "./types";
 
 type FigureGroup = NonNullable<SectionOf<"figuresSection">["groups"]>[number];
@@ -14,8 +14,8 @@ type FigureValue = NonNullable<FigureGroup["figures"]>[number];
 function Figure({ figure, className }: { figure: FigureValue; className: string }) {
     return (
         <div className="flex min-w-0 flex-col gap-stack">
-            <dt className="text-sm text-muted-foreground">{figure.label}</dt>
-            <dd className={cn("order-first font-display tracking-tight wrap-anywhere tabular-nums [text-box:trim-end_cap_alphabetic]", className, "leading-none")}>{figure.value}</dd>
+            <dt className="text-sm">{figure.label}</dt>
+            <dd className={cn("order-first font-display wrap-anywhere tabular-nums [text-box:trim-end_cap_alphabetic]", className, "leading-none")}>{figure.value}</dd>
         </div>
     );
 }
@@ -58,7 +58,7 @@ export function FiguresSection({ section }: { section: SectionOf<"figuresSection
                     <li key={group._key} className={cn(SHEET_ROW, "relative isolate")}>
                         <DitherHover />
                         <div className={cn(SHEET_NAME, "flex flex-col gap-cluster pt-gutter lg:pb-gutter")}>
-                            <h3 className="font-display text-xl leading-tight">{group.title}</h3>
+                            <h3 className={SHEET_NAME_TEXT}>{group.title}</h3>
                             {group.detail && (
                                 <p className="max-w-prose text-sm text-pretty text-muted-foreground">
                                     {group.detail}
@@ -78,7 +78,7 @@ export function FiguresSection({ section }: { section: SectionOf<"figuresSection
                                         className={
                                             headline
                                                 ? "text-4xl min-[360px]:text-5xl xl:text-7xl"
-                                                : "text-4xl"
+                                                : "text-3xl xl:text-4xl"
                                         }
                                     />
                                 )}
@@ -90,7 +90,7 @@ export function FiguresSection({ section }: { section: SectionOf<"figuresSection
                                             <Figure
                                                 key={figure._key}
                                                 figure={figure}
-                                                className="text-3xl"
+                                                className="text-2xl xl:text-3xl"
                                             />
                                         ))}
                                     </dl>
